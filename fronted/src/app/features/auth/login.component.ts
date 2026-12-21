@@ -24,7 +24,7 @@ import { IconComponent } from '../../shared/icon.component';
 
       <div>
         <label class="label" for="email">Email</label>
-        <input id="email" class="input" type="email" formControlName="email" autocomplete="username" inputmode="email" placeholder="you@university.edu" />
+        <input id="email" class="input" type="email" formControlName="email" autocomplete="username" inputmode="email" placeholder="Enter your email" />
         <app-field-error [control]="form.controls.email" />
       </div>
 

@@ -54,7 +54,7 @@ export function matchValidator(other: string) {
 
       <div>
         <label class="label" for="phone">Phone <span class="font-normal text-slate-400">(optional, helps responders reach you)</span></label>
-        <input id="phone" class="input" type="tel" formControlName="phone" autocomplete="tel" inputmode="tel" placeholder="+254 700 000 000" />
+        <input id="phone" class="input" type="tel" formControlName="phone" autocomplete="tel" inputmode="tel" placeholder="+255 700 000 000" />
         <app-field-error [control]="form.controls.phone" [messages]="{ pattern: 'Enter a valid phone number' }" />
       </div>
 
