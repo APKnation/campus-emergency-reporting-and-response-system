@@ -4,6 +4,7 @@ import { JwtService } from '@nestjs/jwt';
 import { AuditService } from '../audit/audit.js';
 import { SELF_REGISTRATION_ROLES } from '../common/enums.js';
 import { hashPassword, randomToken, sha256, verifyPassword } from '../common/password.js';
+import { DevicesService, type DeviceInfo } from '../devices/devices.js';
 import { UsersService } from '../users/users.service.js';
 import type { AuthPayload, LoginInput, RegisterInput } from './auth.dto.js';
 
@@ -21,19 +22,21 @@ export class AuthService {
     private readonly jwt: JwtService,
     private readonly audit: AuditService,
     private readonly config: ConfigService,
+    private readonly devices: DevicesService,
   ) {}
 
-  async register(input: RegisterInput): Promise<AuthPayload> {
+  async register(input: RegisterInput, device: DeviceInfo = {}): Promise<AuthPayload> {
     if (!SELF_REGISTRATION_ROLES.includes(input.role)) {
       throw new ForbiddenException('This role can only be granted by an administrator');
     }
     const created = await this.users.create({ ...input, phone: input.phone, identifier: input.identifier });
     const user = await this.users.getById(created.id);
     await this.audit.log({ actor: user, action: 'auth.registered', entity: 'User', entityId: user.id });
+    await this.devices.record(user.id, device);
     return this.issue(user);
   }
 
-  async login(input: LoginInput): Promise<AuthPayload> {
+  async login(input: LoginInput, device: DeviceInfo = {}): Promise<AuthPayload> {
     const record = await this.users.findByEmailWithSecret(input.email);
     const valid = await verifyPassword(input.password, record?.passwordHash ?? DUMMY_HASH);
     if (!record || !valid) throw new UnauthorizedException('Invalid email or password');
@@ -42,6 +45,7 @@ export class AuthService {
     await this.users.touchLogin(record.id);
     const user = await this.users.getById(record.id);
     await this.audit.log({ actor: user, action: 'auth.login', entity: 'User', entityId: user.id });
+    await this.devices.record(user.id, device);
     return this.issue(user);
   }
 

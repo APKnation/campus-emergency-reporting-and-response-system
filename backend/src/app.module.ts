@@ -11,6 +11,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import configuration, { validateEnv } from './config/configuration.js';
 import { DatabaseModule } from './database/database.module.js';
+import { DevicesModule } from './devices/devices.js';
 import { EmergenciesModule } from './emergencies/emergencies.module.js';
 import { HealthModule } from './health/health.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
@@ -58,6 +59,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     NotificationsModule,
     EmergenciesModule,
     AnalyticsModule,
+    DevicesModule,
     SeedModule,
     HealthModule,
   ],

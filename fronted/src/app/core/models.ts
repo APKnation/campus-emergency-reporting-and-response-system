@@ -314,3 +314,47 @@ export interface EmergencySignal {
   priority: Severity;
   at: string;
 }
+
+export interface StatCount {
+  label: string;
+  count: number;
+}
+
+export interface RecentDevice {
+  id: string;
+  userName: string;
+  userEmail: string;
+  deviceType: string;
+  os: string;
+  browser: string;
+  loginCount: number;
+  isNew: boolean;
+  isShared: boolean;
+  firstSeenAt: string;
+  lastSeenAt: string;
+}
+
+export interface PlatformStats {
+  totalUsers: number;
+  activeUsers: number;
+  inactiveUsers: number;
+  newUsers7d: number;
+  newUsers30d: number;
+  signedInLast7d: number;
+  usersByRole: StatCount[];
+  totalReports: number;
+  reports7d: number;
+  reports30d: number;
+  reportsByStatus: StatCount[];
+  totalDevices: number;
+  newDevices7d: number;
+  newDevices30d: number;
+  returningDevices: number;
+  sharedDevices: number;
+  usersWithManyDevices: number;
+  devicesByType: StatCount[];
+  devicesByOs: StatCount[];
+  devicesByBrowser: StatCount[];
+  recentDevices: RecentDevice[];
+  daily: { date: string; accounts: number; reports: number; newDevices: number }[];
+}

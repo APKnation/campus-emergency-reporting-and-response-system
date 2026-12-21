@@ -5,6 +5,7 @@ import { API_URL } from './env';
 import { GraphqlService } from './graphql.service';
 import {
   Analytics,
+  PlatformStats,
   Announcement,
   AppNotification,
   AuditLogEntry,
@@ -317,6 +318,18 @@ export class ApiService {
   }
 
   // ---- Analytics --------------------------------------------------------
+
+  platformStats() {
+    return this.call<PlatformStats, 'platformStats'>(
+      `query{platformStats{totalUsers activeUsers inactiveUsers newUsers7d newUsers30d signedInLast7d usersByRole{label count}
+        totalReports reports7d reports30d reportsByStatus{label count}
+        totalDevices newDevices7d newDevices30d returningDevices sharedDevices usersWithManyDevices
+        devicesByType{label count} devicesByOs{label count} devicesByBrowser{label count}
+        recentDevices{id userName userEmail deviceType os browser loginCount isNew isShared firstSeenAt lastSeenAt}
+        daily{date accounts reports newDevices}}}`,
+      'platformStats',
+    );
+  }
 
   analytics(range: { from?: string; to?: string } = {}) {
     return this.call<Analytics, 'analyticsSummary'>(

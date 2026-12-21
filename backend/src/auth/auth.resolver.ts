@@ -1,4 +1,4 @@
-import { Args, Mutation, Resolver } from '@nestjs/graphql';
+import { Args, Context, Mutation, Resolver } from '@nestjs/graphql';
 import { Throttle } from '@nestjs/throttler';
 import { IsEmail } from 'class-validator';
 import { Field, InputType } from '@nestjs/graphql';
@@ -13,6 +13,12 @@ export class ForgotPasswordInput {
   email: string;
 }
 
+/** Device hints sent by the browser; used for usage analytics only. */
+const deviceOf = (req: any) => ({
+  deviceId: String(req?.headers?.['x-device-id'] ?? ''),
+  userAgent: String(req?.headers?.['user-agent'] ?? ''),
+});
+
 const STRICT = { default: { limit: 10, ttl: 60_000 } };
 
 @Resolver()
@@ -22,15 +28,15 @@ export class AuthResolver {
   @Public()
   @Throttle(STRICT)
   @Mutation(() => AuthPayload)
-  register(@Args('input') input: RegisterInput) {
-    return this.auth.register(input);
+  register(@Args('input') input: RegisterInput, @Context('req') req: unknown) {
+    return this.auth.register(input, deviceOf(req));
   }
 
   @Public()
   @Throttle(STRICT)
   @Mutation(() => AuthPayload)
-  login(@Args('input') input: LoginInput) {
-    return this.auth.login(input);
+  login(@Args('input') input: LoginInput, @Context('req') req: unknown) {
+    return this.auth.login(input, deviceOf(req));
   }
 
   @Public()

@@ -11,6 +11,7 @@ import { SeverityBadgeComponent, StatusBadgeComponent } from '../../shared/badge
 import { DurationPipe, TimeAgoPipe } from '../../shared/format';
 import { IconComponent } from '../../shared/icon.component';
 import { EmptyStateComponent, PageHeaderComponent } from '../../shared/ui.components';
+import { PlatformStatsComponent } from './platform-stats.component';
 
 const DAY = 864e5;
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -26,7 +27,7 @@ interface QuickLink {
 /** Desk overview for administrators and coordinators: what needs action now, and how the response is going. */
 @Component({
   selector: 'app-overview',
-  imports: [RouterLink, IconComponent, PageHeaderComponent, EmptyStateComponent, SeverityBadgeComponent, StatusBadgeComponent, TimeAgoPipe, DurationPipe],
+  imports: [RouterLink, IconComponent, PlatformStatsComponent, PageHeaderComponent, EmptyStateComponent, SeverityBadgeComponent, StatusBadgeComponent, TimeAgoPipe, DurationPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header [title]="'Welcome back, ' + firstName()" subtitle="Last 30 days, updated live.">
@@ -41,6 +42,7 @@ interface QuickLink {
         <button type="button" class="btn-secondary btn-sm" (click)="load()">Try again</button>
       </div>
     }
+    @if (isAdmin()) { <app-platform-stats /> }
     @if (true) {
       <!-- Key numbers -->
       <section class="grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label="Key numbers">
@@ -183,6 +185,7 @@ export class OverviewComponent {
   protected readonly loaded = signal(false);
   protected readonly error = signal<string | null>(null);
 
+  protected readonly isAdmin = computed(() => this.auth.hasRole('ADMIN'));
   protected readonly firstName = computed(() => this.auth.user()?.fullName.split(' ')[0] ?? '');
   protected readonly peak = computed(() => Math.max(1, ...(this.data()?.trend.map((t) => t.count) ?? [1])));
   protected readonly categoryMax = computed(() => Math.max(1, ...(this.data()?.byCategory.map((c) => c.count) ?? [1])));
