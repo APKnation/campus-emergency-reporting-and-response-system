@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import type * as Leaflet from 'leaflet';
 import { CampusConfig, Severity } from '../core/models';
+import { TANZANIA_BOUNDS, TANZANIA_RINGS } from './tanzania';
 
 export interface MapMarker {
   id: string;
@@ -174,7 +175,12 @@ export class CampusMapComponent implements AfterViewInit, OnDestroy {
       center: [cfg?.centerLat ?? FALLBACK.lat, cfg?.centerLng ?? FALLBACK.lng],
       zoom: cfg?.zoom ?? FALLBACK.zoom,
       zoomControl: true,
+      // The map stays inside Tanzania, opening on the campus in Dodoma.
+      maxBounds: TANZANIA_BOUNDS,
+      maxBoundsViscosity: 1,
+      minZoom: 5,
     });
+    this.limitToTanzania();
     this.street = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -189,9 +195,29 @@ export class CampusMapComponent implements AfterViewInit, OnDestroy {
     if (this.pickable()) {
       this.map.on('click', (e: Leaflet.LeafletMouseEvent) => this.choose(e.latlng.lat, e.latlng.lng));
     }
-    this.resizeObserver = new ResizeObserver(() => this.map?.invalidateSize());
+    this.resizeObserver = new ResizeObserver(() => {
+      this.map?.invalidateSize();
+      this.fitMinZoom();
+    });
     this.resizeObserver.observe(this.host().nativeElement);
     this.ready.set(true);
+  }
+
+  /** Hide everything outside Tanzania and outline the border. */
+  private limitToTanzania(): void {
+    const L = this.L!;
+    const rings = TANZANIA_RINGS as Leaflet.LatLngExpression[][];
+    const world: Leaflet.LatLngExpression[] = [[-89, -179], [-89, 179], [89, 179], [89, -179]];
+    L.polygon([world, ...rings], { stroke: false, fillColor: '#eef1f6', fillOpacity: 1, interactive: false }).addTo(this.map!);
+    L.polygon(rings, { color: '#386995', weight: 2, fill: false, interactive: false }).addTo(this.map!);
+    this.fitMinZoom();
+  }
+
+  /** The furthest the user can zoom out is the whole of Tanzania, no further. */
+  private fitMinZoom(): void {
+    if (!this.map || !this.L) return;
+    const fit = this.map.getBoundsZoom(this.L.latLngBounds(TANZANIA_BOUNDS));
+    this.map.setMinZoom(Math.max(5, Math.min(fit, 8)));
   }
 
   ngOnDestroy(): void {
