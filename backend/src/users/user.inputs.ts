@@ -1,0 +1,154 @@
+import { Field, ID, InputType, Int, ObjectType } from '@nestjs/graphql';
+import {
+  IsBoolean,
+  IsEmail,
+  IsEnum,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+  MinLength,
+} from 'class-validator';
+import { Role } from '../common/enums.js';
+import { PASSWORD_MESSAGE, PASSWORD_PATTERN } from '../common/password.js';
+import { User } from './user.entity.js';
+
+@InputType()
+export class UpdateProfileInput {
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  fullName?: string;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @Matches(/^[+\d][\d\s-]{6,24}$/, { message: 'Enter a valid phone number' })
+  phone?: string;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  identifier?: string;
+}
+
+@InputType()
+export class ChangePasswordInput {
+  @Field()
+  @IsString()
+  currentPassword: string;
+
+  @Field()
+  @Matches(PASSWORD_PATTERN, { message: PASSWORD_MESSAGE })
+  newPassword: string;
+}
+
+@InputType()
+export class AdminCreateUserInput {
+  @Field()
+  @IsEmail()
+  @MaxLength(255)
+  email: string;
+
+  @Field()
+  @Matches(PASSWORD_PATTERN, { message: PASSWORD_MESSAGE })
+  password: string;
+
+  @Field()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  fullName: string;
+
+  @Field(() => Role)
+  @IsEnum(Role)
+  role: Role;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @Matches(/^[+\d][\d\s-]{6,24}$/, { message: 'Enter a valid phone number' })
+  phone?: string;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  identifier?: string;
+
+  @Field(() => ID, { nullable: true })
+  @IsOptional()
+  @IsUUID()
+  teamId?: string;
+}
+
+@InputType()
+export class AdminUpdateUserInput {
+  @Field(() => ID)
+  @IsUUID()
+  id: string;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  fullName?: string;
+
+  @Field(() => Role, { nullable: true })
+  @IsOptional()
+  @IsEnum(Role)
+  role?: Role;
+
+  @Field(() => Boolean, { nullable: true })
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+
+  /** Pass an empty string to remove the user from their team. */
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @IsString()
+  teamId?: string;
+}
+
+@InputType()
+export class UsersFilterInput {
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  search?: string;
+
+  @Field(() => Role, { nullable: true })
+  @IsOptional()
+  @IsEnum(Role)
+  role?: Role;
+
+  @Field(() => Boolean, { nullable: true })
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+
+  @Field(() => Int, { defaultValue: 25 })
+  @Min(1)
+  @Max(100)
+  limit: number;
+
+  @Field(() => Int, { defaultValue: 0 })
+  @Min(0)
+  offset: number;
+}
+
+@ObjectType()
+export class UserPage {
+  @Field(() => [User])
+  items: User[];
+
+  @Field(() => Int)
+  total: number;
+}

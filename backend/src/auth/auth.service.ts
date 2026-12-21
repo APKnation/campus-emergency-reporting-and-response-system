@@ -1,0 +1,76 @@
+import { BadRequestException, ForbiddenException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { JwtService } from '@nestjs/jwt';
+import { AuditService } from '../audit/audit.js';
+import { SELF_REGISTRATION_ROLES } from '../common/enums.js';
+import { hashPassword, randomToken, sha256, verifyPassword } from '../common/password.js';
+import { UsersService } from '../users/users.service.js';
+import type { AuthPayload, LoginInput, RegisterInput } from './auth.dto.js';
+
+const RESET_TTL_MS = 60 * 60 * 1000;
+// Pre-computed hash used to keep login timing uniform for unknown emails.
+const DUMMY_HASH =
+  'scrypt$32768$8$1$AAAAAAAAAAAAAAAAAAAAAA==$' + Buffer.alloc(64).toString('base64');
+
+@Injectable()
+export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
+  constructor(
+    private readonly users: UsersService,
+    private readonly jwt: JwtService,
+    private readonly audit: AuditService,
+    private readonly config: ConfigService,
+  ) {}
+
+  async register(input: RegisterInput): Promise<AuthPayload> {
+    if (!SELF_REGISTRATION_ROLES.includes(input.role)) {
+      throw new ForbiddenException('This role can only be granted by an administrator');
+    }
+    const created = await this.users.create({ ...input, phone: input.phone, identifier: input.identifier });
+    const user = await this.users.getById(created.id);
+    await this.audit.log({ actor: user, action: 'auth.registered', entity: 'User', entityId: user.id });
+    return this.issue(user);
+  }
+
+  async login(input: LoginInput): Promise<AuthPayload> {
+    const record = await this.users.findByEmailWithSecret(input.email);
+    const valid = await verifyPassword(input.password, record?.passwordHash ?? DUMMY_HASH);
+    if (!record || !valid) throw new UnauthorizedException('Invalid email or password');
+    if (!record.isActive) throw new ForbiddenException('This account has been deactivated');
+
+    await this.users.touchLogin(record.id);
+    const user = await this.users.getById(record.id);
+    await this.audit.log({ actor: user, action: 'auth.login', entity: 'User', entityId: user.id });
+    return this.issue(user);
+  }
+
+  /** Always resolves, so the response never reveals whether an email is registered. */
+  async requestPasswordReset(email: string): Promise<void> {
+    const record = await this.users.findByEmailWithSecret(email);
+    if (!record?.isActive) return;
+    const token = randomToken();
+    await this.users.setResetToken(record.id, sha256(token), new Date(Date.now() + RESET_TTL_MS));
+    await this.audit.log({ actor: record, action: 'auth.reset_requested', entity: 'User', entityId: record.id });
+
+    // No mail transport is configured yet. Plug an email service in here.
+    if (!this.config.get<boolean>('production')) {
+      const origin = this.config.getOrThrow<string[]>('corsOrigins')[0];
+      this.logger.log(`Password reset link for ${record.email}: ${origin}/reset-password?token=${token}`);
+    }
+  }
+
+  async resetPassword(token: string, newPassword: string): Promise<void> {
+    const user = await this.users.findByResetHash(sha256(token));
+    if (!user?.resetTokenExpiresAt || user.resetTokenExpiresAt.getTime() < Date.now()) {
+      throw new BadRequestException('This reset link is invalid or has expired');
+    }
+    await this.users.setPasswordHash(user.id, await hashPassword(newPassword));
+    await this.audit.log({ actor: user, action: 'auth.password_reset', entity: 'User', entityId: user.id });
+  }
+
+  private async issue(user: Awaited<ReturnType<UsersService['getById']>>): Promise<AuthPayload> {
+    const accessToken = await this.jwt.signAsync({ sub: user.id, role: user.role });
+    return { accessToken, user };
+  }
+}
