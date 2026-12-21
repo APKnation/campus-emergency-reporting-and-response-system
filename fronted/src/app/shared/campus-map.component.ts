@@ -31,9 +31,9 @@ interface SearchHit {
 }
 
 const PRIORITY_COLOR: Record<Severity, string> = {
-  CRITICAL: '#9a3412',
-  HIGH: '#ea580c',
-  MEDIUM: '#d99a06',
+  CRITICAL: '#ea580c',
+  HIGH: '#386995',
+  MEDIUM: '#6e9a34',
   LOW: '#64748b',
 };
 const PICK_COLOR = '#82b440';

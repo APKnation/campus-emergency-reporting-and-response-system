@@ -33,9 +33,9 @@ import { SeverityBadgeComponent } from '../../shared/badges.component';
         </div>
       </div>
       @if (canReport()) {
-        <div class="card card-pad flex items-center gap-4 !border-alert-200 !bg-alert-50">
+        <div class="card card-pad flex items-center gap-4 !border-critical-200 !bg-critical-50">
           <div class="min-w-0 flex-1">
-            <p class="font-semibold text-alert-700">In danger right now?</p>
+            <p class="font-semibold text-critical-700">In danger right now?</p>
             <p class="text-sm text-slate-700">One tap alerts the emergency desk with your location.</p>
           </div>
           <button type="button" class="sos-btn" [disabled]="sos.sending()" (click)="sos.send()" aria-label="Send SOS with my location">{{ sos.sending() ? '…' : 'SOS' }}</button>

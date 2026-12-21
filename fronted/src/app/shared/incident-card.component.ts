@@ -14,9 +14,9 @@ import { categoryIcon, IconComponent } from './icon.component';
     <a
       [routerLink]="['/incidents', emergency().id]"
       class="card group flex gap-3.5 p-4 hover:border-brand-300 sm:gap-4"
-      [class.!border-alert-200]="emergency().priority === 'CRITICAL' && active()"
+      [class.!border-critical-200]="emergency().priority === 'CRITICAL' && active()"
     >
-      <span class="flex size-11 shrink-0 items-center justify-center rounded-lg" [class]="emergency().priority === 'CRITICAL' && active() ? 'bg-alert-100 text-alert-600' : 'bg-brand-50 text-brand-700'">
+      <span class="flex size-11 shrink-0 items-center justify-center rounded-lg" [class]="emergency().priority === 'CRITICAL' && active() ? 'bg-critical-100 text-critical-600' : 'bg-brand-50 text-brand-700'">
         <app-icon [name]="icon(emergency().category?.icon)" class="size-5" />
       </span>
       <span class="min-w-0 flex-1">

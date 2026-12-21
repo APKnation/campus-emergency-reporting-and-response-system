@@ -78,7 +78,7 @@ const COLLEGE_COLOR = '#213f59';
         <div class="flex flex-wrap items-center gap-2 border-b border-line bg-brand-50/60 px-3 py-2.5">
           <button type="button" class="chip" [class.on]="showPlaces()" [attr.aria-pressed]="showPlaces()" (click)="showPlaces.set(!showPlaces())"><span class="size-2.5 rounded-full bg-brand-700"></span>Campus places</button>
           @if (desk()) {
-            <button type="button" class="chip" [class.on]="showIncidents()" [attr.aria-pressed]="showIncidents()" (click)="showIncidents.set(!showIncidents())"><span class="size-2.5 rounded-full bg-alert-500"></span>Incidents <span class="text-slate-500">{{ incidentCount() }}</span></button>
+            <button type="button" class="chip" [class.on]="showIncidents()" [attr.aria-pressed]="showIncidents()" (click)="showIncidents.set(!showIncidents())"><span class="size-2.5 rounded-full bg-brand-700"></span>Incidents <span class="text-slate-500">{{ incidentCount() }}</span></button>
           }
           @if (showPlaces() && types().length > 1) {
             <span class="mx-1 hidden h-5 w-px bg-line sm:block"></span>
@@ -104,12 +104,12 @@ const COLLEGE_COLOR = '#213f59';
           />
         </div>
         @if (geoError()) {
-          <p class="border-t border-line px-4 py-2 text-sm text-amber-700" role="status">{{ geoError() }}</p>
+          <p class="border-t border-line px-4 py-2 text-sm text-brand-800" role="status">{{ geoError() }}</p>
         }
         <div class="flex flex-wrap gap-x-5 gap-y-1 border-t border-line px-4 py-2.5 text-xs text-slate-600">
           @if (desk()) {
-            <span><span class="mr-1.5 inline-block size-2.5 rounded-full bg-alert-500"></span>Critical incident</span>
-            <span><span class="mr-1.5 inline-block size-2.5 rounded-full bg-orange-600"></span>Other active incident</span>
+            <span><span class="mr-1.5 inline-block size-2.5 rounded-full bg-critical-500"></span>Critical incident</span>
+            <span><span class="mr-1.5 inline-block size-2.5 rounded-full bg-brand-700"></span>Other active incident</span>
           }
           <span><span class="mr-1.5 inline-block size-2.5 rounded-full bg-brand-700"></span>College</span>
           <span><span class="mr-1.5 inline-block size-2.5 rounded-full bg-brand-400"></span>Block or building</span>
@@ -242,7 +242,7 @@ export class MapPageComponent {
       id: e.id,
       title: e.title,
       sub: `${e.reference} · ${e.locationDescription || e.location?.name || 'On map'}`,
-      color: e.priority === 'CRITICAL' ? '#9a3412' : '#ea580c',
+      color: e.priority === 'CRITICAL' ? '#ea580c' : '#386995',
     })),
     ...this.visiblePlaces().map((p) => ({ id: `loc:${p.id}`, title: p.name, sub: LOCATION_TYPE_LABEL[p.type], color: PLACE_COLOR })),
   ]);

@@ -99,13 +99,13 @@ const STEPS: { status: EmergencyStatus; label: string }[] = [
         <ol class="mt-6 grid grid-cols-6 gap-1" aria-label="Progress">
           @for (s of steps; track s.status; let i = $index) {
             <li class="min-w-0" [attr.aria-current]="i === stepIndex() ? 'step' : null">
-              <div class="h-1.5 rounded-full" [class]="i <= stepIndex() ? (em.status === 'REOPENED' ? 'bg-orange-500' : 'bg-brand-700') : 'bg-slate-200'"></div>
+              <div class="h-1.5 rounded-full" [class]="i <= stepIndex() ? (em.status === 'REOPENED' ? 'bg-accent-500' : 'bg-brand-700') : 'bg-slate-200'"></div>
               <p class="mt-1.5 truncate text-[11px] font-medium sm:text-xs" [class]="i <= stepIndex() ? 'text-slate-900' : 'text-slate-400'">{{ s.label }}</p>
             </li>
           }
         </ol>
         @if (em.status === 'REOPENED') {
-          <p class="mt-2 text-xs font-medium text-orange-700">This incident was reopened and is being handled again.</p>
+          <p class="mt-2 text-xs font-medium text-brand-700">This incident was reopened and is being handled again.</p>
         }
       </header>
 

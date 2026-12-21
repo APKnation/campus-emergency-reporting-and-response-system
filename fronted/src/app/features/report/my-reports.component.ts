@@ -18,7 +18,7 @@ type Filter = 'all' | 'active' | 'done';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header title="My reports" subtitle="Track the progress of every emergency you have reported.">
-      <a routerLink="/report/new" class="btn-danger"><app-icon name="plus" class="size-4" /> New report</a>
+      <a routerLink="/report/new" class="btn-primary"><app-icon name="plus" class="size-4" /> New report</a>
     </app-page-header>
 
     <div class="mb-4 inline-flex gap-1 rounded-lg bg-slate-200/60 p-1" role="tablist">

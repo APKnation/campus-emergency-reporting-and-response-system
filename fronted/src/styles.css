@@ -30,13 +30,21 @@
   --color-accent-600: #6e9a34;
   --color-accent-700: #4a6b1d;
 
-  /* Errors and critical status only */
-  --color-alert-50: #fff4eb;
-  --color-alert-100: #ffe4cc;
-  --color-alert-200: #ffc999;
-  --color-alert-500: #ea580c;
-  --color-alert-600: #c2410c;
-  --color-alert-700: #9a3412;
+  /* Critical: the only warm colour. Used for SOS and critical incidents, nothing else. */
+  --color-critical-50: #fff4eb;
+  --color-critical-100: #ffe4cc;
+  --color-critical-200: #ffc999;
+  --color-critical-500: #ea580c;
+  --color-critical-600: #c2410c;
+  --color-critical-700: #9a3412;
+
+  /* Errors and warnings: deep navy, so no warm colour appears outside critical */
+  --color-alert-50: #f3f7fa;
+  --color-alert-100: #e3ecf4;
+  --color-alert-200: #a9c3da;
+  --color-alert-500: #213f59;
+  --color-alert-600: #213f59;
+  --color-alert-700: #162a3b;
 
   --color-ink: #0a0a0a;
   --color-muted: #555555;
@@ -72,7 +80,7 @@
 }
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgb(217 45 32 / 0.45);
+    box-shadow: 0 0 0 0 rgb(234 88 12 / 0.45);
   }
   80%,
   100% {
@@ -249,7 +257,7 @@
 
   /* SOS */
   .sos-btn {
-    @apply flex size-20 shrink-0 cursor-pointer items-center justify-center rounded-full bg-alert-500 text-xl font-extrabold tracking-wide text-white transition-all duration-150 hover:bg-alert-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply flex size-20 shrink-0 cursor-pointer items-center justify-center rounded-full bg-critical-500 text-xl font-extrabold tracking-wide text-white transition-all duration-150 hover:bg-critical-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60;
   }
 }
 

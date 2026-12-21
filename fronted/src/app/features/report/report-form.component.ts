@@ -72,10 +72,10 @@ const SEVERITY_HELP: Record<Severity, string> = {
                   role="radio"
                   [attr.aria-checked]="severity() === s"
                   class="rounded-lg border p-3 text-left transition-colors"
-                  [class]="severity() === s ? (s === 'CRITICAL' ? 'border-alert-500 bg-alert-50 ring-2 ring-alert-500/20' : 'border-brand-700 bg-brand-50 ring-2 ring-brand-700/20') : 'border-slate-200 hover:bg-slate-50'"
+                  [class]="severity() === s ? (s === 'CRITICAL' ? 'border-critical-500 bg-critical-50 ring-2 ring-critical-500/20' : 'border-brand-700 bg-brand-50 ring-2 ring-brand-700/20') : 'border-slate-200 hover:bg-slate-50'"
                   (click)="severity.set(s)"
                 >
-                  <span class="block text-sm font-semibold" [class.text-alert-700]="s === 'CRITICAL' && severity() === s">{{ severityLabel[s] }}</span>
+                  <span class="block text-sm font-semibold" [class.text-critical-700]="s === 'CRITICAL' && severity() === s">{{ severityLabel[s] }}</span>
                   <span class="mt-0.5 block text-xs text-slate-500">{{ severityHelp[s] }}</span>
                 </button>
               }
@@ -94,7 +94,7 @@ const SEVERITY_HELP: Record<Severity, string> = {
               }
             </div>
             @if (geoError()) {
-              <p class="mt-2 text-sm text-amber-700" role="status">{{ geoError() }}</p>
+              <p class="mt-2 text-sm text-brand-800" role="status">{{ geoError() }}</p>
             }
 
             <div class="mt-4 h-80 sm:h-96">
@@ -204,7 +204,7 @@ const SEVERITY_HELP: Record<Severity, string> = {
 
           <div class="sticky bottom-3 z-10 flex items-center justify-end gap-3 rounded-lg border border-line bg-white/95 p-3 backdrop-blur">
             <a [routerLink]="editId ? '/incidents/' + editId : '/home'" class="btn-ghost">Cancel</a>
-            <button type="submit" class="btn-danger btn-lg min-w-48" [disabled]="sending()">
+            <button type="submit" class="btn-primary btn-lg min-w-48" [disabled]="sending()">
               <app-icon name="send" class="size-5" /> {{ sending() ? progress() : editId ? 'Save changes' : 'Send report' }}
             </button>
           </div>

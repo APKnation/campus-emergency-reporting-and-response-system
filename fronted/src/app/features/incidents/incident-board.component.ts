@@ -45,14 +45,14 @@ const LIMIT = 20;
         <p class="mt-1 text-3xl font-semibold" [class.text-alert-600]="awaiting() > 0">{{ awaiting() }}</p>
       </div>
       <div class="card card-pad"><p class="text-sm text-slate-500">Active incidents</p><p class="mt-1 text-3xl font-semibold">{{ activeTotal() }}</p></div>
-      <div class="card card-pad" [class.border-alert-200]="critical().length > 0"><p class="text-sm text-slate-500">Critical</p><p class="mt-1 text-3xl font-semibold" [class.text-alert-600]="critical().length > 0">{{ critical().length }}</p></div>
+      <div class="card card-pad" [class.border-critical-200]="critical().length > 0"><p class="text-sm text-slate-500">Critical</p><p class="mt-1 text-3xl font-semibold" [class.text-critical-600]="critical().length > 0">{{ critical().length }}</p></div>
       <div class="card card-pad"><p class="text-sm text-slate-500">Needs assignment</p><p class="mt-1 text-3xl font-semibold">{{ unassigned() }}</p></div>
     </div>
 
     <!-- Critical incidents are always pinned to the top -->
     @if (critical().length) {
       <section class="mb-6" aria-labelledby="crit">
-        <h2 id="crit" class="mb-3 flex items-center gap-2 font-semibold text-alert-700"><span class="size-2.5 animate-pulse-ring rounded-full bg-alert-500"></span> Critical incidents</h2>
+        <h2 id="crit" class="mb-3 flex items-center gap-2 font-semibold text-critical-700"><span class="size-2.5 animate-pulse-ring rounded-full bg-critical-500"></span> Critical incidents</h2>
         <div class="grid gap-3 lg:grid-cols-2">
           @for (e of critical(); track e.id) { <app-incident-card [emergency]="e" /> }
         </div>

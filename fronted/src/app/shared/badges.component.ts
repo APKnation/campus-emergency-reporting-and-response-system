@@ -10,7 +10,7 @@ import {
 
 /* Hierarchy comes from fill weight, not hue: solid = urgent, tonal = active, outline = passive. */
 const SEVERITY_STYLE: Record<Severity, string> = {
-  CRITICAL: 'bg-alert-500 text-white',
+  CRITICAL: 'bg-critical-500 text-white',
   HIGH: 'bg-brand-700 text-white',
   MEDIUM: 'bg-brand-100 text-brand-700',
   LOW: 'border border-slate-300 bg-white text-slate-600',
@@ -67,7 +67,7 @@ export class AssignmentBadgeComponent {
       case 'COMPLETED':
         return 'border border-slate-300 bg-slate-100 text-slate-700';
       case 'REJECTED':
-        return 'bg-alert-500 text-white';
+        return 'bg-brand-900 text-white';
       default:
         return 'border border-slate-200 bg-white text-slate-500';
     }
