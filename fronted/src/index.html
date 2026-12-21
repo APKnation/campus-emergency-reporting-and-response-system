@@ -11,6 +11,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <script>
+    // Production API. Local development keeps using the backend on the same host, port 3000.
+    if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+      window.__API_URL__ = 'https://campus-system-odd4.onrender.com';
+    }
+  </script>
 </head>
 <body>
   <app-root></app-root>
