@@ -233,15 +233,15 @@
     @apply bg-brand-100 font-semibold text-brand-700;
   }
 
-  /* Home page action tiles */
+  /* Home page action tiles: same card, plus hover feedback */
   .tile {
-    @apply block rounded-xl border border-line bg-white p-4 text-ink transition-all duration-150 hover:-translate-y-0.5 hover:border-brand-300 sm:p-5;
+    @apply block text-ink transition-all duration-150 hover:-translate-y-0.5 hover:border-brand-300;
   }
   .tile-icon {
     @apply flex size-11 items-center justify-center rounded-full bg-brand-50 text-brand-700 transition-colors group-hover:bg-brand-100;
   }
   .tile-accent {
-    @apply border-accent-500 bg-accent-500 text-ink hover:border-accent-400 hover:bg-accent-400;
+    @apply !border-accent-500 !bg-accent-500 hover:!bg-accent-400;
   }
   .tile-accent .tile-icon {
     @apply bg-ink/10 text-ink group-hover:bg-ink/15;

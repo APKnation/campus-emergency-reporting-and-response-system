@@ -19,9 +19,9 @@ import { SeverityBadgeComponent } from '../../shared/badges.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <!-- Welcome -->
-    <section class="animate-fade-in mb-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto]" aria-label="Welcome">
-      <div class="card card-pad flex flex-wrap items-center gap-x-6 gap-y-4 sm:p-7">
-        <span class="flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-700 text-2xl font-semibold text-white">{{ initialsText() }}</span>
+    <section class="animate-fade-in mb-6 grid gap-5 lg:grid-cols-3" aria-label="Welcome">
+      <div class="card card-pad flex flex-wrap items-center gap-x-5 gap-y-4 lg:col-span-2">
+        <span class="flex size-14 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xl font-semibold text-white">{{ initialsText() }}</span>
         <div class="min-w-0 flex-1">
           <p class="text-sm text-muted">{{ today }}</p>
           <h1 class="mt-0.5 text-2xl font-bold text-brand-700 sm:text-3xl">Hello, {{ firstName() }}</h1>
@@ -33,10 +33,10 @@ import { SeverityBadgeComponent } from '../../shared/badges.component';
         </div>
       </div>
       @if (canReport()) {
-        <div class="flex items-center gap-4 rounded-xl border border-alert-200 bg-alert-50 p-4 sm:p-5">
+        <div class="card card-pad flex items-center gap-4 !border-alert-200 !bg-alert-50">
           <div class="min-w-0 flex-1">
             <p class="font-semibold text-alert-700">In danger right now?</p>
-            <p class="max-w-52 text-sm text-slate-700">One tap alerts the emergency desk with your location.</p>
+            <p class="text-sm text-slate-700">One tap alerts the emergency desk with your location.</p>
           </div>
           <button type="button" class="sos-btn" [disabled]="sos.sending()" (click)="sos.send()" aria-label="Send SOS with my location">{{ sos.sending() ? '…' : 'SOS' }}</button>
         </div>
@@ -46,9 +46,9 @@ import { SeverityBadgeComponent } from '../../shared/badges.component';
     <!-- What would you like to do? -->
     <section class="mb-6" aria-label="Actions">
       <h2 class="mb-3 text-lg">What would you like to do?</h2>
-      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div class="grid grid-cols-2 gap-5 lg:grid-cols-4">
         @for (t of tiles(); track t.label) {
-          <a [routerLink]="t.to" [queryParams]="t.query" class="tile group" [class.tile-accent]="t.primary">
+          <a [routerLink]="t.to" [queryParams]="t.query" class="card card-pad tile group" [class.tile-accent]="t.primary">
             <span class="tile-icon"><app-icon [name]="t.icon" class="size-6" /></span>
             <span class="mt-4 block font-semibold">{{ t.label }}</span>
             <span class="mt-0.5 block text-[13px] leading-snug opacity-75">{{ t.hint }}</span>
@@ -60,7 +60,7 @@ import { SeverityBadgeComponent } from '../../shared/badges.component';
     @if (announcements().length) {
       <section class="mb-6" aria-label="Announcements">
         @for (a of announcements(); track a.id) {
-          <div class="mb-2 flex gap-3 rounded-xl border border-brand-200 bg-brand-50 p-4">
+          <div class="card mb-3 flex gap-3 !border-brand-200 !bg-brand-50 p-4">
             <app-icon name="megaphone" class="mt-0.5 size-5 shrink-0 text-brand-700" />
             <div class="min-w-0"><p class="flex items-center gap-2 font-medium">{{ a.title }} <app-severity-badge [value]="a.severity" /></p><p class="mt-0.5 text-sm text-slate-700">{{ a.body }}</p></div>
           </div>
@@ -68,8 +68,8 @@ import { SeverityBadgeComponent } from '../../shared/badges.component';
       </section>
     }
 
-    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
-      <section aria-label="Reports">
+    <div class="grid gap-5 lg:grid-cols-3">
+      <section aria-label="Reports" class="lg:col-span-2">
         <div class="mb-3 flex items-center justify-between">
           <h2 class="text-lg">{{ isDesk() ? 'Active incidents' : 'Your recent reports' }}</h2>
           <a [routerLink]="isDesk() ? '/incidents' : '/reports'" class="text-sm font-medium text-brand-700 hover:underline">View all</a>
@@ -77,17 +77,17 @@ import { SeverityBadgeComponent } from '../../shared/badges.component';
         @if (loading()) {
           <div class="space-y-3"><div class="skeleton h-20"></div><div class="skeleton h-20"></div></div>
         } @else if (!items().length) {
-          <div class="card card-pad flex flex-col items-center gap-2 py-10 text-center">
+          <div class="card card-pad flex flex-col items-center gap-2 text-center">
             <span class="flex size-12 items-center justify-center rounded-full bg-brand-50 text-brand-700"><app-icon name="check-circle" class="size-6" /></span>
             <p class="font-semibold">{{ isDesk() ? 'No active incidents right now' : 'Nothing reported yet' }}</p>
             <p class="max-w-xs text-sm text-muted">{{ isDesk() ? 'New reports appear here the moment they come in.' : 'When you report a problem, you can follow every update here.' }}</p>
           </div>
         } @else {
-          <ul class="space-y-3">@for (e of items(); track e.id) { <li><app-incident-card [emergency]="e" /></li> }</ul>
+          <ul class="space-y-3.5">@for (e of items(); track e.id) { <li><app-incident-card [emergency]="e" /></li> }</ul>
         }
       </section>
 
-      <aside class="space-y-6">
+      <aside class="space-y-5">
         <section class="card card-pad" aria-label="Stay safe">
           <h2 class="flex items-center gap-2 text-base font-semibold"><app-icon name="shield" class="size-5 text-brand-700" /> Stay safe</h2>
           <ul class="mt-3 space-y-2.5 text-sm text-slate-700">
@@ -171,8 +171,8 @@ export class HomeComponent {
 
   private async load(): Promise<void> {
     try {
-      if (this.isDesk()) this.items.set((await this.api.emergencies({ activeOnly: true, limit: 5 })).items);
-      else this.items.set((await this.api.myEmergencies()).slice(0, 5));
+      if (this.isDesk()) this.items.set((await this.api.emergencies({ activeOnly: true, limit: 4 })).items);
+      else this.items.set((await this.api.myEmergencies()).slice(0, 4));
     } catch {
       /* leave previous content */
     } finally {
