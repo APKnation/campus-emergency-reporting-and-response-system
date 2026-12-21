@@ -14,7 +14,7 @@ import { EmptyStateComponent, PageHeaderComponent } from '../../shared/ui.compon
 import { PlatformStatsComponent } from './platform-stats.component';
 
 const DAY = 864e5;
-const iso = (d: Date) => d.toISOString().slice(0, 10);
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; // local calendar date, not UTC
 const PRIORITY_RANK: Record<string, number> = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3 };
 
 interface QuickLink {

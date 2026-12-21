@@ -8,7 +8,7 @@ import { DurationPipe } from '../../shared/format';
 import { IconComponent } from '../../shared/icon.component';
 import { EmptyStateComponent, PageHeaderComponent } from '../../shared/ui.components';
 
-const iso = (d: Date) => d.toISOString().slice(0, 10);
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; // local calendar date, not UTC
 
 @Component({
   selector: 'app-analytics',
@@ -33,6 +33,9 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
     } @else if (!data()) {
       <div class="grid grid-cols-2 gap-3 lg:grid-cols-4"><div class="skeleton h-24"></div><div class="skeleton h-24"></div><div class="skeleton h-24"></div><div class="skeleton h-24"></div></div>
     } @else if (data(); as d) {
+      @if (d.total === 0) {
+        <p class="mb-4 rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-800">No reports were made between {{ from() }} and {{ to() }}. Try a longer period such as 1 year.</p>
+      }
       <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div class="card card-pad"><p class="text-sm text-slate-500">Total incidents</p><p class="mt-1 text-3xl font-semibold">{{ d.total }}</p></div>
         <div class="card card-pad"><p class="text-sm text-slate-500">Pending</p><p class="mt-1 text-3xl font-semibold">{{ d.pending }}</p></div>
@@ -94,7 +97,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 export class AnalyticsComponent {
   private readonly api = inject(ApiService);
   private readonly toast = inject(ToastService);
-  protected readonly presets = [{ label: '7 days', days: 7 }, { label: '30 days', days: 30 }, { label: '90 days', days: 90 }];
+  protected readonly presets = [{ label: '7 days', days: 7 }, { label: '30 days', days: 30 }, { label: '90 days', days: 90 }, { label: '1 year', days: 365 }];
   protected readonly from = signal(iso(new Date(Date.now() - 30 * 864e5)));
   protected readonly to = signal(iso(new Date()));
   protected readonly data = signal<Analytics | null>(null);
