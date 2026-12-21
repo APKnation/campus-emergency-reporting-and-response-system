@@ -62,24 +62,33 @@ export class SeedService implements OnApplicationBootstrap {
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
+    // Each step is independent: a failure in one must never stop the administrator from being created.
+    await this.step('catalogue', () => this.seedCatalogue());
+    await this.step('administrator', () => this.seedAdmin());
+  }
+
+  private async step(name: string, run: () => Promise<void>): Promise<void> {
     try {
-      // Add any default category that is missing, so new defaults reach existing databases.
-      const existing = new Set((await this.categories.find({ select: { name: true } })).map((c) => c.name));
-      const missing = DEFAULT_CATEGORIES.filter((c) => !existing.has(c.name));
-      if (missing.length) {
-        await this.categories.save(missing.map((c) => this.categories.create(c)));
-        this.logger.log(`Seeded ${missing.length} emergency categories`);
-      }
-      // Databases created before `kind` existed: mark the hostel and facility defaults.
-      const facility = DEFAULT_CATEGORIES.filter((c) => c.kind === 'FACILITY').map((c) => c.name);
-      await this.categories.update({ name: In(facility), kind: 'EMERGENCY' }, { kind: 'FACILITY' });
-      if ((await this.locations.count()) === 0) {
-        await this.locations.save(DEFAULT_LOCATIONS.map((l) => this.locations.create(l)));
-        this.logger.log('Seeded University of Dodoma campus places');
-      }
-      await this.seedAdmin();
+      await run();
     } catch (err) {
-      this.logger.error(`Seeding failed: ${(err as Error).message}`);
+      this.logger.error(`Seeding ${name} failed: ${(err as Error).message}. If tables are missing, set DB_SYNC=true once and restart.`);
+    }
+  }
+
+  private async seedCatalogue(): Promise<void> {
+    // Add any default category that is missing, so new defaults reach existing databases.
+    const existing = new Set((await this.categories.find({ select: { name: true } })).map((c) => c.name));
+    const missing = DEFAULT_CATEGORIES.filter((c) => !existing.has(c.name));
+    if (missing.length) {
+      await this.categories.save(missing.map((c) => this.categories.create(c)));
+      this.logger.log(`Seeded ${missing.length} emergency categories`);
+    }
+    // Databases created before `kind` existed: mark the hostel and facility defaults.
+    const facility = DEFAULT_CATEGORIES.filter((c) => c.kind === 'FACILITY').map((c) => c.name);
+    await this.categories.update({ name: In(facility), kind: 'EMERGENCY' }, { kind: 'FACILITY' });
+    if ((await this.locations.count()) === 0) {
+      await this.locations.save(DEFAULT_LOCATIONS.map((l) => this.locations.create(l)));
+      this.logger.log('Seeded University of Dodoma campus places');
     }
   }
 
@@ -87,7 +96,7 @@ export class SeedService implements OnApplicationBootstrap {
     if ((await this.users.countByRole(Role.ADMIN)) > 0) return;
     const { email, password } = this.config.getOrThrow<{ email: string; password: string }>('seedAdmin');
     if (!email || !PASSWORD_PATTERN.test(password)) {
-      this.logger.warn('No administrator exists. Set ADMIN_EMAIL and a strong ADMIN_PASSWORD to create one.');
+      this.logger.warn(`No administrator exists and none can be created: ${!email ? 'ADMIN_EMAIL is not set' : 'ADMIN_PASSWORD is missing or too weak (use 8+ characters with letters and numbers)'}.`);
       return;
     }
     await this.users.create({ email, password, fullName: 'System Administrator', role: Role.ADMIN });
