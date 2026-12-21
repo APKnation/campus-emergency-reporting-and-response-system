@@ -44,6 +44,11 @@ export class CategoryInput {
   @IsEnum(Severity)
   defaultSeverity?: Severity;
 
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @Matches(/^(EMERGENCY|FACILITY)$/, { message: 'Kind must be EMERGENCY or FACILITY' })
+  kind?: string;
+
   @Field(() => Boolean, { nullable: true })
   @IsOptional()
   @IsBoolean()

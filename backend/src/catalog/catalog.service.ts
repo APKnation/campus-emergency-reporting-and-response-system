@@ -54,6 +54,7 @@ export class CatalogService {
     if (input.description !== undefined) entity.description = input.description || null;
     if (input.icon !== undefined) entity.icon = input.icon;
     if (input.defaultSeverity !== undefined) entity.defaultSeverity = input.defaultSeverity;
+    if (input.kind !== undefined) entity.kind = input.kind;
     if (input.isActive !== undefined) entity.isActive = input.isActive;
     const saved = await this.categories.save(entity);
     await this.cache.del(KEYS.categories);

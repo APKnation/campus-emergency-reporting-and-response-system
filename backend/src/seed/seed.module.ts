@@ -1,20 +1,31 @@
 import { Injectable, Logger, Module, OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository, TypeOrmModule } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { CampusLocation, EmergencyCategory } from '../catalog/catalog.entities.js';
 import { LocationType, Role, Severity } from '../common/enums.js';
 import { PASSWORD_PATTERN } from '../common/password.js';
 import { UsersModule } from '../users/users.module.js';
 import { UsersService } from '../users/users.service.js';
 
-const DEFAULT_CATEGORIES: Pick<EmergencyCategory, 'name' | 'icon' | 'defaultSeverity' | 'description'>[] = [
-  { name: 'Fire', icon: 'fire', defaultSeverity: Severity.CRITICAL, description: 'Fire, smoke or burning smell' },
-  { name: 'Medical emergency', icon: 'medical', defaultSeverity: Severity.HIGH, description: 'Illness, injury or someone unwell' },
-  { name: 'Theft', icon: 'theft', defaultSeverity: Severity.MEDIUM, description: 'Stolen or missing property' },
-  { name: 'Accident', icon: 'accident', defaultSeverity: Severity.HIGH, description: 'Road, laboratory or workplace accident' },
-  { name: 'Security threat', icon: 'shield', defaultSeverity: Severity.HIGH, description: 'Violence, harassment or suspicious activity' },
-  { name: 'Infrastructure failure', icon: 'bolt', defaultSeverity: Severity.MEDIUM, description: 'Power, water, gas or structural problems' },
+const DEFAULT_CATEGORIES: Pick<EmergencyCategory, 'name' | 'icon' | 'defaultSeverity' | 'description' | 'kind'>[] = [
+  { name: 'Fire', icon: 'fire', defaultSeverity: Severity.CRITICAL, description: 'Fire, smoke or burning smell', kind: 'EMERGENCY' },
+  { name: 'Medical emergency', icon: 'medical', defaultSeverity: Severity.HIGH, description: 'Illness, injury or someone unwell', kind: 'EMERGENCY' },
+  { name: 'Theft', icon: 'theft', defaultSeverity: Severity.MEDIUM, description: 'Stolen or missing property', kind: 'EMERGENCY' },
+  { name: 'Accident', icon: 'accident', defaultSeverity: Severity.HIGH, description: 'Road, laboratory or workplace accident', kind: 'EMERGENCY' },
+  { name: 'Security threat', icon: 'shield', defaultSeverity: Severity.HIGH, description: 'Violence, harassment or suspicious activity', kind: 'EMERGENCY' },
+  { name: 'Infrastructure failure', icon: 'bolt', defaultSeverity: Severity.MEDIUM, description: 'Power, water, gas or structural problems', kind: 'EMERGENCY' },
+  // Hostel and facility problems
+  { name: 'Burst water pipe', icon: 'droplet', defaultSeverity: Severity.HIGH, description: 'Pipe burst or water flooding a room or compound', kind: 'FACILITY' },
+  { name: 'No water supply', icon: 'droplet', defaultSeverity: Severity.MEDIUM, description: 'Taps are dry in a hostel, hall or office', kind: 'FACILITY' },
+  { name: 'Dirty or unsafe water', icon: 'droplet', defaultSeverity: Severity.HIGH, description: 'Well, borehole or tap water is dirty or smells', kind: 'FACILITY' },
+  { name: 'Dirty toilets', icon: 'broom', defaultSeverity: Severity.MEDIUM, description: 'Toilets or bathrooms are not clean', kind: 'FACILITY' },
+  { name: 'Leaking toilets or sewage', icon: 'wrench', defaultSeverity: Severity.MEDIUM, description: 'Leaking toilet, blocked drain or sewage overflow', kind: 'FACILITY' },
+  { name: 'Cleaning not done', icon: 'broom', defaultSeverity: Severity.LOW, description: 'Rooms, corridors or compound are not being cleaned', kind: 'FACILITY' },
+  { name: 'Broken bed or furniture', icon: 'bed', defaultSeverity: Severity.LOW, description: 'Damaged bed, desk, chair, door or window', kind: 'FACILITY' },
+  { name: 'Missing mattress', icon: 'bed', defaultSeverity: Severity.LOW, description: 'No mattress or bedding in an allocated room', kind: 'FACILITY' },
+  { name: 'No electricity or lights', icon: 'bulb', defaultSeverity: Severity.MEDIUM, description: 'Power is off, sockets fail or lights are missing', kind: 'FACILITY' },
+  { name: 'Other hostel problem', icon: 'wrench', defaultSeverity: Severity.LOW, description: 'Any other problem students face in their hostel', kind: 'FACILITY' },
 ];
 
 /**
@@ -52,10 +63,16 @@ export class SeedService implements OnApplicationBootstrap {
 
   async onApplicationBootstrap(): Promise<void> {
     try {
-      if ((await this.categories.count()) === 0) {
-        await this.categories.save(DEFAULT_CATEGORIES.map((c) => this.categories.create(c)));
-        this.logger.log('Seeded default emergency categories');
+      // Add any default category that is missing, so new defaults reach existing databases.
+      const existing = new Set((await this.categories.find({ select: { name: true } })).map((c) => c.name));
+      const missing = DEFAULT_CATEGORIES.filter((c) => !existing.has(c.name));
+      if (missing.length) {
+        await this.categories.save(missing.map((c) => this.categories.create(c)));
+        this.logger.log(`Seeded ${missing.length} emergency categories`);
       }
+      // Databases created before `kind` existed: mark the hostel and facility defaults.
+      const facility = DEFAULT_CATEGORIES.filter((c) => c.kind === 'FACILITY').map((c) => c.name);
+      await this.categories.update({ name: In(facility), kind: 'EMERGENCY' }, { kind: 'FACILITY' });
       if ((await this.locations.count()) === 0) {
         await this.locations.save(DEFAULT_LOCATIONS.map((l) => this.locations.create(l)));
         this.logger.log('Seeded University of Dodoma campus places');

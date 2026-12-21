@@ -75,7 +75,7 @@ for (const [e, name] of [
 
 /** Roles that run the emergency desk (dashboard, assignment, classification). */
 export const MANAGER_ROLES: Role[] = [Role.EMERGENCY_COORDINATOR, Role.ADMIN];
-/** Roles that may self-register. Privileged roles are granted by administrators. */
-export const SELF_REGISTRATION_ROLES: Role[] = [Role.STUDENT, Role.LECTURER, Role.STAFF];
+/** Only students may self-register. Lecturers, staff and every other role are created by an administrator. */
+export const SELF_REGISTRATION_ROLES: Role[] = [Role.STUDENT];
 
 export const isManager = (role: Role): boolean => MANAGER_ROLES.includes(role);

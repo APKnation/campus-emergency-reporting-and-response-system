@@ -26,6 +26,11 @@ export class EmergencyCategory {
   @Column({ type: 'enum', enum: Severity, default: Severity.MEDIUM })
   defaultSeverity: Severity;
 
+  /** EMERGENCY (danger, needs a fast response) or FACILITY (hostel and building problems). */
+  @Field()
+  @Column({ type: 'varchar', length: 12, default: 'EMERGENCY' })
+  kind: string;
+
   @Field()
   @Column({ default: true })
   isActive: boolean;
