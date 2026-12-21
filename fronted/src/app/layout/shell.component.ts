@@ -21,6 +21,7 @@ interface NavItem {
 const REPORTERS: Role[] = ['STUDENT', 'LECTURER', 'STAFF'];
 const DESK: Role[] = ['EMERGENCY_COORDINATOR', 'ADMIN'];
 
+const NOT_ADMIN: Role[] = ['STUDENT', 'LECTURER', 'STAFF', 'EMERGENCY_COORDINATOR', 'SECURITY_OFFICER'];
 const REPORTING: Role[] = [...REPORTERS, 'EMERGENCY_COORDINATOR', 'SECURITY_OFFICER'];
 
 const NAV: { heading: string | null; items: NavItem[] }[] = [
@@ -64,7 +65,7 @@ const NAV: { heading: string | null; items: NavItem[] }[] = [
   {
     heading: 'Help and safety',
     items: [
-      { label: 'Emergency contacts', icon: 'phone', link: '/contacts' },
+      { label: 'Emergency contacts', icon: 'phone', link: '/contacts', roles: NOT_ADMIN },
       { label: 'Safety tips', icon: 'shield', link: '/safety' },
       { label: 'My profile', icon: 'user', link: '/profile' },
     ],
@@ -149,6 +150,10 @@ const NAV: { heading: string | null; items: NavItem[] }[] = [
           <app-icon name="menu" class="size-6" />
         </button>
         <span class="flex-1"></span>
+
+        <a routerLink="/safety" class="btn-ghost !px-3 text-sm" aria-label="Safety tips">
+          <app-icon name="shield" class="size-5" /> <span class="hidden sm:inline">Safety tips</span>
+        </a>
 
         <div class="relative">
           <button

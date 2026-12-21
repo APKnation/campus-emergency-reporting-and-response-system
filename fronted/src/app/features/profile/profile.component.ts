@@ -6,13 +6,14 @@ import { errorMessage } from '../../core/graphql.service';
 import { ROLE_LABEL } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { FieldErrorComponent } from '../../shared/field-error.component';
+import { IconComponent } from '../../shared/icon.component';
 import { initials } from '../../shared/format';
 import { PageHeaderComponent } from '../../shared/ui.components';
 import { matchValidator, PASSWORD_PATTERN } from '../auth/register.component';
 
 @Component({
   selector: 'app-profile',
-  imports: [ReactiveFormsModule, PageHeaderComponent, FieldErrorComponent],
+  imports: [ReactiveFormsModule, PageHeaderComponent, FieldErrorComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header title="My profile" [subtitle]="roleLabel() + ' · ' + auth.user()?.email" />
@@ -50,9 +51,9 @@ import { matchValidator, PASSWORD_PATTERN } from '../auth/register.component';
 
       <form class="card card-pad space-y-4" [formGroup]="password" (ngSubmit)="savePassword()" novalidate>
         <h2 class="font-semibold">Change password</h2>
-        <div><label class="label" for="cp">Current password</label><input id="cp" class="input" type="password" formControlName="current" autocomplete="current-password" /><app-field-error [control]="password.controls.current" /></div>
-        <div><label class="label" for="np">New password</label><input id="np" class="input" type="password" formControlName="next" autocomplete="new-password" /><p class="hint">At least 8 characters with letters and a number.</p><app-field-error [control]="password.controls.next" [messages]="{ pattern: 'Use at least 8 characters with a letter and a number' }" /></div>
-        <div><label class="label" for="cf">Confirm new password</label><input id="cf" class="input" type="password" formControlName="confirm" autocomplete="new-password" /><app-field-error [control]="password.controls.confirm" /></div>
+        <div><label class="label" for="cp">Current password</label><div class="relative"><input id="cp" class="input pr-11" [type]="show('cp') ? 'text' : 'password'" formControlName="current" autocomplete="current-password" /><button type="button" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-500 hover:text-slate-800" [attr.aria-label]="show('cp') ? 'Hide password' : 'Show password'" (click)="toggle('cp')"><app-icon [name]="show('cp') ? 'eye-off' : 'eye'" class="size-5" /></button></div><app-field-error [control]="password.controls.current" /></div>
+        <div><label class="label" for="np">New password</label><div class="relative"><input id="np" class="input pr-11" [type]="show('np') ? 'text' : 'password'" formControlName="next" autocomplete="new-password" /><button type="button" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-500 hover:text-slate-800" [attr.aria-label]="show('np') ? 'Hide password' : 'Show password'" (click)="toggle('np')"><app-icon [name]="show('np') ? 'eye-off' : 'eye'" class="size-5" /></button></div><p class="hint">At least 8 characters with letters and a number.</p><app-field-error [control]="password.controls.next" [messages]="{ pattern: 'Use at least 8 characters with a letter and a number' }" /></div>
+        <div><label class="label" for="cf">Confirm new password</label><div class="relative"><input id="cf" class="input pr-11" [type]="show('cf') ? 'text' : 'password'" formControlName="confirm" autocomplete="new-password" /><button type="button" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-500 hover:text-slate-800" [attr.aria-label]="show('cf') ? 'Hide password' : 'Show password'" (click)="toggle('cf')"><app-icon [name]="show('cf') ? 'eye-off' : 'eye'" class="size-5" /></button></div><app-field-error [control]="password.controls.confirm" /></div>
         <button type="submit" class="btn-primary" [disabled]="savingPassword()">{{ savingPassword() ? 'Updating…' : 'Update password' }}</button>
       </form>
     </div>
@@ -66,6 +67,13 @@ export class ProfileComponent {
   protected readonly savingProfile = signal(false);
   protected readonly savingPassword = signal(false);
   protected readonly savingPhoto = signal(false);
+  private readonly shown = signal<Record<string, boolean>>({});
+  protected show(id: string): boolean {
+    return !!this.shown()[id];
+  }
+  protected toggle(id: string): void {
+    this.shown.update((m) => ({ ...m, [id]: !m[id] }));
+  }
   protected initialsOf(): string {
     return initials(this.auth.user()?.fullName ?? '');
   }
