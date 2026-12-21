@@ -6,7 +6,10 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
+import { unlink } from 'node:fs/promises';
+import { join } from 'node:path';
 import { DataSource, EntityManager, In, IsNull, Repository } from 'typeorm';
 import { AuditService } from '../audit/audit.js';
 import { CatalogService } from '../catalog/catalog.service.js';
@@ -19,6 +22,7 @@ import {
   NotificationType,
   Role,
 } from '../common/enums.js';
+import { Notification } from '../notifications/notification.entities.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { TeamsService } from '../teams/teams.js';
 import { UsersService } from '../users/users.service.js';
@@ -32,6 +36,7 @@ import {
   RespondToAssignmentInput,
   SubmitResolutionInput,
   UpdateClassificationInput,
+  UpdateMyEmergencyInput,
   UpdateResponseStatusInput,
 } from './emergency.inputs.js';
 import {
@@ -64,6 +69,7 @@ export class EmergenciesService {
     private readonly teams: TeamsService,
     private readonly notifications: NotificationsService,
     private readonly audit: AuditService,
+    private readonly config: ConfigService,
   ) {}
 
   // =====================================================================
@@ -137,6 +143,95 @@ export class EmergenciesService {
     });
     this.notifications.signalEmergency('created', this.signalOf(emergency), user.id);
     return this.getForUser(user, emergency.id);
+  }
+
+  /** Reporter edits their own report. Allowed only until the desk acknowledges it. */
+  async updateMine(user: AuthUser, input: UpdateMyEmergencyInput): Promise<Emergency> {
+    const existing = await this.repo.findOne({ where: { id: input.id } });
+    if (!existing) throw new NotFoundException('Emergency report not found');
+    if (existing.reporterId !== user.id) throw new ForbiddenException('You can only edit your own reports');
+
+    const category = input.categoryId ? await this.catalog.getActiveCategory(input.categoryId) : null;
+    const touchesPlace =
+      input.latitude !== undefined || input.longitude !== undefined || input.locationId !== undefined || input.locationDescription !== undefined;
+    let place: { latitude: number | null; longitude: number | null; locationId: string | null; locationDescription: string | null } | null = null;
+    if (touchesPlace) {
+      let latitude = input.latitude ?? null;
+      let longitude = input.longitude ?? null;
+      let locationId: string | null = null;
+      if ((latitude === null) !== (longitude === null)) {
+        throw new BadRequestException('Latitude and longitude must be provided together');
+      }
+      if (input.locationId) {
+        const location = await this.catalog.getLocation(input.locationId);
+        locationId = location.id;
+        latitude ??= location.latitude;
+        longitude ??= location.longitude;
+      }
+      const locationDescription = input.locationDescription?.trim() || null;
+      if (latitude === null && !locationDescription) {
+        throw new BadRequestException('Tell us where this is happening: pick a spot on the map or describe it');
+      }
+      place = { latitude, longitude, locationId, locationDescription };
+    }
+
+    await this.dataSource.transaction(async (em) => {
+      const row = await this.lock(em, input.id);
+      if (row.status !== S.REPORTED) {
+        throw new ConflictException('This report is already being handled and can no longer be edited');
+      }
+      if (category) row.categoryId = category.id;
+      if (input.title !== undefined) row.title = input.title.trim();
+      if (input.description !== undefined) row.description = input.description.trim();
+      if (input.severity !== undefined) {
+        if (row.priority === row.severity) row.priority = input.severity;
+        row.severity = input.severity;
+      }
+      if (input.isAnonymous !== undefined) row.isAnonymous = input.isAnonymous;
+      if (place) Object.assign(row, place);
+      await em.save(row);
+      await em.insert(StatusChange, {
+        emergencyId: row.id,
+        fromStatus: S.REPORTED,
+        toStatus: S.REPORTED,
+        changedById: user.id,
+        note: 'Report edited by reporter',
+      });
+    });
+    await this.audit.log({ actor: user, action: 'emergency.updated', entity: 'Emergency', entityId: input.id });
+    const updated = await this.getForUser(user, input.id);
+    this.notifications.signalEmergency('updated', this.signalOf(updated), user.id);
+    return updated;
+  }
+
+  /** Reporter withdraws (deletes) their own report. Allowed only until the desk acknowledges it. */
+  async deleteMine(user: AuthUser, id: string): Promise<boolean> {
+    const existing = await this.repo.findOne({ where: { id }, relations: { evidence: true } });
+    if (!existing) throw new NotFoundException('Emergency report not found');
+    if (existing.reporterId !== user.id) throw new ForbiddenException('You can only delete your own reports');
+
+    await this.dataSource.transaction(async (em) => {
+      const row = await this.lock(em, id);
+      if (row.status !== S.REPORTED) {
+        throw new ConflictException('This report is already being handled and can no longer be deleted');
+      }
+      await em.delete(Notification, { emergencyId: id });
+      await em.delete(Emergency, { id });
+    });
+
+    const dir = this.config.get<string>('upload.dir') ?? 'uploads';
+    for (const file of existing.evidence ?? []) {
+      await unlink(join(dir, file.storedName)).catch(() => undefined);
+    }
+    await this.audit.log({
+      actor: user,
+      action: 'emergency.deleted',
+      entity: 'Emergency',
+      entityId: id,
+      details: { reference: existing.reference },
+    });
+    this.notifications.signalEmergency('updated', this.signalOf({ ...existing, status: S.CLOSED } as Emergency), user.id);
+    return true;
   }
 
   // =====================================================================

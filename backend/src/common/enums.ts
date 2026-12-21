@@ -52,6 +52,7 @@ export enum NotificationType {
 }
 
 export enum LocationType {
+  COLLEGE = 'COLLEGE',
   HOSTEL = 'HOSTEL',
   LECTURE_HALL = 'LECTURE_HALL',
   LABORATORY = 'LABORATORY',

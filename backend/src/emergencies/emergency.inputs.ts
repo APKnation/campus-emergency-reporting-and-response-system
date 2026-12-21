@@ -68,6 +68,63 @@ export class CreateEmergencyInput {
 }
 
 @InputType()
+export class UpdateMyEmergencyInput {
+  @Field(() => ID)
+  @IsUUID()
+  id: string;
+
+  @Field(() => ID, { nullable: true })
+  @IsOptional()
+  @IsUUID()
+  categoryId?: string;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @IsString()
+  @MinLength(3)
+  @MaxLength(150)
+  title?: string;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @IsString()
+  @MinLength(10, { message: 'Please describe the emergency in a little more detail' })
+  @MaxLength(4000)
+  description?: string;
+
+  @Field(() => Severity, { nullable: true })
+  @IsOptional()
+  @IsEnum(Severity)
+  severity?: Severity;
+
+  @Field(() => Float, { nullable: true })
+  @IsOptional()
+  @IsLatitude()
+  latitude?: number;
+
+  @Field(() => Float, { nullable: true })
+  @IsOptional()
+  @IsLongitude()
+  longitude?: number;
+
+  @Field(() => ID, { nullable: true })
+  @IsOptional()
+  @IsUUID()
+  locationId?: string;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  locationDescription?: string;
+
+  @Field(() => Boolean, { nullable: true })
+  @IsOptional()
+  @IsBoolean()
+  isAnonymous?: boolean;
+}
+
+@InputType()
 export class EmergencyFilterInput {
   @Field(() => String, { nullable: true })
   @IsOptional()

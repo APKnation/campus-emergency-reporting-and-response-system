@@ -13,9 +13,13 @@ import {
   RespondToAssignmentInput,
   SubmitResolutionInput,
   UpdateClassificationInput,
+  UpdateMyEmergencyInput,
   UpdateResponseStatusInput,
 } from './emergency.inputs.js';
 import { EmergenciesService } from './emergencies.service.js';
+
+/** The system administrator manages the system and cannot raise emergencies. */
+const REPORTING_ROLES = Object.values(Role).filter((r) => r !== Role.ADMIN);
 
 @Resolver(() => Emergency)
 export class EmergenciesResolver {
@@ -52,6 +56,19 @@ export class EmergenciesResolver {
 
   // ---- Reporting --------------------------------------------------------
 
+  @Roles(...REPORTING_ROLES)
+  @Mutation(() => Emergency)
+  updateMyEmergency(@CurrentUser() user: AuthUser, @Args('input') input: UpdateMyEmergencyInput) {
+    return this.emergencies.updateMine(user, input);
+  }
+
+  @Roles(...REPORTING_ROLES)
+  @Mutation(() => Boolean)
+  deleteMyEmergency(@CurrentUser() user: AuthUser, @Args('id', { type: () => ID }) id: string) {
+    return this.emergencies.deleteMine(user, id);
+  }
+
+  @Roles(...REPORTING_ROLES)
   @Mutation(() => Emergency)
   createEmergency(@CurrentUser() user: AuthUser, @Args('input') input: CreateEmergencyInput) {
     return this.emergencies.create(user, input);
