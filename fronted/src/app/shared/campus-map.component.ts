@@ -97,7 +97,7 @@ export class CampusMapComponent implements AfterViewInit, OnDestroy {
   /** Pan and zoom to a point. Pass a new object each time to re-trigger. */
   readonly focus = input<{ lat: number; lng: number; zoom?: number } | null>(null);
   /** The viewer's own position, drawn as a blue dot. */
-  readonly userPosition = input<{ lat: number; lng: number } | null>(null);
+  readonly userPosition = input<{ lat: number; lng: number; accuracy?: number } | null>(null);
   /** Highlighted marker id. */
   readonly activeId = input<string | null>(null);
   /** Increment to fit every marker in view. */
@@ -324,10 +324,17 @@ export class CampusMapComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  private drawMe(point: { lat: number; lng: number } | null): void {
+  private meCircle?: Leaflet.Circle;
+
+  private drawMe(point: { lat: number; lng: number; accuracy?: number } | null): void {
     this.me?.remove();
     this.me = undefined;
+    this.meCircle?.remove();
+    this.meCircle = undefined;
     if (!point) return;
+    if (point.accuracy && point.accuracy > 15) {
+      this.meCircle = this.L.circle([point.lat, point.lng], { radius: point.accuracy, color: '#386995', weight: 1, fillColor: '#386995', fillOpacity: 0.12, interactive: false }).addTo(this.map!);
+    }
     const el = document.createElement('div');
     el.className = 'me-dot';
     this.me = this.L.marker([point.lat, point.lng], { icon: this.icon(el, 16), title: 'You are here', zIndexOffset: 900, interactive: false }).addTo(this.map!);

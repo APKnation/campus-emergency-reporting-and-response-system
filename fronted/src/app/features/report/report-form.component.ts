@@ -7,7 +7,7 @@ import { errorMessage } from '../../core/graphql.service';
 import { CampusConfig, CampusLocation, Category, SEVERITIES, SEVERITY_LABEL, Severity } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { CampusMapComponent, MapMarker } from '../../shared/campus-map.component';
-import { formatDistance, nearestPlace } from '../../shared/geo';
+import { accuracyText, bestPosition, formatDistance, nearestPlace, nearestPlaces } from '../../shared/geo';
 import { FieldErrorComponent } from '../../shared/field-error.component';
 import { formatBytes } from '../../shared/format';
 import { categoryIcon, IconComponent } from '../../shared/icon.component';
@@ -103,6 +103,14 @@ const SEVERITY_HELP: Record<Severity, string> = {
             <p class="hint">Search for a place or address, tap a college or block on the map, drop a pin, or drag it to adjust.</p>
             @if (nearHint()) {
               <p class="mt-1.5 text-sm font-medium text-brand-800" role="status">{{ nearHint() }}</p>
+            }
+            @if (nearbyChoices().length > 1) {
+              <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                <span class="text-slate-600">Not sure? Which one are you at?</span>
+                @for (c of nearbyChoices(); track c.id) {
+                  <button type="button" class="chip" [class.on]="form.controls.locationId.value === c.id" (click)="chooseNearby(c.id)">{{ c.name }}</button>
+                }
+              </div>
             }
 
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
@@ -226,6 +234,8 @@ export class ReportFormComponent {
   protected readonly categories = signal<Category[]>([]);
   protected readonly locations = signal<CampusLocation[]>([]);
   protected readonly nearHint = signal('');
+  /** Places that could be right when the GPS reading is rough. */
+  protected readonly nearbyChoices = signal<{ id: string; name: string }[]>([]);
   private autoPlace = false;
   protected readonly placeMarkers = computed<MapMarker[]>(() =>
     this.locations().map((l) => ({ id: `loc:${l.id}`, lat: l.latitude, lng: l.longitude, label: l.name, color: l.type === 'COLLEGE' ? '#213f59' : '#6690b8' })),
@@ -342,6 +352,12 @@ export class ReportFormComponent {
     }
   }
 
+  protected chooseNearby(id: string): void {
+    this.form.controls.locationId.setValue(id);
+    this.autoPlace = false;
+    this.onLocationChange();
+  }
+
   /** Tapping a college or block marker chooses it as the place. */
   protected onPlaceMarker(id: string): void {
     if (!id.startsWith('loc:')) return;
@@ -364,21 +380,24 @@ export class ReportFormComponent {
       return;
     }
     this.locating.set(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        this.onPicked({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        this.locating.set(false);
-      },
-      (err) => {
-        this.locating.set(false);
+    this.nearbyChoices.set([]);
+    bestPosition(15000, 20, (fix) => this.onPicked(fix))
+      .then((fix) => {
+        this.onPicked(fix);
+        const choices = nearestPlaces(this.locations(), fix, 4).filter((n) => n.meters <= fix.accuracy + 60);
+        if (fix.accuracy > 40 && choices.length > 1) {
+          this.nearbyChoices.set(choices.map((c) => ({ id: c.place.id, name: c.place.name })));
+        }
+        this.nearHint.set(`${this.nearHint()} GPS accuracy ${accuracyText(fix.accuracy)}.`.trim());
+      })
+      .catch((err: GeolocationPositionError | Error) => {
         this.geoError.set(
-          err.code === err.PERMISSION_DENIED
+          'code' in err && err.code === 1
             ? 'Location access was blocked. Tap the map or choose a campus place instead.'
-            : 'We could not find your location. Tap the map or choose a campus place instead.',
+            : 'We could not find your location. Move near a window or outdoors, or tap the map instead.',
         );
-      },
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 },
-    );
+      })
+      .finally(() => this.locating.set(false));
   }
 
   protected onFiles(event: Event): void {

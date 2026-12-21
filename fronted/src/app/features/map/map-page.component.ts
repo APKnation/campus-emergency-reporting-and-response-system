@@ -10,7 +10,7 @@ import { RealtimeService } from '../../core/realtime.service';
 import { SeverityBadgeComponent, StatusBadgeComponent } from '../../shared/badges.component';
 import { CampusMapComponent, MapMarker } from '../../shared/campus-map.component';
 import { IconComponent } from '../../shared/icon.component';
-import { formatDistance, nearestPlace } from '../../shared/geo';
+import { accuracyText, bestPosition, formatDistance, nearestPlace, nearestPlaces } from '../../shared/geo';
 import { PageHeaderComponent } from '../../shared/ui.components';
 
 const PLACE_COLOR = '#6690b8';
@@ -62,8 +62,17 @@ const COLLEGE_COLOR = '#213f59';
             } @else {
               <span>Nearest campus place: <strong>{{ n.place.name }}</strong>, {{ dist(n.meters) }} away.</span>
             }
+            @if (userPos()?.accuracy; as acc) { <span class="text-xs text-slate-600">GPS accuracy {{ accText(acc) }}</span> }
             <button type="button" class="btn-ghost btn-sm ml-auto" (click)="select('loc:' + n.place.id)">View</button>
           </div>
+          @if (alternatives().length > 1) {
+            <div class="flex flex-wrap items-center gap-2 border-b border-line bg-white px-3 py-2 text-sm">
+              <span class="text-slate-600">Your phone is not sure. Which one are you at?</span>
+              @for (a of alternatives(); track a.place.id) {
+                <button type="button" class="chip" (click)="select('loc:' + a.place.id)">{{ a.place.name }}</button>
+              }
+            </div>
+          }
         }
 
         <div class="flex flex-wrap items-center gap-2 border-b border-line bg-brand-50/60 px-3 py-2.5">
@@ -189,7 +198,14 @@ export class MapPageComponent {
   protected readonly mapType = signal<'roadmap' | 'hybrid'>('roadmap');
   protected readonly selectedId = signal<string | null>(null);
   protected readonly focus = signal<{ lat: number; lng: number; zoom?: number } | null>(null);
-  protected readonly userPos = signal<{ lat: number; lng: number } | null>(null);
+  protected readonly userPos = signal<{ lat: number; lng: number; accuracy?: number } | null>(null);
+  protected readonly accText = accuracyText;
+  /** When the GPS reading is rough, several places could be the right one. */
+  protected readonly alternatives = computed(() => {
+    const u = this.userPos();
+    if (!u?.accuracy || u.accuracy <= 40) return [];
+    return nearestPlaces(this.places(), u, 4).filter((n) => n.meters <= u.accuracy! + 60);
+  });
   protected readonly fitN = signal(0);
   protected readonly locating = signal(false);
   protected readonly geoError = signal('');
@@ -296,18 +312,18 @@ export class MapPageComponent {
       return;
     }
     this.locating.set(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        this.userPos.set(p);
-        this.focus.set({ ...p, zoom: 17 });
-        this.locating.set(false);
-      },
-      (err) => {
-        this.locating.set(false);
-        this.geoError.set(err.code === err.PERMISSION_DENIED ? 'Location access was blocked in your browser settings.' : 'We could not find your location.');
-      },
-      { enableHighAccuracy: true, timeout: 10000 },
-    );
+    bestPosition(15000, 20, (fix) => {
+      // Show the rough position straight away, then refine it as better readings arrive.
+      this.userPos.set(fix);
+      this.focus.set({ lat: fix.lat, lng: fix.lng, zoom: 17 });
+    })
+      .then((fix) => {
+        this.userPos.set(fix);
+        this.focus.set({ lat: fix.lat, lng: fix.lng, zoom: 18 });
+      })
+      .catch((err: GeolocationPositionError | Error) => {
+        this.geoError.set('code' in err && err.code === 1 ? 'Location access was blocked in your browser settings.' : 'We could not find your location. Move near a window or outdoors and try again.');
+      })
+      .finally(() => this.locating.set(false));
   }
 }

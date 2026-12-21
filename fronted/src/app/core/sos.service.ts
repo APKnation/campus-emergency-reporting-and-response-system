@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApiService } from './api.service';
+import { bestPosition } from '../shared/geo';
 import { errorMessage } from './graphql.service';
 import { OfflineQueueService } from './offline-queue.service';
 import { ToastService } from './toast.service';
@@ -52,13 +53,7 @@ export class SosService {
   }
 
   private position(): Promise<{ lat: number; lng: number } | null> {
-    if (!('geolocation' in navigator)) return Promise.resolve(null);
-    return new Promise((resolve) =>
-      navigator.geolocation.getCurrentPosition(
-        (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
-        () => resolve(null),
-        { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 },
-      ),
-    );
+    // Short wait: in an emergency a rough fix now beats a precise one later.
+    return bestPosition(6000, 30).then((f) => ({ lat: f.lat, lng: f.lng })).catch(() => null);
   }
 }
