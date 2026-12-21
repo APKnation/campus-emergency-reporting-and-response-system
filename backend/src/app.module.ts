@@ -14,6 +14,7 @@ import { DatabaseModule } from './database/database.module.js';
 import { DevicesModule } from './devices/devices.js';
 import { EmergenciesModule } from './emergencies/emergencies.module.js';
 import { HealthModule } from './health/health.module.js';
+import { MailModule } from './mail/mail.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { RealtimeModule } from './realtime/realtime.module.js';
 import { RedisModule } from './redis/redis.module.js';
@@ -60,6 +61,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     EmergenciesModule,
     AnalyticsModule,
     DevicesModule,
+    MailModule,
     SeedModule,
     HealthModule,
   ],

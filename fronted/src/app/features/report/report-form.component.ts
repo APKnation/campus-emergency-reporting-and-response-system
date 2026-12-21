@@ -48,13 +48,20 @@ const SEVERITY_HELP: Record<Severity, string> = {
             <select id="cat" class="input" [value]="categoryId() ?? ''" (change)="onCategory($any($event.target).value)" [attr.aria-invalid]="submitted() && !categoryId()">
               <option value="" disabled>Select the problem…</option>
               @if (emergencyCategories().length) {
-                <optgroup label="Emergencies">@for (c of emergencyCategories(); track c.id) { <option [value]="c.id">{{ c.name }}</option> }</optgroup>
+                <optgroup label="Emergencies">@for (c of emergencyCategories(); track c.id) { <option [value]="c.id">{{ label(c.name) }}</option> }</optgroup>
               }
               @if (facilityCategories().length) {
-                <optgroup label="Hostel and facility problems">@for (c of facilityCategories(); track c.id) { <option [value]="c.id">{{ c.name }}</option> }</optgroup>
+                <optgroup label="Hostel and facility problems">@for (c of facilityCategories(); track c.id) { <option [value]="c.id">{{ label(c.name) }}</option> }</optgroup>
               }
             </select>
-            @if (selectedCategory(); as sc) {
+            @if (isOther()) {
+              <div class="mt-4">
+                <label class="label" for="ctitle">Write your problem</label>
+                <input id="ctitle" class="input" formControlName="title" maxlength="150" placeholder="e.g. Broken window in the lab" [attr.aria-invalid]="submitted() && ownTitleMissing()" />
+                <p class="hint">A few words are enough. Add more detail in the description below.</p>
+                @if (submitted() && ownTitleMissing()) { <p class="field-error" role="alert">Write what the problem is</p> }
+              </div>
+            } @else if (selectedCategory(); as sc) {
               @if (sc.description) { <p class="hint mt-1.5">{{ sc.description }}</p> }
             }
             @if (submitted() && !categoryId()) {
@@ -142,10 +149,12 @@ const SEVERITY_HELP: Record<Severity, string> = {
                 <textarea id="description" class="input" formControlName="description" maxlength="4000" placeholder="Describe what happened, who is affected and any hazards."></textarea>
                 <app-field-error [control]="form.controls.description" [messages]="{ minlength: 'Please add a little more detail (at least 10 characters)' }" />
               </div>
+              @if (!isOther()) {
               <div>
                 <label class="label" for="title">Short summary <span class="font-normal text-slate-400">(optional)</span></label>
                 <input id="title" class="input" formControlName="title" maxlength="150" placeholder="We'll write one for you if you skip this" />
               </div>
+              }
 
               <div>
                 <span class="label">Photos, videos or documents <span class="font-normal text-slate-400">(optional)</span></span>
@@ -314,8 +323,22 @@ export class ReportFormComponent {
   }
 
   protected readonly facilityOnly = this.route.snapshot.queryParamMap.get('kind') === 'FACILITY';
-  protected readonly emergencyCategories = computed(() => (this.facilityOnly ? [] : this.categories().filter((c) => c.kind !== 'FACILITY')));
-  protected readonly facilityCategories = computed(() => this.categories().filter((c) => c.kind === 'FACILITY'));
+  private static readonly isOtherName = (n: string) => /^other/i.test(n);
+  /** "Other" options always come last in their group. */
+  private static otherLast<T extends { name: string }>(list: T[]): T[] {
+    const rank = (c: T) => (ReportFormComponent.isOtherName(c.name) ? 1 : 0);
+    return [...list].sort((a, b) => rank(a) - rank(b));
+  }
+  protected readonly emergencyCategories = computed(() => ReportFormComponent.otherLast(this.facilityOnly ? [] : this.categories().filter((c) => c.kind !== 'FACILITY')));
+  protected readonly facilityCategories = computed(() => ReportFormComponent.otherLast(this.categories().filter((c) => c.kind === 'FACILITY')));
+  protected label(name: string): string {
+    return ReportFormComponent.isOtherName(name) ? 'Other: my problem is not listed' : name;
+  }
+  /** The person chose "Other", so they must name the problem themselves. */
+  protected readonly isOther = computed(() => ReportFormComponent.isOtherName(this.selectedCategory()?.name ?? ''));
+  protected ownTitleMissing(): boolean {
+    return this.isOther() && this.form.controls.title.value.trim().length < 3;
+  }
   protected readonly selectedCategory = computed(() => this.categories().find((c) => c.id === this.categoryId()) ?? null);
 
   protected onCategory(id: string): void {
@@ -433,7 +456,7 @@ export class ReportFormComponent {
   protected async submit(): Promise<void> {
     this.submitted.set(true);
     this.form.markAllAsTouched();
-    if (this.sending() || this.form.invalid || !this.categoryId() || !this.hasLocation()) return;
+    if (this.sending() || this.form.invalid || !this.categoryId() || !this.hasLocation() || this.ownTitleMissing()) return;
 
     const v = this.form.getRawValue();
     const category = this.categories().find((c) => c.id === this.categoryId())!;

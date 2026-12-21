@@ -5,6 +5,7 @@ import { AuditService } from '../audit/audit.js';
 import { SELF_REGISTRATION_ROLES } from '../common/enums.js';
 import { hashPassword, randomToken, sha256, verifyPassword } from '../common/password.js';
 import { DevicesService, type DeviceInfo } from '../devices/devices.js';
+import { MailService } from '../mail/mail.js';
 import { UsersService } from '../users/users.service.js';
 import type { AuthPayload, LoginInput, RegisterInput } from './auth.dto.js';
 
@@ -23,6 +24,7 @@ export class AuthService {
     private readonly audit: AuditService,
     private readonly config: ConfigService,
     private readonly devices: DevicesService,
+    private readonly mail: MailService,
   ) {}
 
   async register(input: RegisterInput, device: DeviceInfo = {}): Promise<AuthPayload> {
@@ -57,11 +59,14 @@ export class AuthService {
     await this.users.setResetToken(record.id, sha256(token), new Date(Date.now() + RESET_TTL_MS));
     await this.audit.log({ actor: record, action: 'auth.reset_requested', entity: 'User', entityId: record.id });
 
-    // No mail transport is configured yet. Plug an email service in here.
-    if (!this.config.get<boolean>('production')) {
-      const origin = this.config.getOrThrow<string[]>('corsOrigins')[0];
-      this.logger.log(`Password reset link for ${record.email}: ${origin}/reset-password?token=${token}`);
+    const link = `${this.mail.appUrl}/reset-password?token=${token}`;
+    if (!this.mail.enabled && !this.config.get<boolean>('production')) {
+      this.logger.log(`Password reset link for ${record.email}: ${link}`);
     }
+    // Sent in the background so the response time never reveals whether the email exists.
+    void this.mail.sendPasswordReset(record.email, record.fullName, link).catch((err: Error) => {
+      this.logger.error(`Could not send the password reset email: ${err.message}`);
+    });
   }
 
   async resetPassword(token: string, newPassword: string): Promise<void> {

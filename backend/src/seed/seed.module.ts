@@ -15,6 +15,7 @@ const DEFAULT_CATEGORIES: Pick<EmergencyCategory, 'name' | 'icon' | 'defaultSeve
   { name: 'Accident', icon: 'accident', defaultSeverity: Severity.HIGH, description: 'Road, laboratory or workplace accident', kind: 'EMERGENCY' },
   { name: 'Security threat', icon: 'shield', defaultSeverity: Severity.HIGH, description: 'Violence, harassment or suspicious activity', kind: 'EMERGENCY' },
   { name: 'Infrastructure failure', icon: 'bolt', defaultSeverity: Severity.MEDIUM, description: 'Power, water, gas or structural problems', kind: 'EMERGENCY' },
+  { name: 'Other problem', icon: 'alert', defaultSeverity: Severity.MEDIUM, description: 'Not in the list? Choose this and describe your problem.', kind: 'EMERGENCY' },
   // Hostel and facility problems
   { name: 'Burst water pipe', icon: 'droplet', defaultSeverity: Severity.HIGH, description: 'Pipe burst or water flooding a room or compound', kind: 'FACILITY' },
   { name: 'No water supply', icon: 'droplet', defaultSeverity: Severity.MEDIUM, description: 'Taps are dry in a hostel, hall or office', kind: 'FACILITY' },
