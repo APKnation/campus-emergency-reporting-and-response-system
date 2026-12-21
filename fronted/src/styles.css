@@ -225,16 +225,12 @@
     background-image: linear-gradient(90deg, #eef1f6 25%, #f7f9fc 37%, #eef1f6 63%);
   }
 
-  /* Sidebar links (dark navy sidebar) */
+  /* Sidebar links (white sidebar) */
   .nav-link {
-    @apply relative flex min-h-11 items-center gap-3 rounded-lg px-3.5 text-sm font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white;
+    @apply flex min-h-11 items-center gap-3 rounded-full px-4 text-sm font-medium text-slate-600 transition-colors hover:bg-brand-50 hover:text-brand-700;
   }
   .nav-link.active {
-    @apply bg-white/12 font-semibold text-white;
-  }
-  .nav-link.active::before {
-    content: '';
-    @apply absolute top-2.5 bottom-2.5 left-0 w-[3px] rounded-full bg-accent-500;
+    @apply bg-brand-100 font-semibold text-brand-700;
   }
 
   /* Home page action tiles */
@@ -253,7 +249,7 @@
 
   /* SOS */
   .sos-btn {
-    @apply flex size-20 shrink-0 cursor-pointer items-center justify-center rounded-full bg-alert-500 text-xl font-extrabold tracking-wide text-white ring-4 ring-white/25 transition-all duration-150 hover:bg-alert-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply flex size-20 shrink-0 cursor-pointer items-center justify-center rounded-full bg-alert-500 text-xl font-extrabold tracking-wide text-white transition-all duration-150 hover:bg-alert-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60;
   }
 }
 

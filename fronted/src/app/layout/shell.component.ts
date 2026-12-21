@@ -85,17 +85,17 @@ const NAV: { heading: string | null; items: NavItem[] }[] = [
       <div class="fixed inset-0 z-30 animate-fade-in bg-slate-900/50 lg:hidden" (click)="menuOpen.set(false)" aria-hidden="true"></div>
     }
     <aside
-      class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-brand-900 text-white transition-transform duration-200 lg:translate-x-0"
+      class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-white text-ink transition-transform duration-200 lg:translate-x-0"
       [class.-translate-x-full]="!menuOpen()"
       aria-label="Primary"
     >
-      <div class="flex h-16 shrink-0 items-center gap-2.5 border-b border-white/10 px-5">
-        <span class="flex size-9 items-center justify-center rounded-full bg-accent-500 text-ink"><app-icon name="alert" class="size-[18px]" /></span>
-        <span class="text-[15px] leading-tight font-semibold">Campus Emergency<br /><span class="text-xs font-normal text-white/60">Reporting &amp; Response</span></span>
+      <div class="flex h-16 shrink-0 items-center gap-2.5 px-5">
+        <span class="flex size-8 items-center justify-center rounded-full bg-brand-700 text-white"><app-icon name="alert" class="size-[18px]" /></span>
+        <span class="text-[15px] leading-tight font-semibold">Campus Emergency<br /><span class="text-xs font-normal text-muted">Reporting &amp; Response</span></span>
       </div>
 
       @if (canReport()) {
-        <div class="px-3 pt-4 pb-1">
+        <div class="px-3 pb-2">
           <a routerLink="/report/new" class="btn-accent btn-lg w-full !min-h-11 text-sm" (click)="menuOpen.set(false)">
             <app-icon name="alert" class="size-[18px]" /> Report an emergency
           </a>
@@ -106,7 +106,7 @@ const NAV: { heading: string | null; items: NavItem[] }[] = [
         @for (group of nav(); track $index) {
           <div>
             @if (group.heading) {
-              <p class="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-white/40 uppercase">{{ group.heading }}</p>
+              <p class="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">{{ group.heading }}</p>
             }
             <ul class="space-y-0.5">
               @for (item of group.items; track item.link) {
@@ -125,16 +125,16 @@ const NAV: { heading: string | null; items: NavItem[] }[] = [
         }
       </nav>
 
-      <div class="border-t border-white/10 p-3">
-        <a routerLink="/profile" class="flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-white/10" (click)="menuOpen.set(false)">
+      <div class="border-t border-line p-3">
+        <a routerLink="/profile" class="flex items-center gap-3 rounded-xl p-2 hover:bg-brand-50" (click)="menuOpen.set(false)">
           @if (auth.user()?.avatar; as pic) {
-            <img [src]="pic" alt="" class="size-9 rounded-full object-cover ring-2 ring-white/20" />
+            <img [src]="pic" alt="" class="size-9 rounded-full object-cover" />
           } @else {
-            <span class="flex size-9 items-center justify-center rounded-full bg-white/15 text-sm font-semibold text-white">{{ userInitials() }}</span>
+            <span class="flex size-9 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-ink">{{ userInitials() }}</span>
           }
           <span class="min-w-0 flex-1">
             <span class="block truncate text-sm font-medium">{{ auth.user()?.fullName }}</span>
-            <span class="block truncate text-xs text-white/60">{{ roleLabel() }}</span>
+            <span class="block truncate text-xs text-muted">{{ roleLabel() }}</span>
           </span>
         </a>
         <button type="button" class="nav-link mt-1 w-full" (click)="auth.logout()">

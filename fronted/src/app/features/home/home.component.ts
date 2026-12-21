@@ -8,6 +8,7 @@ import { AuthService } from '../../core/auth.service';
 import { Emergency, ROLE_LABEL } from '../../core/models';
 import { NotificationStore } from '../../core/notification.store';
 import { RealtimeService } from '../../core/realtime.service';
+import { initials } from '../../shared/format';
 import { IconComponent } from '../../shared/icon.component';
 import { IncidentCardComponent } from '../../shared/incident-card.component';
 import { SeverityBadgeComponent } from '../../shared/badges.component';
@@ -17,29 +18,29 @@ import { SeverityBadgeComponent } from '../../shared/badges.component';
   imports: [RouterLink, IconComponent, IncidentCardComponent, SeverityBadgeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <!-- Welcome panel -->
-    <section class="animate-fade-in mb-6 overflow-hidden rounded-xl bg-brand-900 p-5 text-white sm:p-7" aria-label="Welcome">
-      <div class="flex flex-wrap items-center gap-x-8 gap-y-5">
+    <!-- Welcome -->
+    <section class="animate-fade-in mb-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto]" aria-label="Welcome">
+      <div class="card card-pad flex flex-wrap items-center gap-x-6 gap-y-4 sm:p-7">
+        <span class="flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-700 text-2xl font-semibold text-white">{{ initialsText() }}</span>
         <div class="min-w-0 flex-1">
-          <p class="text-sm text-white/65">{{ today }}</p>
-          <h1 class="mt-1 text-2xl font-bold sm:text-3xl">Hello, {{ firstName() }}</h1>
-          <p class="mt-1.5 max-w-lg text-[15px] text-white/75">{{ roleLabel() }} · Report problems, follow their progress and stay informed on campus.</p>
-          <div class="mt-4 flex flex-wrap gap-2 text-sm">
-            <a routerLink="/notifications" class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 transition-colors hover:bg-white/20">
-              <app-icon name="bell" class="size-4" /> {{ unread() ? unread() + ' unread' : 'No new alerts' }}
-            </a>
-            <a routerLink="/safety" class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 transition-colors hover:bg-white/20">
-              <app-icon name="shield" class="size-4" /> Safety tips
-            </a>
-          </div>
+          <p class="text-sm text-muted">{{ today }}</p>
+          <h1 class="mt-0.5 text-2xl font-bold text-brand-700 sm:text-3xl">Hello, {{ firstName() }}</h1>
+          <p class="mt-1 text-[15px] text-slate-600">{{ roleLabel() }} · Report problems, follow their progress and stay informed.</p>
         </div>
-        @if (canReport()) {
-          <div class="flex w-full items-center gap-4 rounded-xl bg-white/10 p-4 sm:w-auto">
-            <button type="button" class="sos-btn" [disabled]="sos.sending()" (click)="sos.send()" aria-label="Send SOS with my location">{{ sos.sending() ? '…' : 'SOS' }}</button>
-            <p class="max-w-44 text-sm text-white/80"><strong class="block text-white">In danger now?</strong>One tap alerts the emergency desk with your location.</p>
-          </div>
-        }
+        <div class="flex flex-wrap gap-2 text-sm">
+          <a routerLink="/notifications" class="chip"><app-icon name="bell" class="size-4" /> {{ unread() ? unread() + ' unread' : 'No new alerts' }}</a>
+          <a routerLink="/safety" class="chip"><app-icon name="shield" class="size-4" /> Safety tips</a>
+        </div>
       </div>
+      @if (canReport()) {
+        <div class="flex items-center gap-4 rounded-xl border border-alert-200 bg-alert-50 p-4 sm:p-5">
+          <div class="min-w-0 flex-1">
+            <p class="font-semibold text-alert-700">In danger right now?</p>
+            <p class="max-w-52 text-sm text-slate-700">One tap alerts the emergency desk with your location.</p>
+          </div>
+          <button type="button" class="sos-btn" [disabled]="sos.sending()" (click)="sos.send()" aria-label="Send SOS with my location">{{ sos.sending() ? '…' : 'SOS' }}</button>
+        </div>
+      }
     </section>
 
     <!-- What would you like to do? -->
@@ -130,6 +131,7 @@ export class HomeComponent {
   protected readonly isDesk = computed(() => this.auth.hasRole('ADMIN', 'EMERGENCY_COORDINATOR'));
   protected readonly firstName = computed(() => this.auth.user()?.fullName.split(' ')[0] ?? '');
   protected readonly unread = this.store.unread;
+  protected readonly initialsText = computed(() => initials(this.auth.user()?.fullName ?? ''));
   protected readonly today = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
   protected readonly roleLabel = computed(() => (this.auth.role() ? ROLE_LABEL[this.auth.role()!] : ''));
   protected readonly tiles = computed(() => {
