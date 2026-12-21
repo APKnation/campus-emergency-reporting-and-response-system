@@ -84,6 +84,7 @@ export class UsersService {
     if (input.fullName !== undefined) user.fullName = input.fullName.trim();
     if (input.phone !== undefined) user.phone = input.phone || null;
     if (input.identifier !== undefined) user.identifier = input.identifier || null;
+    if (input.avatar !== undefined) user.avatar = input.avatar || null;
     await this.repo.save(user);
     return this.getById(userId);
   }

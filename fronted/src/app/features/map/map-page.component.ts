@@ -226,7 +226,7 @@ export class MapPageComponent {
       id: e.id,
       title: e.title,
       sub: `${e.reference} · ${e.locationDescription || e.location?.name || 'On map'}`,
-      color: e.priority === 'CRITICAL' ? '#d92d20' : '#ea580c',
+      color: e.priority === 'CRITICAL' ? '#9a3412' : '#ea580c',
     })),
     ...this.visiblePlaces().map((p) => ({ id: `loc:${p.id}`, title: p.name, sub: LOCATION_TYPE_LABEL[p.type], color: PLACE_COLOR })),
   ]);

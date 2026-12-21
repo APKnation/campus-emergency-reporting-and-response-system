@@ -130,6 +130,7 @@ export interface User {
   fullName: string;
   phone: string | null;
   identifier: string | null;
+  avatar?: string | null;
   role: Role;
   isActive: boolean;
   teamId: string | null;

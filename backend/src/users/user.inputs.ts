@@ -35,6 +35,14 @@ export class UpdateProfileInput {
   @IsString()
   @MaxLength(50)
   identifier?: string;
+
+  /** Data URL of a small image. Empty string removes the picture. */
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(60000)
+  @Matches(/^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)?$/, { message: 'Profile picture must be a JPEG, PNG or WebP image' })
+  avatar?: string;
 }
 
 @InputType()

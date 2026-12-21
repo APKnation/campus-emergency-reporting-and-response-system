@@ -42,6 +42,7 @@ export const routes: Routes = [
       { path: 'broadcast', title: 'Broadcast alert', canActivate: [roleGuard(...DESK, 'SECURITY_OFFICER')], loadComponent: () => import('./features/notifications/broadcast.component').then((m) => m.BroadcastComponent) },
       { path: 'analytics', title: 'Analytics', canActivate: [roleGuard(...DESK)], loadComponent: () => import('./features/analytics/analytics.component').then((m) => m.AnalyticsComponent) },
       { path: 'contacts', title: 'Emergency contacts', loadComponent: () => import('./features/contacts/contacts.component').then((m) => m.ContactsComponent) },
+      { path: 'safety', title: 'Safety tips', loadComponent: () => import('./features/safety/safety.component').then((m) => m.SafetyComponent) },
       { path: 'profile', title: 'My profile', loadComponent: () => import('./features/profile/profile.component').then((m) => m.ProfileComponent) },
       {
         path: 'admin',

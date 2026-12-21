@@ -14,11 +14,14 @@ interface NavItem {
   label: string;
   icon: string;
   link: string;
+  query?: Record<string, string>;
   roles?: Role[];
 }
 
 const REPORTERS: Role[] = ['STUDENT', 'LECTURER', 'STAFF'];
 const DESK: Role[] = ['EMERGENCY_COORDINATOR', 'ADMIN'];
+
+const REPORTING: Role[] = [...REPORTERS, 'EMERGENCY_COORDINATOR', 'SECURITY_OFFICER'];
 
 const NAV: { heading: string | null; items: NavItem[] }[] = [
   {
@@ -28,9 +31,16 @@ const NAV: { heading: string | null; items: NavItem[] }[] = [
       { label: 'Overview', icon: 'home', link: '/overview', roles: DESK },
       { label: 'Incident board', icon: 'activity', link: '/incidents', roles: DESK },
       { label: 'My assignments', icon: 'clipboard', link: '/assignments', roles: ['SECURITY_OFFICER'] },
-      { label: 'My reports', icon: 'file', link: '/reports', roles: ['STUDENT', 'LECTURER', 'STAFF', 'EMERGENCY_COORDINATOR', 'SECURITY_OFFICER'] },
       { label: 'Campus map', icon: 'map', link: '/map' },
       { label: 'Notifications', icon: 'bell', link: '/notifications' },
+    ],
+  },
+  {
+    heading: 'Reports',
+    items: [
+      { label: 'Report an emergency', icon: 'alert', link: '/report/new', roles: REPORTING },
+      { label: 'Hostel and facility problem', icon: 'wrench', link: '/report/new', query: { kind: 'FACILITY' }, roles: REPORTING },
+      { label: 'My reports', icon: 'file', link: '/reports', roles: REPORTING },
     ],
   },
   {
@@ -51,7 +61,14 @@ const NAV: { heading: string | null; items: NavItem[] }[] = [
       { label: 'Audit log', icon: 'history', link: '/admin/audit', roles: ['ADMIN'] },
     ],
   },
-  { heading: 'Help', items: [{ label: 'Emergency contacts', icon: 'phone', link: '/contacts' }] },
+  {
+    heading: 'Help and safety',
+    items: [
+      { label: 'Emergency contacts', icon: 'phone', link: '/contacts' },
+      { label: 'Safety tips', icon: 'shield', link: '/safety' },
+      { label: 'My profile', icon: 'user', link: '/profile' },
+    ],
+  },
 ];
 
 @Component({
@@ -93,7 +110,7 @@ const NAV: { heading: string | null; items: NavItem[] }[] = [
             <ul class="space-y-0.5">
               @for (item of group.items; track item.link) {
                 <li>
-                  <a [routerLink]="item.link" routerLinkActive="active" class="nav-link" (click)="menuOpen.set(false)">
+                  <a [routerLink]="item.link" [queryParams]="item.query" routerLinkActive="active" [routerLinkActiveOptions]="{ paths: 'subset', queryParams: 'exact', fragment: 'ignored', matrixParams: 'ignored' }" class="nav-link" (click)="menuOpen.set(false)">
                     <app-icon [name]="item.icon" class="size-[18px]" />
                     <span class="flex-1">{{ item.label }}</span>
                     @if (item.link === '/notifications' && store.unread() > 0) {
@@ -109,7 +126,11 @@ const NAV: { heading: string | null; items: NavItem[] }[] = [
 
       <div class="border-t border-line p-3">
         <a routerLink="/profile" class="flex items-center gap-3 rounded-xl p-2 hover:bg-brand-50" (click)="menuOpen.set(false)">
-          <span class="flex size-9 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-ink">{{ userInitials() }}</span>
+          @if (auth.user()?.avatar; as pic) {
+            <img [src]="pic" alt="" class="size-9 rounded-full object-cover" />
+          } @else {
+            <span class="flex size-9 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-ink">{{ userInitials() }}</span>
+          }
           <span class="min-w-0 flex-1">
             <span class="block truncate text-sm font-medium">{{ auth.user()?.fullName }}</span>
             <span class="block truncate text-xs text-muted">{{ roleLabel() }}</span>
@@ -127,10 +148,6 @@ const NAV: { heading: string | null; items: NavItem[] }[] = [
         <button type="button" class="btn-ghost -ml-2 !px-2 lg:hidden" aria-label="Open menu" (click)="menuOpen.set(true)">
           <app-icon name="menu" class="size-6" />
         </button>
-        <div class="flex items-center gap-2 text-xs font-medium" [class]="realtime.connected() ? 'text-emerald-700' : 'text-amber-700'" role="status">
-          <span class="size-2 rounded-full" [class]="realtime.connected() ? 'bg-emerald-500' : 'animate-pulse bg-amber-500'"></span>
-          {{ realtime.connected() ? 'Live' : 'Reconnecting…' }}
-        </div>
         <span class="flex-1"></span>
 
         <div class="relative">

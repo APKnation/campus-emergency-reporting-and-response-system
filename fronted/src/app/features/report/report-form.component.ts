@@ -30,7 +30,7 @@ const SEVERITY_HELP: Record<Severity, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="mx-auto max-w-3xl">
-      <app-page-header [title]="editId ? 'Edit report' : 'Report an emergency'" [subtitle]="editId ? 'Changes are possible until the emergency desk acknowledges your report.' : 'Tell us what is happening and where. Responders are alerted the moment you send this.'" />
+      <app-page-header [title]="editId ? 'Edit report' : facilityOnly ? 'Hostel and facility problem' : 'Report an emergency'" [subtitle]="editId ? 'Changes are possible until the emergency desk acknowledges your report.' : (facilityOnly ? 'Water, toilets, electricity, beds and cleanliness. The facilities team will follow up.' : 'Tell us what is happening and where. Responders are alerted the moment you send this.')" />
 
       <div class="mb-6 flex items-start gap-3 rounded-lg border border-alert-200 bg-alert-50 p-4 text-sm text-alert-700">
         <app-icon name="phone" class="mt-0.5 size-5 shrink-0" />
@@ -153,6 +153,16 @@ const SEVERITY_HELP: Record<Severity, string> = {
                   <span class="text-xs text-slate-500">Up to {{ maxFiles }} files, 25 MB each. JPG, PNG, WebP, GIF, MP4, WebM, MOV, PDF.</span>
                   <input type="file" class="sr-only" multiple [accept]="accepted" (change)="onFiles($event)" />
                 </label>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  <label class="btn-secondary btn-sm cursor-pointer">
+                    <app-icon name="image" class="size-4" /> Take a photo
+                    <input type="file" class="sr-only" accept="image/*" capture="environment" (change)="onFiles($event)" />
+                  </label>
+                  <label class="btn-secondary btn-sm cursor-pointer">
+                    <app-icon name="video" class="size-4" /> Record a video
+                    <input type="file" class="sr-only" accept="video/*" capture="environment" (change)="onFiles($event)" />
+                  </label>
+                </div>
                 @if (fileError()) {
                   <p class="field-error" role="alert">{{ fileError() }}</p>
                 }
@@ -293,7 +303,8 @@ export class ReportFormComponent {
     }
   }
 
-  protected readonly emergencyCategories = computed(() => this.categories().filter((c) => c.kind !== 'FACILITY'));
+  protected readonly facilityOnly = this.route.snapshot.queryParamMap.get('kind') === 'FACILITY';
+  protected readonly emergencyCategories = computed(() => (this.facilityOnly ? [] : this.categories().filter((c) => c.kind !== 'FACILITY')));
   protected readonly facilityCategories = computed(() => this.categories().filter((c) => c.kind === 'FACILITY'));
   protected readonly selectedCategory = computed(() => this.categories().find((c) => c.id === this.categoryId()) ?? null);
 

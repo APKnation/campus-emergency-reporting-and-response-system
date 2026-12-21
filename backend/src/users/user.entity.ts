@@ -45,6 +45,11 @@ export class User {
   @Column({ type: 'enum', enum: Role, default: Role.STUDENT })
   role: Role;
 
+  /** Small profile picture stored as a data URL (resized by the client). */
+  @Field(() => String, { nullable: true })
+  @Column({ type: 'text', nullable: true })
+  avatar: string | null;
+
   @Field()
   @Column({ default: true })
   isActive: boolean;
