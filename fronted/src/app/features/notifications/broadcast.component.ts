@@ -1,0 +1,67 @@
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ApiService } from '../../core/api.service';
+import { errorMessage } from '../../core/graphql.service';
+import { SEVERITIES, SEVERITY_LABEL, Severity } from '../../core/models';
+import { ToastService } from '../../core/toast.service';
+import { IconComponent } from '../../shared/icon.component';
+import { FieldErrorComponent } from '../../shared/field-error.component';
+import { PageHeaderComponent } from '../../shared/ui.components';
+
+@Component({
+  selector: 'app-broadcast',
+  imports: [ReactiveFormsModule, IconComponent, PageHeaderComponent, FieldErrorComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <app-page-header title="Broadcast announcement" subtitle="Send a message to every signed-in user instantly. Use for evacuations, closures and safety alerts." />
+    <form class="card card-pad max-w-2xl space-y-4" [formGroup]="form" (ngSubmit)="send()" novalidate>
+      <div>
+        <label class="label" for="title">Title</label>
+        <input id="title" class="input" formControlName="title" maxlength="120" />
+        <app-field-error [control]="form.controls.title" />
+      </div>
+      <div>
+        <label class="label" for="body">Message</label>
+        <textarea id="body" class="input !min-h-32" formControlName="body" maxlength="1000"></textarea>
+        <app-field-error [control]="form.controls.body" />
+      </div>
+      <fieldset>
+        <legend class="label">Severity</legend>
+        <div class="flex flex-wrap gap-2">
+          @for (s of severities; track s) {
+            <label class="cursor-pointer"><input type="radio" class="peer sr-only" formControlName="severity" [value]="s" /><span class="btn-secondary peer-checked:border-brand-700 peer-checked:bg-brand-50 peer-checked:text-brand-800 peer-focus-visible:outline-2 peer-focus-visible:outline-brand-600">{{ labels[s] }}</span></label>
+          }
+        </div>
+      </fieldset>
+      <div class="flex justify-end border-t border-line pt-4">
+        <button type="submit" class="btn-danger" [disabled]="sending()"><app-icon name="megaphone" class="size-4" /> {{ sending() ? 'Sending…' : 'Send to everyone' }}</button>
+      </div>
+    </form>
+  `,
+})
+export class BroadcastComponent {
+  private readonly api = inject(ApiService);
+  private readonly toast = inject(ToastService);
+  protected readonly severities = SEVERITIES;
+  protected readonly labels = SEVERITY_LABEL;
+  protected readonly sending = signal(false);
+  protected readonly form = inject(FormBuilder).nonNullable.group({
+    title: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(120)]],
+    body: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(1000)]],
+    severity: ['MEDIUM' as Severity],
+  });
+
+  protected async send(): Promise<void> {
+    if (this.form.invalid) return this.form.markAllAsTouched();
+    this.sending.set(true);
+    try {
+      await this.api.broadcast(this.form.getRawValue());
+      this.toast.success('Announcement sent', 'All connected users have been notified.');
+      this.form.reset({ title: '', body: '', severity: 'MEDIUM' });
+    } catch (err) {
+      this.toast.error('Could not send', errorMessage(err));
+    } finally {
+      this.sending.set(false);
+    }
+  }
+}
