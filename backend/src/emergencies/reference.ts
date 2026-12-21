@@ -1,13 +1,10 @@
-import { randomBytes } from 'node:crypto';
+import { randomInt } from 'node:crypto';
 
-// No 0/O/1/I so references can be read out over the phone.
-const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-
-/** Unique human-friendly incident reference, e.g. EM-261221-K7Q2XM. */
-export function generateReference(now = new Date()): string {
-  const d = now.toISOString().slice(2, 10).replace(/-/g, '');
-  const bytes = randomBytes(6);
-  const code = Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join('');
-  return `EM-${d}-${code}`;
+/**
+ * Short, random incident reference: four digits, for example 4821.
+ * When a number is already taken, later attempts use one more digit, so a busy system never runs out.
+ */
+export function generateReference(attempt = 0): string {
+  const digits = 4 + Math.floor(attempt / 6);
+  return String(randomInt(10 ** (digits - 1), 10 ** digits));
 }
-

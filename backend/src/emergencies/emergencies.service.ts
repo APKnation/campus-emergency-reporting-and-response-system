@@ -97,12 +97,12 @@ export class EmergenciesService {
     }
 
     let saved: Emergency | null = null;
-    for (let attempt = 0; attempt < 3 && !saved; attempt++) {
+    for (let attempt = 0; attempt < 12 && !saved; attempt++) {
       try {
         saved = await this.dataSource.transaction(async (em) => {
           const emergency = await em.save(
             em.create(Emergency, {
-              reference: generateReference(),
+              reference: generateReference(attempt),
               reporterId: user.id,
               isAnonymous: input.isAnonymous,
               categoryId: category.id,
@@ -127,8 +127,8 @@ export class EmergenciesService {
           return emergency;
         });
       } catch (err) {
-        // 23505 = unique_violation on the reference; retry with a new code.
-        if ((err as { code?: string }).code !== '23505' || attempt === 2) throw err;
+        // 23505 = unique_violation on the reference; retry with a new number.
+        if ((err as { code?: string }).code !== '23505' || attempt === 11) throw err;
       }
     }
     const emergency = saved!;

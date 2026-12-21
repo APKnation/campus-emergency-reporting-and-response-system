@@ -105,6 +105,13 @@
   }
   body {
     @apply bg-canvas font-sans text-base leading-[1.7] text-ink antialiased;
+    overflow-wrap: break-word;
+    overflow-x: clip;
+  }
+  img,
+  video,
+  svg {
+    max-width: 100%;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-brand-700;
@@ -319,5 +326,25 @@
   }
   .tile:hover {
     transform: none;
+  }
+}
+
+/* Touch screens: larger tap targets, as recommended for fingers (44px). */
+@media (pointer: coarse) {
+  .btn-sm {
+    min-height: 2.5rem;
+  }
+  .chip {
+    min-height: 2.5rem;
+  }
+  .nav-link {
+    min-height: 3rem;
+  }
+}
+
+/* Phones and tablets with a notch or gesture bar. */
+@supports (padding: max(0px)) {
+  main#main {
+    padding-bottom: max(6rem, calc(env(safe-area-inset-bottom) + 3rem));
   }
 }
