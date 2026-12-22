@@ -3,7 +3,8 @@ import { IsEmail, IsEnum, IsNumber, IsOptional, IsString, Matches, Max, MaxLengt
 import { Role } from '../common/enums.js';
 import { PASSWORD_MESSAGE, PASSWORD_PATTERN } from '../common/password.js';
 import { User } from '../users/user.entity.js';
-import { PHONE_MESSAGE, PHONE_PATTERN } from '../common/phone.js';
+import { normalizePhone, PHONE_MESSAGE, PHONE_PATTERN } from '../common/phone.js';
+import { Transform } from 'class-transformer';
 
 @InputType()
 export class RegisterInput {
@@ -28,6 +29,7 @@ export class RegisterInput {
 
   @Field(() => String, { nullable: true })
   @IsOptional()
+  @Transform(({ value }) => normalizePhone(value))
   @Matches(PHONE_PATTERN, { message: PHONE_MESSAGE })
   phone?: string;
 

@@ -18,11 +18,11 @@ export function matchValidator(other: string) {
 }
 import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
 import { PASSWORD_HINT, PASSWORD_PLACEHOLDER, passwordValidator } from '../../shared/password';
-import { PHONE_PLACEHOLDER, phoneValidator } from '../../shared/phone';
+import { normalizePhone, PHONE_PLACEHOLDER, PhoneInputDirective, phoneValidator } from '../../shared/phone';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, FormFeedbackDirective, RouterLink, FieldErrorComponent, IconComponent, LocationPickerComponent],
+  imports: [ReactiveFormsModule, FormFeedbackDirective, RouterLink, FieldErrorComponent, IconComponent, LocationPickerComponent, PhoneInputDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="text-3xl font-bold text-ink">Create your account</h1>
@@ -57,7 +57,7 @@ import { PHONE_PLACEHOLDER, phoneValidator } from '../../shared/phone';
 
       <div>
         <label class="label" for="phone">Phone <span class="font-normal text-slate-400">(optional, helps responders reach you)</span></label>
-        <input id="phone" class="input" type="tel" formControlName="phone" autocomplete="tel" inputmode="tel" [placeholder]="phonePlaceholder" />
+        <input id="phone" appPhone class="input" type="tel" formControlName="phone" [placeholder]="phonePlaceholder" />
         <app-field-error [control]="form.controls.phone" />
       </div>
 
@@ -134,7 +134,7 @@ export class RegisterComponent {
         password: v.password,
         fullName: v.fullName.trim(),
         role: v.role,
-        phone: v.phone.trim() || undefined,
+        phone: normalizePhone(v.phone) || undefined,
         identifier: v.identifier.trim() || undefined,
         latitude: loc.latitude,
         longitude: loc.longitude,

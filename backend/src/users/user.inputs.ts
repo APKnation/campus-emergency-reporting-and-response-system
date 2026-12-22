@@ -16,7 +16,8 @@ import {
 import { Role } from '../common/enums.js';
 import { PASSWORD_MESSAGE, PASSWORD_PATTERN } from '../common/password.js';
 import { User } from './user.entity.js';
-import { PHONE_MESSAGE, PHONE_PATTERN } from '../common/phone.js';
+import { normalizePhone, PHONE_MESSAGE, PHONE_PATTERN } from '../common/phone.js';
+import { Transform } from 'class-transformer';
 
 @InputType()
 export class UpdateProfileInput {
@@ -29,6 +30,7 @@ export class UpdateProfileInput {
 
   @Field(() => String, { nullable: true })
   @IsOptional()
+  @Transform(({ value }) => normalizePhone(value))
   @Matches(PHONE_PATTERN, { message: PHONE_MESSAGE })
   phone?: string;
 
@@ -102,6 +104,7 @@ export class AdminCreateUserInput {
 
   @Field(() => String, { nullable: true })
   @IsOptional()
+  @Transform(({ value }) => normalizePhone(value))
   @Matches(PHONE_PATTERN, { message: PHONE_MESSAGE })
   phone?: string;
 

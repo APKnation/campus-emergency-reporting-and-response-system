@@ -13,12 +13,12 @@ import { PageHeaderComponent } from '../../shared/ui.components';
 import { matchValidator } from '../auth/register.component';
 import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
 import { PASSWORD_HINT, PASSWORD_PLACEHOLDER, passwordValidator } from '../../shared/password';
-import { PHONE_PLACEHOLDER, phoneValidator } from '../../shared/phone';
+import { normalizePhone, PHONE_PLACEHOLDER, PhoneInputDirective, phoneValidator } from '../../shared/phone';
 import { LocationPickerComponent, UserLocation } from '../../shared/location-picker.component';
 
 @Component({
   selector: 'app-profile',
-  imports: [ReactiveFormsModule, FormFeedbackDirective, PageHeaderComponent, FieldErrorComponent, IconComponent, LocationPickerComponent],
+  imports: [ReactiveFormsModule, FormFeedbackDirective, PageHeaderComponent, FieldErrorComponent, IconComponent, LocationPickerComponent, PhoneInputDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header title="My profile" [subtitle]="roleLabel() + ' · ' + auth.user()?.email" />
@@ -49,7 +49,7 @@ import { LocationPickerComponent, UserLocation } from '../../shared/location-pic
           </div>
         </div>
         <div><label class="label" for="fn">Full name</label><input id="fn" class="input" formControlName="fullName" autocomplete="name" /><app-field-error [control]="profile.controls.fullName" /></div>
-        <div><label class="label" for="ph">Phone</label><input id="ph" class="input" formControlName="phone" type="tel" autocomplete="tel" [placeholder]="phonePlaceholder" /><app-field-error [control]="profile.controls.phone" /><p class="hint">Shared with responders handling your reports.</p></div>
+        <div><label class="label" for="ph">Phone</label><input id="ph" appPhone class="input" formControlName="phone" type="tel" [placeholder]="phonePlaceholder" /><app-field-error [control]="profile.controls.phone" /><p class="hint">Shared with responders handling your reports.</p></div>
         <div><label class="label" for="id">Student / staff ID</label><input id="id" class="input" formControlName="identifier" /><app-field-error [control]="profile.controls.identifier" /></div>
         <div>
           <span class="label">My location</span>
@@ -105,7 +105,7 @@ export class ProfileComponent {
 
   protected readonly profile = this.fb.group({
     fullName: [this.auth.user()?.fullName ?? '', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
-    phone: [this.auth.user()?.phone ?? '', [phoneValidator]],
+    phone: [normalizePhone(this.auth.user()?.phone), [phoneValidator]],
     identifier: [this.auth.user()?.identifier ?? '', [Validators.maxLength(50)]],
   });
   protected readonly password = this.fb.group({
@@ -124,7 +124,7 @@ export class ProfileComponent {
     this.savingProfile.set(true);
     try {
       const v = this.profile.getRawValue();
-      this.auth.user.set(await this.api.updateMyProfile({ fullName: v.fullName.trim(), phone: v.phone.trim() || undefined, identifier: v.identifier.trim() || undefined, ...(this.location() ? { latitude: this.location()!.latitude, longitude: this.location()!.longitude, locationName: this.location()!.name } : {}) }));
+      this.auth.user.set(await this.api.updateMyProfile({ fullName: v.fullName.trim(), phone: normalizePhone(v.phone) || undefined, identifier: v.identifier.trim() || undefined, ...(this.location() ? { latitude: this.location()!.latitude, longitude: this.location()!.longitude, locationName: this.location()!.name } : {}) }));
       this.location.set(null);
       this.toast.success('Profile updated');
     } catch (err) {
