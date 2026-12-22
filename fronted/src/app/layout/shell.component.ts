@@ -144,7 +144,7 @@ const NAV: { heading: string | null; items: NavItem[] }[] = [
             <span class="block truncate text-xs text-muted">{{ roleLabel() }}</span>
           </span>
         </a>
-        <button type="button" class="nav-link mt-1 w-full" (click)="signOut()">
+        <button type="button" class="nav-link mt-1 w-full text-alert-600 hover:bg-alert-50 hover:text-alert-700" (click)="signOut()">
           <app-icon name="logout" class="size-[18px]" /> Sign out
         </button>
       </div>
@@ -270,7 +270,7 @@ export class ShellComponent {
   private readonly alerts = inject(AlertService);
 
   protected async signOut(): Promise<void> {
-    const ok = await this.alerts.confirm({ title: 'Sign out?', text: 'You will need to sign in again to report or follow an incident.', confirmText: 'Sign out' });
+    const ok = await this.alerts.confirm({ title: 'Sign out?', text: 'You will need to sign in again to report or follow an incident.', confirmText: 'Sign out', tone: 'danger' });
     if (!ok) return;
     this.auth.logout();
     void this.alerts.success('Signed out', 'You have been signed out safely. See you soon.', 'OK', 2500);
