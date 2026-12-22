@@ -299,6 +299,11 @@ export interface AuditLogEntry {
   entityId: string | null;
   actorEmail: string | null;
   details: string | null;
+  ip: string | null;
+  location: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  userAgent: string | null;
   createdAt: string;
 }
 

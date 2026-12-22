@@ -4,6 +4,7 @@ import { IsEmail } from 'class-validator';
 import { Field, InputType } from '@nestjs/graphql';
 import { Public } from '../common/auth.decorators.js';
 import { AuthPayload, LoginInput, RegisterInput, ResetPasswordInput } from './auth.dto.js';
+import { GeoService } from '../geo/geo.js';
 import { AuthService } from './auth.service.js';
 
 @InputType()
@@ -23,20 +24,23 @@ const STRICT = { default: { limit: 10, ttl: 60_000 } };
 
 @Resolver()
 export class AuthResolver {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly geo: GeoService,
+  ) {}
 
   @Public()
   @Throttle(STRICT)
   @Mutation(() => AuthPayload)
   register(@Args('input') input: RegisterInput, @Context('req') req: unknown) {
-    return this.auth.register(input, deviceOf(req));
+    return this.auth.register(input, deviceOf(req), this.geo.fromRequest(req));
   }
 
   @Public()
   @Throttle(STRICT)
   @Mutation(() => AuthPayload)
   login(@Args('input') input: LoginInput, @Context('req') req: unknown) {
-    return this.auth.login(input, deviceOf(req));
+    return this.auth.login(input, deviceOf(req), this.geo.fromRequest(req));
   }
 
   @Public()

@@ -7,6 +7,7 @@ import { AuditModule } from '../audit/audit.js';
 import { DevicesModule } from '../devices/devices.js';
 import { UsersModule } from '../users/users.module.js';
 import { AuthResolver } from './auth.resolver.js';
+import { GeoModule } from '../geo/geo.js';
 import { AuthService } from './auth.service.js';
 import { GqlThrottlerGuard, JwtAuthGuard, RolesGuard } from './guards.js';
 
@@ -15,6 +16,7 @@ import { GqlThrottlerGuard, JwtAuthGuard, RolesGuard } from './guards.js';
     UsersModule,
     AuditModule,
     DevicesModule,
+    GeoModule,
     ThrottlerModule.forRoot({ throttlers: [{ ttl: 60_000, limit: 300 }] }),
     JwtModule.registerAsync({
       global: true,

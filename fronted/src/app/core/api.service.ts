@@ -440,7 +440,7 @@ export class ApiService {
 
   auditLogs(filter: { action?: string; limit?: number; offset?: number }) {
     return this.call<Page<AuditLogEntry>, 'auditLogs'>(
-      `query($f:AuditLogFilterInput){auditLogs(filter:$f){total items{id action entity entityId actorEmail details createdAt}}}`,
+      `query($f:AuditLogFilterInput){auditLogs(filter:$f){total items{id action entity entityId actorEmail details ip location latitude longitude userAgent createdAt}}}`,
       'auditLogs',
       { f: { limit: 50, offset: 0, ...filter } },
     );
