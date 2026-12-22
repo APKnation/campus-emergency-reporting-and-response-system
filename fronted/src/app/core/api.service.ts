@@ -418,6 +418,22 @@ export class ApiService {
     });
   }
 
+  adminDeleteUser(id: string) {
+    return this.call<boolean, 'adminDeleteUser'>(`mutation($id:ID!){adminDeleteUser(id:$id)}`, 'adminDeleteUser', { id });
+  }
+
+  deleteTeam(id: string) {
+    return this.call<boolean, 'deleteTeam'>(`mutation($id:ID!){deleteTeam(id:$id)}`, 'deleteTeam', { id });
+  }
+
+  deleteCategory(id: string) {
+    return this.call<boolean, 'deleteCategory'>(`mutation($id:ID!){deleteCategory(id:$id)}`, 'deleteCategory', { id });
+  }
+
+  deleteLocation(id: string) {
+    return this.call<boolean, 'deleteLocation'>(`mutation($id:ID!){deleteLocation(id:$id)}`, 'deleteLocation', { id });
+  }
+
   deleteContact(id: string) {
     return this.call<boolean, 'deleteContact'>(`mutation($id:ID!){deleteContact(id:$id)}`, 'deleteContact', { id });
   }

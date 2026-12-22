@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AlertService } from '../../core/alert.service';
 import { ApiService } from '../../core/api.service';
 import { errorMessage } from '../../core/graphql.service';
 import { Category, SEVERITIES, SEVERITY_LABEL, Severity } from '../../core/models';
@@ -31,7 +32,7 @@ const ICONS = ['alert', 'fire', 'medical', 'theft', 'accident', 'shield', 'bolt'
               <span class="flex size-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><app-icon [name]="icon(c.icon)" class="size-5" /></span>
               <div class="min-w-0 flex-1"><p class="font-medium">{{ c.name }}{{ c.isActive ? '' : ' (hidden)' }} <span class="badge border border-line text-muted">{{ c.kind === 'FACILITY' ? 'Facility' : 'Emergency' }}</span></p>@if (c.description) { <p class="truncate text-sm text-slate-500">{{ c.description }}</p> }</div>
               <app-severity-badge [value]="c.defaultSeverity" />
-              <button type="button" class="btn-ghost btn-sm" (click)="open(c)" [attr.aria-label]="'Edit ' + c.name"><app-icon name="edit" class="size-4" /></button>
+              <button type="button" class="btn-ghost btn-sm" (click)="open(c)" [attr.aria-label]="'Edit ' + c.name"><app-icon name="edit" class="size-4" /></button> <button type="button" class="btn-ghost btn-sm text-red-600" (click)="askDelete(c)" [attr.aria-label]="'Delete ' + c.name"><app-icon name="trash" class="size-4" /></button>
             </li>
           }
         </ul>
@@ -55,6 +56,7 @@ const ICONS = ['alert', 'fire', 'medical', 'theft', 'accident', 'shield', 'bolt'
 export class CategoriesAdminComponent {
   private readonly api = inject(ApiService);
   private readonly toast = inject(ToastService);
+  private readonly alerts = inject(AlertService);
   protected readonly icon = categoryIcon;
   protected readonly icons = ICONS;
   protected readonly severities = SEVERITIES;
@@ -108,6 +110,23 @@ export class CategoriesAdminComponent {
       this.toast.error('Could not save category', errorMessage(e));
     } finally {
       this.saving.set(false);
+    }
+  }
+
+  protected async askDelete(c: Category): Promise<void> {
+    const ok = await this.alerts.confirm({
+      title: `Delete ${c.name}?`,
+      text: 'It disappears from the report form. This cannot be undone.',
+      confirmText: 'Delete category',
+      tone: 'danger',
+    });
+    if (!ok) return;
+    try {
+      await this.api.deleteCategory(c.id);
+      this.toast.success('Category deleted');
+      await this.load();
+    } catch (e) {
+      this.toast.error('Could not delete', errorMessage(e));
     }
   }
 }

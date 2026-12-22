@@ -1,4 +1,4 @@
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { BadRequestException } from '@nestjs/common';
 import { AuditService } from '../audit/audit.js';
 import { CurrentUser, Roles, type AuthUser } from '../common/auth.decorators.js';
@@ -82,5 +82,13 @@ export class UsersResolver {
       details: { role: input.role, isActive: input.isActive, teamId: input.teamId },
     });
     return updated;
+  }
+
+  @Roles(Role.ADMIN)
+  @Mutation(() => Boolean)
+  async adminDeleteUser(@CurrentUser() actor: AuthUser, @Args('id', { type: () => ID }) id: string) {
+    const removed = await this.users.remove(actor, id);
+    await this.audit.log({ actor, action: 'user.deleted', entity: 'User', entityId: id, details: { email: removed.email, role: removed.role } });
+    return true;
   }
 }

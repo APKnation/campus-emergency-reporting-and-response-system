@@ -1,7 +1,9 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AlertService } from '../../core/alert.service';
 import { ApiService } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
 import { errorMessage } from '../../core/graphql.service';
 import { ROLES, ROLE_LABEL, Role, Team, User } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
@@ -42,7 +44,7 @@ const LIMIT = 20;
                 <td class="hidden md:table-cell">{{ u.team?.name ?? '—' }}</td>
                 <td class="hidden text-slate-600 lg:table-cell">{{ u.lastLoginAt ? (u.lastLoginAt | date: 'medium') : 'Never' }}</td>
                 <td><span class="badge" [class]="u.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'">{{ u.isActive ? 'Active' : 'Disabled' }}</span></td>
-                <td class="text-right"><button type="button" class="btn-ghost btn-sm" (click)="openEdit(u)" [attr.aria-label]="'Edit ' + u.fullName"><app-icon name="edit" class="size-4" /> Edit</button></td>
+                <td class="text-right"><button type="button" class="btn-ghost btn-sm" (click)="openEdit(u)" [attr.aria-label]="'Edit ' + u.fullName"><app-icon name="edit" class="size-4" /> Edit</button> @if (u.id !== myId()) { <button type="button" class="btn-ghost btn-sm text-red-600" (click)="askDelete(u)" [attr.aria-label]="'Delete ' + u.fullName"><app-icon name="trash" class="size-4" /></button> }</td>
               </tr>
             }
           </tbody></table></div>
@@ -79,6 +81,9 @@ const LIMIT = 20;
 export class UsersAdminComponent {
   private readonly api = inject(ApiService);
   private readonly toast = inject(ToastService);
+  private readonly alerts = inject(AlertService);
+  private readonly auth = inject(AuthService);
+  protected readonly myId = () => this.auth.user()?.id;
   private readonly fb = inject(FormBuilder).nonNullable;
   protected readonly passwordHint = PASSWORD_HINT;
   protected readonly passwordPlaceholder = PASSWORD_PLACEHOLDER;
@@ -195,6 +200,23 @@ export class UsersAdminComponent {
       this.toast.error('Could not update user', errorMessage(e));
     } finally {
       this.saving.set(false);
+    }
+  }
+
+  protected async askDelete(u: User): Promise<void> {
+    const ok = await this.alerts.confirm({
+      title: `Delete ${u.fullName}?`,
+      text: 'The account and its sign-in history are removed. This cannot be undone.',
+      confirmText: 'Delete user',
+      tone: 'danger',
+    });
+    if (!ok) return;
+    try {
+      await this.api.adminDeleteUser(u.id);
+      this.toast.success('User deleted');
+      await this.load();
+    } catch (e) {
+      this.toast.error('Could not delete', errorMessage(e));
     }
   }
 }

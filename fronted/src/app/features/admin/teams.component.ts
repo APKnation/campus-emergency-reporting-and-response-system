@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AlertService } from '../../core/alert.service';
 import { ApiService } from '../../core/api.service';
 import { errorMessage } from '../../core/graphql.service';
 import { Team } from '../../core/models';
@@ -26,7 +27,7 @@ import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
           <li class="card card-pad" [class.opacity-70]="!t.isActive">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0"><h2 class="font-semibold">{{ t.name }}</h2>@if (t.description) { <p class="text-sm text-slate-500">{{ t.description }}</p> }</div>
-              <button type="button" class="btn-ghost btn-sm" (click)="open(t)" [attr.aria-label]="'Edit ' + t.name"><app-icon name="edit" class="size-4" /></button>
+              <button type="button" class="btn-ghost btn-sm" (click)="open(t)" [attr.aria-label]="'Edit ' + t.name"><app-icon name="edit" class="size-4" /></button> <button type="button" class="btn-ghost btn-sm text-red-600" (click)="askDelete(t)" [attr.aria-label]="'Delete ' + t.name"><app-icon name="trash" class="size-4" /></button>
             </div>
             <p class="mt-3 text-sm text-slate-600">{{ t.members?.length ?? 0 }} members{{ t.isActive ? '' : ' · inactive' }}</p>
             @if (t.members?.length) { <p class="mt-1 text-sm text-slate-500">{{ names(t) }}</p> }
@@ -47,6 +48,7 @@ import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
 export class TeamsAdminComponent {
   private readonly api = inject(ApiService);
   private readonly toast = inject(ToastService);
+  private readonly alerts = inject(AlertService);
   protected readonly items = signal<Team[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
@@ -97,6 +99,23 @@ export class TeamsAdminComponent {
       this.toast.error('Could not save team', errorMessage(e));
     } finally {
       this.saving.set(false);
+    }
+  }
+
+  protected async askDelete(t: Team): Promise<void> {
+    const ok = await this.alerts.confirm({
+      title: `Delete ${t.name}?`,
+      text: 'Its members stay, without a team. This cannot be undone.',
+      confirmText: 'Delete team',
+      tone: 'danger',
+    });
+    if (!ok) return;
+    try {
+      await this.api.deleteTeam(t.id);
+      this.toast.success('Team deleted');
+      await this.load();
+    } catch (e) {
+      this.toast.error('Could not delete', errorMessage(e));
     }
   }
 }

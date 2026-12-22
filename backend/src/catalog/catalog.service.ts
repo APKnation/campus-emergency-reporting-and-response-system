@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CacheService } from '../redis/redis.module.js';
+import { Emergency } from '../emergencies/emergency.entities.js';
 import { CategoryInput, ContactInput, LocationInput } from './catalog.inputs.js';
 import { CampusConfig, CampusLocation, EmergencyCategory, EmergencyContact } from './catalog.entities.js';
 
@@ -61,6 +62,17 @@ export class CatalogService {
     return saved;
   }
 
+  async deleteCategory(id: string): Promise<EmergencyCategory> {
+    const entity = await this.requireOne(this.categories, id);
+    if (await this.categories.manager.count(Emergency, { where: { categoryId: id } })) {
+      throw new ConflictException('Incident reports use this category. Hide it instead');
+    }
+    const { name } = entity;
+    await this.categories.delete(id);
+    await this.cache.del(KEYS.categories);
+    return { ...entity, name };
+  }
+
   // ---- Locations --------------------------------------------------------
 
   activeLocations(): Promise<CampusLocation[]> {
@@ -90,6 +102,16 @@ export class CatalogService {
     const saved = await this.locations.save(entity);
     await this.cache.del(KEYS.locations);
     return saved;
+  }
+
+  async deleteLocation(id: string): Promise<CampusLocation> {
+    const entity = await this.requireOne(this.locations, id);
+    if (await this.locations.manager.count(Emergency, { where: { locationId: id } })) {
+      throw new ConflictException('Incident reports use this location. Hide it instead');
+    }
+    await this.locations.delete(id);
+    await this.cache.del(KEYS.locations);
+    return entity;
   }
 
   // ---- Contacts ---------------------------------------------------------

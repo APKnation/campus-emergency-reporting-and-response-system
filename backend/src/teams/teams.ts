@@ -6,6 +6,7 @@ import { Repository } from 'typeorm';
 import { AuditModule, AuditService } from '../audit/audit.js';
 import { CurrentUser, Roles, type AuthUser } from '../common/auth.decorators.js';
 import { MANAGER_ROLES, Role } from '../common/enums.js';
+import { EmergencyAssignment } from '../emergencies/emergency.entities.js';
 import { ResponseTeam } from './team.entity.js';
 
 @InputType()
@@ -58,6 +59,16 @@ export class TeamsService {
     const saved = await this.repo.save(team);
     return this.get(saved.id);
   }
+
+  /** Members stay, without a team. */
+  async remove(id: string): Promise<ResponseTeam> {
+    const team = await this.get(id);
+    if (await this.repo.manager.count(EmergencyAssignment, { where: { teamId: id, isActive: true } })) {
+      throw new ConflictException('This team has an active assignment. Reassign it first, then delete');
+    }
+    await this.repo.delete(id);
+    return team;
+  }
 }
 
 @Resolver(() => ResponseTeam)
@@ -85,6 +96,14 @@ export class TeamsResolver {
       details: { name: team.name, isActive: team.isActive },
     });
     return team;
+  }
+
+  @Roles(Role.ADMIN)
+  @Mutation(() => Boolean)
+  async deleteTeam(@CurrentUser() actor: AuthUser, @Args('id', { type: () => ID }) id: string) {
+    const team = await this.teams.remove(id);
+    await this.audit.log({ actor, action: 'team.deleted', entity: 'ResponseTeam', entityId: id, details: { name: team.name } });
+    return true;
   }
 }
 

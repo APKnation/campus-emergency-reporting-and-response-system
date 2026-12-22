@@ -77,12 +77,10 @@ export class SeedService implements OnApplicationBootstrap {
   }
 
   private async seedCatalogue(): Promise<void> {
-    // Add any default category that is missing, so new defaults reach existing databases.
-    const existing = new Set((await this.categories.find({ select: { name: true } })).map((c) => c.name));
-    const missing = DEFAULT_CATEGORIES.filter((c) => !existing.has(c.name));
-    if (missing.length) {
-      await this.categories.save(missing.map((c) => this.categories.create(c)));
-      this.logger.log(`Seeded ${missing.length} emergency categories`);
+    // Only for an empty database, so that categories the administrator deleted stay deleted.
+    if ((await this.categories.count()) === 0) {
+      await this.categories.save(DEFAULT_CATEGORIES.map((c) => this.categories.create(c)));
+      this.logger.log(`Seeded ${DEFAULT_CATEGORIES.length} emergency categories`);
     }
     // Databases created before `kind` existed: mark the hostel and facility defaults.
     const facility = DEFAULT_CATEGORIES.filter((c) => c.kind === 'FACILITY').map((c) => c.name);

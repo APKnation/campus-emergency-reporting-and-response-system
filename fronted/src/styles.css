@@ -445,7 +445,10 @@
   background: var(--color-brand-50);
 }
 .swal-modal .swal-button.swal-btn-danger {
-  background-color: var(--color-brand-900);
+  background-color: #dc2626;
+}
+.swal-modal .swal-button.swal-btn-danger:not([disabled]):hover {
+  background-color: #b91c1c;
 }
 .swal-modal .swal-button.swal-btn-sos {
   background-color: var(--color-critical-500);

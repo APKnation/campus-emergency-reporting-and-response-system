@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AlertService } from '../../core/alert.service';
 import { ApiService } from '../../core/api.service';
 import { errorMessage } from '../../core/graphql.service';
 import { CampusConfig, CampusLocation, LOCATION_TYPES, LOCATION_TYPE_LABEL, LocationType } from '../../core/models';
@@ -29,7 +30,7 @@ import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
               <span class="flex size-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><app-icon name="pin" class="size-5" /></span>
               <div class="min-w-0 flex-1"><p class="font-medium">{{ l.name }}</p><p class="text-sm text-slate-500">{{ types[l.type] }} · {{ l.latitude.toFixed(4) }}, {{ l.longitude.toFixed(4) }}</p></div>
               <button type="button" class="btn-ghost btn-sm" (click)="qr.set(l)" [attr.aria-label]="'QR code for ' + l.name"><app-icon name="pin" class="size-4" /> QR</button>
-              <button type="button" class="btn-ghost btn-sm" (click)="open(l)" [attr.aria-label]="'Edit ' + l.name"><app-icon name="edit" class="size-4" /></button>
+              <button type="button" class="btn-ghost btn-sm" (click)="open(l)" [attr.aria-label]="'Edit ' + l.name"><app-icon name="edit" class="size-4" /></button> <button type="button" class="btn-ghost btn-sm text-red-600" (click)="askDelete(l)" [attr.aria-label]="'Delete ' + l.name"><app-icon name="trash" class="size-4" /></button>
             </li>
           }
         </ul>
@@ -68,6 +69,7 @@ import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
 export class LocationsAdminComponent {
   private readonly api = inject(ApiService);
   private readonly toast = inject(ToastService);
+  private readonly alerts = inject(AlertService);
   protected readonly types = LOCATION_TYPE_LABEL;
   protected readonly typeKeys = LOCATION_TYPES;
   protected readonly items = signal<CampusLocation[]>([]);
@@ -154,6 +156,23 @@ export class LocationsAdminComponent {
       this.toast.error('Could not save location', errorMessage(e));
     } finally {
       this.saving.set(false);
+    }
+  }
+
+  protected async askDelete(l: CampusLocation): Promise<void> {
+    const ok = await this.alerts.confirm({
+      title: `Delete ${l.name}?`,
+      text: 'Reporters can no longer choose this place, and its QR code stops working. This cannot be undone.',
+      confirmText: 'Delete location',
+      tone: 'danger',
+    });
+    if (!ok) return;
+    try {
+      await this.api.deleteLocation(l.id);
+      this.toast.success('Location deleted');
+      await this.load();
+    } catch (e) {
+      this.toast.error('Could not delete', errorMessage(e));
     }
   }
 }

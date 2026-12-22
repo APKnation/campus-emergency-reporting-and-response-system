@@ -144,7 +144,7 @@ const NAV: { heading: string | null; items: NavItem[] }[] = [
             <span class="block truncate text-xs text-muted">{{ roleLabel() }}</span>
           </span>
         </a>
-        <button type="button" class="nav-link mt-1 w-full text-alert-600 hover:bg-alert-50 hover:text-alert-700" (click)="signOut()">
+        <button type="button" class="nav-link mt-1 w-full text-red-600 hover:bg-red-50 hover:text-red-700" (click)="signOut()">
           <app-icon name="logout" class="size-[18px]" /> Sign out
         </button>
       </div>

@@ -4,6 +4,8 @@ import { ILike, Repository } from 'typeorm';
 import type { AuthUser } from '../common/auth.decorators.js';
 import { Role } from '../common/enums.js';
 import { hashPassword } from '../common/password.js';
+import { Emergency, EmergencyAssignment } from '../emergencies/emergency.entities.js';
+import { Notification } from '../notifications/notification.entities.js';
 import { User } from './user.entity.js';
 import {
   AdminCreateUserInput,
@@ -103,6 +105,25 @@ export class UsersService {
     }
     await this.repo.save(user);
     return this.getById(user.id);
+  }
+
+  /** Permanent. Accounts that are part of an incident record are kept; disable those instead. */
+  async remove(actor: AuthUser, id: string): Promise<User> {
+    if (id === actor.id) throw new BadRequestException('You cannot delete your own account');
+    const user = await this.getById(id);
+    const manager = this.repo.manager;
+    if (await manager.count(Emergency, { where: { reporterId: id } })) {
+      throw new ConflictException('This user has incident reports, which must be kept. Disable the account instead');
+    }
+    if (await manager.count(EmergencyAssignment, { where: { officerId: id, isActive: true } })) {
+      throw new ConflictException('This user has an active assignment. Reassign it first, then delete');
+    }
+    await manager.transaction(async (tx) => {
+      await tx.delete(Notification, { userId: id });
+      await tx.query('DELETE FROM user_devices WHERE "userId" = $1', [id]);
+      await tx.delete(User, id);
+    });
+    return user;
   }
 
   async setPasswordHash(userId: string, passwordHash: string): Promise<void> {

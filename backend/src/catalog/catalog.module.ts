@@ -102,6 +102,22 @@ export class CatalogResolver {
 
   @Roles(Role.ADMIN)
   @Mutation(() => Boolean)
+  async deleteCategory(@CurrentUser() actor: AuthUser, @Args('id', { type: () => ID }) id: string) {
+    const removed = await this.catalog.deleteCategory(id);
+    await this.audit.log({ actor, action: 'category.deleted', entity: 'EmergencyCategory', entityId: id, details: { name: removed.name } });
+    return true;
+  }
+
+  @Roles(Role.ADMIN)
+  @Mutation(() => Boolean)
+  async deleteLocation(@CurrentUser() actor: AuthUser, @Args('id', { type: () => ID }) id: string) {
+    const removed = await this.catalog.deleteLocation(id);
+    await this.audit.log({ actor, action: 'location.deleted', entity: 'CampusLocation', entityId: id, details: { name: removed.name } });
+    return true;
+  }
+
+  @Roles(Role.ADMIN)
+  @Mutation(() => Boolean)
   async deleteContact(@CurrentUser() actor: AuthUser, @Args('id', { type: () => ID }) id: string) {
     await this.catalog.deleteContact(id);
     await this.audit.log({ actor, action: 'contact.deleted', entity: 'EmergencyContact', entityId: id });
