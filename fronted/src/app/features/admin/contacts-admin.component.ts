@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AlertService } from '../../core/alert.service';
 import { ApiService } from '../../core/api.service';
 import { errorMessage } from '../../core/graphql.service';
 import { Contact } from '../../core/models';
@@ -27,7 +28,7 @@ import { EmptyStateComponent, ModalComponent, PageHeaderComponent } from '../../
               <span class="flex size-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><app-icon name="phone" class="size-5" /></span>
               <div class="min-w-0 flex-1"><p class="font-medium">{{ c.name }}</p><p class="text-sm text-slate-500">{{ c.phone }}{{ c.department ? ' · ' + c.department : '' }}</p></div>
               <button type="button" class="btn-ghost btn-sm" (click)="open(c)" [attr.aria-label]="'Edit ' + c.name"><app-icon name="edit" class="size-4" /></button>
-              <button type="button" class="btn-ghost btn-sm text-alert-600" (click)="confirmDelete.set(c)" [attr.aria-label]="'Delete ' + c.name"><app-icon name="trash" class="size-4" /></button>
+              <button type="button" class="btn-ghost btn-sm text-alert-600" (click)="askDelete(c)" [attr.aria-label]="'Delete ' + c.name"><app-icon name="trash" class="size-4" /></button>
             </li>
           }
         </ul>
@@ -48,10 +49,6 @@ import { EmptyStateComponent, ModalComponent, PageHeaderComponent } from '../../
         <div class="flex justify-end gap-2 pt-2"><button type="button" class="btn-secondary" (click)="dialog.set(false)">Cancel</button><button type="submit" class="btn-primary" [disabled]="saving()">Save</button></div>
       </form>
     </app-modal>
-    <app-modal [open]="!!confirmDelete()" title="Delete contact" (closed)="confirmDelete.set(null)">
-      <p class="text-sm text-slate-700">Delete <strong>{{ confirmDelete()?.name }}</strong>? This cannot be undone.</p>
-      <div class="mt-4 flex justify-end gap-2"><button type="button" class="btn-secondary" (click)="confirmDelete.set(null)">Cancel</button><button type="button" class="btn-danger" [disabled]="saving()" (click)="remove()">Delete</button></div>
-    </app-modal>
   `,
 })
 export class ContactsAdminComponent {
@@ -63,7 +60,7 @@ export class ContactsAdminComponent {
   protected readonly dialog = signal(false);
   protected readonly saving = signal(false);
   protected readonly editing = signal<Contact | null>(null);
-  protected readonly confirmDelete = signal<Contact | null>(null);
+  private readonly alerts = inject(AlertService);
   protected readonly form = inject(FormBuilder).nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(80)]],
     phone: ['', [Validators.required, Validators.pattern(/^[+\d][\d\s()-]{2,24}$/)]],
@@ -110,14 +107,21 @@ export class ContactsAdminComponent {
     }
   }
 
-  protected async remove(): Promise<void> {
-    const c = this.confirmDelete();
-    if (!c) return;
+  protected async askDelete(c: Contact): Promise<void> {
+    const ok = await this.alerts.confirm({
+      title: `Delete ${c.name}?`,
+      text: 'People will no longer see this number in the emergency contacts list. This cannot be undone.',
+      confirmText: 'Delete contact',
+      tone: 'danger',
+    });
+    if (ok) await this.remove(c);
+  }
+
+  protected async remove(c: Contact): Promise<void> {
     this.saving.set(true);
     try {
       await this.api.deleteContact(c.id);
       this.toast.success('Contact deleted');
-      this.confirmDelete.set(null);
       await this.load();
     } catch (e) {
       this.toast.error('Could not delete', errorMessage(e));

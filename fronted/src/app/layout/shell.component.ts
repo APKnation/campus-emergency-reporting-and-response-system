@@ -8,6 +8,7 @@ import { Role, ROLE_LABEL, AppNotification } from '../core/models';
 import { NotificationStore } from '../core/notification.store';
 import { RealtimeService } from '../core/realtime.service';
 import { IconComponent } from '../shared/icon.component';
+import { AlertService } from '../core/alert.service';
 import { initials, TimeAgoPipe } from '../shared/format';
 
 interface NavItem {
@@ -137,7 +138,7 @@ const NAV: { heading: string | null; items: NavItem[] }[] = [
             <span class="block truncate text-xs text-muted">{{ roleLabel() }}</span>
           </span>
         </a>
-        <button type="button" class="nav-link mt-1 w-full" (click)="auth.logout()">
+        <button type="button" class="nav-link mt-1 w-full" (click)="signOut()">
           <app-icon name="logout" class="size-[18px]" /> Sign out
         </button>
       </div>
@@ -252,6 +253,13 @@ export class ShellComponent {
   /** The system administrator only manages the system; everyone else can report. */
   protected readonly canReport = computed(() => this.auth.role() !== 'ADMIN');
   protected readonly roleLabel = computed(() => (this.auth.role() ? ROLE_LABEL[this.auth.role()!] : ''));
+  private readonly alerts = inject(AlertService);
+
+  protected async signOut(): Promise<void> {
+    const ok = await this.alerts.confirm({ title: 'Sign out?', text: 'You will need to sign in again to report or follow an incident.', confirmText: 'Sign out' });
+    if (ok) this.auth.logout();
+  }
+
   protected readonly userInitials = computed(() => initials(this.auth.user()?.fullName ?? ''));
 
   protected readonly nav = computed(() => {

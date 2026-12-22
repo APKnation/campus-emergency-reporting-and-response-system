@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AlertService } from '../../core/alert.service';
 import { ApiService } from '../../core/api.service';
 import { errorMessage } from '../../core/graphql.service';
 import { SEVERITIES, SEVERITY_LABEL, Severity } from '../../core/models';
@@ -42,6 +43,7 @@ import { PageHeaderComponent } from '../../shared/ui.components';
 export class BroadcastComponent {
   private readonly api = inject(ApiService);
   private readonly toast = inject(ToastService);
+  private readonly alerts = inject(AlertService);
   protected readonly severities = SEVERITIES;
   protected readonly labels = SEVERITY_LABEL;
   protected readonly sending = signal(false);
@@ -53,10 +55,16 @@ export class BroadcastComponent {
 
   protected async send(): Promise<void> {
     if (this.form.invalid) return this.form.markAllAsTouched();
+    const ok = await this.alerts.confirm({
+      title: 'Send to everyone?',
+      text: 'This alert goes to every signed-in user on campus right away and cannot be recalled.',
+      confirmText: 'Send alert',
+    });
+    if (!ok) return;
     this.sending.set(true);
     try {
       await this.api.broadcast(this.form.getRawValue());
-      this.toast.success('Announcement sent', 'All connected users have been notified.');
+      await this.alerts.success('Alert sent', 'Everyone who is signed in has been notified.');
       this.form.reset({ title: '', body: '', severity: 'MEDIUM' });
     } catch (err) {
       this.toast.error('Could not send', errorMessage(err));

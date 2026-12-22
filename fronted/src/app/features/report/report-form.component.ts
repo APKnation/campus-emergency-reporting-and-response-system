@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { AlertService } from '../../core/alert.service';
 import { ApiService } from '../../core/api.service';
 import { OfflineQueueService } from '../../core/offline-queue.service';
 import { errorMessage } from '../../core/graphql.service';
@@ -227,6 +228,7 @@ export class ReportFormComponent {
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  private readonly alerts = inject(AlertService);
   private readonly queue = inject(OfflineQueueService);
   private readonly route = inject(ActivatedRoute);
   protected readonly editId = this.route.snapshot.paramMap.get('id');
@@ -497,8 +499,8 @@ export class ReportFormComponent {
       });
 
       if (!report) {
-        this.toast.success('Saved on this device', 'You are offline. The report will be sent automatically when the connection returns. Call the emergency contacts if someone is in danger.');
         await this.router.navigate(['/home']);
+        void this.alerts.info('Saved on your phone', 'You are offline. The report will be sent by itself when the connection returns. If someone is in danger, call the emergency contacts.');
         return;
       }
 
@@ -513,9 +515,9 @@ export class ReportFormComponent {
           failed.push(file.name);
         }
       }
-      this.toast.success(`Report ${report.reference} sent`, 'Responders have been alerted. You can follow progress here.');
-      if (failed.length) this.toast.error('Some files were not attached', `${failed.join(', ')}. You can add them again from the report page.`);
       await this.router.navigate(['/incidents', report.id]);
+      const note = failed.length ? ` ${failed.length} file(s) were not attached (${failed.join(', ')}). You can add them again from the report page.` : '';
+      void this.alerts.success('Report sent', `Responders have been alerted. Your reference number is ${report.reference}. You can follow progress on this page.${note}`);
     } catch (err) {
       this.error.set(errorMessage(err, 'We could not send your report. Please check your connection and try again.'));
     } finally {

@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, OnDestroy, computed, ef
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { AlertService } from '../../core/alert.service';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { errorMessage } from '../../core/graphql.service';
@@ -90,7 +91,7 @@ const STEPS: { status: EmergencyStatus; label: string }[] = [
         @if (canModify()) {
           <div class="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
             <a [routerLink]="['/reports', em.id, 'edit']" class="btn-secondary btn-sm"><app-icon name="edit" class="size-4" /> Edit report</a>
-            <button type="button" class="btn-danger btn-sm" (click)="dialog.set('delete')"><app-icon name="trash" class="size-4" /> Delete report</button>
+            <button type="button" class="btn-danger btn-sm" (click)="confirmDelete()"><app-icon name="trash" class="size-4" /> Delete report</button>
             <p class="self-center text-xs text-muted">You can edit or delete this until the emergency desk acknowledges it.</p>
           </div>
         }
@@ -171,7 +172,7 @@ const STEPS: { status: EmergencyStatus; label: string }[] = [
                 @switch (mine.status) {
                   @case ('PENDING') {
                     <button type="button" class="btn-primary w-full" [disabled]="busy()" (click)="accept(mine)"><app-icon name="check" class="size-4" /> Accept assignment</button>
-                    <button type="button" class="btn-secondary w-full" [disabled]="busy()" (click)="dialog.set('reject')">Reject with reason</button>
+                    <button type="button" class="btn-secondary w-full" [disabled]="busy()" (click)="rejectAssignment()">Reject with reason</button>
                   }
                   @case ('ACCEPTED') {
                     <button type="button" class="btn-primary w-full" [disabled]="busy()" (click)="respond(mine, 'EN_ROUTE')">I'm on my way</button>
@@ -282,23 +283,6 @@ const STEPS: { status: EmergencyStatus; label: string }[] = [
       </div>
 
       <!-- Dialogs -->
-      <app-modal [open]="dialog() === 'delete'" title="Delete this report?" (closed)="closeDialog()">
-        <p class="text-sm">Report {{ em.reference }} and its attachments will be permanently removed. This cannot be undone.</p>
-        <div class="mt-4 flex justify-end gap-2">
-          <button type="button" class="btn-secondary" (click)="closeDialog()">Cancel</button>
-          <button type="button" class="btn-danger" [disabled]="busy()" (click)="remove()">Delete report</button>
-        </div>
-      </app-modal>
-
-      <app-modal [open]="dialog() === 'reject'" title="Reject assignment" (closed)="closeDialog()">
-        <label class="label" for="reason">Why can't you take this?</label>
-        <textarea id="reason" class="input" [(ngModel)]="text" maxlength="500" placeholder="e.g. Already responding to another incident"></textarea>
-        <div class="mt-4 flex justify-end gap-2">
-          <button type="button" class="btn-secondary" (click)="closeDialog()">Cancel</button>
-          <button type="button" class="btn-danger" [disabled]="busy() || text.trim().length < 5" (click)="reject()">Reject assignment</button>
-        </div>
-      </app-modal>
-
       <app-modal [open]="dialog() === 'resolve'" title="Resolution report" (closed)="closeDialog()">
         <label class="label" for="summary">What was done to resolve this incident?</label>
         <textarea id="summary" class="input !min-h-32" [(ngModel)]="text" maxlength="4000" placeholder="Describe the actions taken, the outcome and any follow-up needed."></textarea>
@@ -325,6 +309,7 @@ export class IncidentDetailComponent implements OnDestroy {
   private readonly api = inject(ApiService);
   private readonly realtime = inject(RealtimeService);
   private readonly toast = inject(ToastService);
+  private readonly alerts = inject(AlertService);
   private readonly destroyRef = inject(DestroyRef);
 
   /** Bound from the route parameter. */
@@ -439,6 +424,34 @@ export class IncidentDetailComponent implements OnDestroy {
   private unwatch(): void {
     if (this.watching) this.realtime.unwatchIncident(this.watching);
     this.watching = null;
+  }
+
+  protected async confirmDelete(): Promise<void> {
+    const e = this.e();
+    if (!e || this.busy()) return;
+    const ok = await this.alerts.confirm({
+      title: 'Delete this report?',
+      text: `Report ${e.reference} and its attachments will be removed for good. This cannot be undone.`,
+      confirmText: 'Delete report',
+      tone: 'danger',
+    });
+    if (ok) await this.remove();
+  }
+
+  protected async rejectAssignment(): Promise<void> {
+    const reason = await this.alerts.prompt({
+      title: 'Reject this assignment?',
+      text: 'Tell the desk why you cannot take it, so they can send someone else.',
+      placeholder: 'e.g. Already responding to another incident',
+      minLength: 5,
+      maxLength: 500,
+      confirmText: 'Reject assignment',
+      tone: 'danger',
+    });
+    if (reason) {
+      this.text = reason;
+      await this.reject();
+    }
   }
 
   protected async remove(): Promise<void> {

@@ -348,3 +348,155 @@
     padding-bottom: max(6rem, calc(env(safe-area-inset-bottom) + 3rem));
   }
 }
+
+/* ---- SweetAlert pop-ups: compact, same look as the rest of the app, safe on small screens ---- */
+.swal-overlay .swal-modal {
+  width: min(92vw, 23rem);
+  max-height: 90dvh;
+  overflow-y: auto;
+  border-radius: 12px;
+  background: #fff;
+  font-family: inherit;
+  box-shadow: 0 5px 27px rgba(0, 0, 0, 0.18);
+}
+.swal-overlay--show-modal .swal-modal {
+  animation-duration: 0.2s;
+}
+.swal-modal .swal-icon {
+  zoom: 0.72;
+  margin: 18px auto 4px;
+}
+.swal-modal .swal-title {
+  margin: 0;
+  padding: 8px 20px 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-ink);
+}
+.swal-modal .swal-text {
+  max-width: 100%;
+  margin: 0;
+  padding: 8px 20px 4px;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  text-align: center;
+  color: #555;
+  overflow-wrap: anywhere;
+}
+.swal-modal .swal-content {
+  padding: 8px 20px 0;
+  margin: 0;
+}
+.swal-modal .swal-field {
+  display: block;
+  width: 100%;
+  min-height: 5.5rem;
+  resize: vertical;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+}
+.swal-modal .swal-field:focus {
+  outline: none;
+  border-color: var(--color-brand-700);
+  box-shadow: 0 0 0 3px rgb(56 105 149 / 0.2);
+}
+.swal-modal .swal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 16px 20px 20px;
+}
+.swal-modal .swal-button-container {
+  display: block;
+  flex: 1 1 8rem;
+  margin: 0;
+}
+.swal-modal .swal-button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: #fff;
+  background-color: var(--color-brand-700);
+  transition: background-color 0.15s;
+}
+.swal-modal .swal-button:hover,
+.swal-modal .swal-button:not([disabled]):hover {
+  background-color: var(--color-brand-800);
+}
+.swal-modal .swal-button:focus {
+  box-shadow: 0 0 0 3px rgb(56 105 149 / 0.3);
+}
+.swal-modal .swal-button.swal-btn-cancel {
+  color: var(--color-brand-700);
+  background: #fff;
+  border: 1px solid var(--color-brand-700);
+}
+.swal-modal .swal-button.swal-btn-cancel:hover {
+  background: var(--color-brand-50);
+}
+.swal-modal .swal-button.swal-btn-danger {
+  background-color: var(--color-brand-900);
+}
+.swal-modal .swal-button.swal-btn-sos {
+  background-color: var(--color-critical-500);
+}
+.swal-modal .swal-button.swal-btn-sos:hover {
+  background-color: var(--color-critical-600);
+}
+/* Icons: calm brand colours; the warm colour appears for SOS only. */
+.swal-icon--warning,
+.swal-icon--info {
+  border-color: var(--color-brand-700);
+}
+.swal-icon--warning__body,
+.swal-icon--warning__dot,
+.swal-icon--info:before,
+.swal-icon--info:after {
+  background-color: var(--color-brand-700);
+}
+.swal-icon--error {
+  border-color: var(--color-brand-900);
+}
+.swal-icon--error__line {
+  background-color: var(--color-brand-900);
+}
+.swal-icon--success {
+  border-color: var(--color-accent-500);
+}
+.swal-icon--success__ring {
+  border-color: rgb(130 180 64 / 0.3);
+}
+.swal-icon--success__line {
+  background-color: var(--color-accent-600);
+}
+.swal-sos .swal-icon--warning {
+  border-color: var(--color-critical-500);
+}
+.swal-sos .swal-icon--warning__body,
+.swal-sos .swal-icon--warning__dot {
+  background-color: var(--color-critical-500);
+}
+@media (max-width: 400px) {
+  .swal-modal .swal-button-container {
+    flex-basis: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swal-overlay,
+  .swal-modal,
+  .swal-icon *,
+  .swal-icon {
+    animation: none !important;
+    transition: none !important;
+  }
+}

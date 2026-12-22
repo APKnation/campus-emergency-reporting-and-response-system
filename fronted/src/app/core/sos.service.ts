@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { AlertService } from './alert.service';
 import { ApiService } from './api.service';
 import { bestPosition } from '../shared/geo';
 import { errorMessage } from './graphql.service';
@@ -12,12 +13,21 @@ export class SosService {
   private readonly api = inject(ApiService);
   private readonly queue = inject(OfflineQueueService);
   private readonly toast = inject(ToastService);
+  private readonly alerts = inject(AlertService);
   private readonly router = inject(Router);
 
   readonly sending = signal(false);
 
   async send(): Promise<void> {
     if (this.sending()) return;
+    const ok = await this.alerts.confirm({
+      title: 'Send an SOS?',
+      text: 'The emergency desk will get a critical alert with your location. Use it only if you need help now.',
+      confirmText: 'Send SOS',
+      cancelText: 'Not now',
+      tone: 'sos',
+    });
+    if (!ok) return;
     this.sending.set(true);
     try {
       const categories = await this.api.categories().catch(() => []);
@@ -40,10 +50,10 @@ export class SosService {
         isAnonymous: false,
       });
       if (report) {
-        this.toast.success(`SOS sent (${report.reference})`, 'Responders have been alerted.');
+        void this.alerts.success('SOS sent', `Responders have been alerted. Your reference is ${report.reference}. Stay where it is safe.`);
         await this.router.navigate(['/incidents', report.id]);
       } else {
-        this.toast.success('SOS saved', 'You are offline. It will be sent automatically when the connection returns. Call the emergency contacts now.');
+        void this.alerts.info('SOS saved on your phone', 'You are offline. It will be sent by itself when the connection returns. Call the emergency contacts now.', 'Open contacts').then(() => this.router.navigate(['/contacts']));
       }
     } catch (err) {
       this.toast.error('SOS could not be sent', errorMessage(err));

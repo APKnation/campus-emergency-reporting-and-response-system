@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AlertService } from '../../core/alert.service';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { errorMessage } from '../../core/graphql.service';
@@ -63,6 +64,7 @@ export class ProfileComponent {
   protected readonly auth = inject(AuthService);
   private readonly api = inject(ApiService);
   private readonly toast = inject(ToastService);
+  private readonly alerts = inject(AlertService);
   private readonly fb = inject(FormBuilder).nonNullable;
   protected readonly savingProfile = signal(false);
   protected readonly savingPassword = signal(false);
@@ -126,6 +128,8 @@ export class ProfileComponent {
   }
 
   protected async removePhoto(): Promise<void> {
+    const ok = await this.alerts.confirm({ title: 'Remove your picture?', text: 'Your initials will be shown instead. You can add a new picture any time.', confirmText: 'Remove picture', tone: 'danger' });
+    if (!ok) return;
     this.savingPhoto.set(true);
     try {
       await this.storeAvatar('');
@@ -162,7 +166,7 @@ export class ProfileComponent {
       const v = this.password.getRawValue();
       await this.api.changeMyPassword(v.current, v.next);
       this.password.reset();
-      this.toast.success('Password updated');
+      void this.alerts.success('Password changed', 'Use your new password the next time you sign in.');
     } catch (err) {
       this.toast.error('Could not update password', errorMessage(err));
     } finally {
