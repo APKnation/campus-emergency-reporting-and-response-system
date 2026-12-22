@@ -94,7 +94,7 @@ const SEVERITY_HELP: Record<Severity, string> = {
           <section class="card card-pad" aria-labelledby="s3">
             <h2 id="s3" class="mb-1 flex items-center gap-2 font-semibold"><span class="flex size-6 items-center justify-center rounded-full bg-brand-100 text-xs text-brand-800">3</span> Where is it happening?</h2>
             <div class="mt-4 flex flex-wrap gap-2">
-              <button type="button" class="btn-secondary" [disabled]="locating()" (click)="useMyLocation()">
+              <button type="button" class="btn-secondary" [disabled]="locating()" [class.is-loading]="locating()" (click)="useMyLocation()">
                 <app-icon name="locate" class="size-[18px]" /> {{ locating() ? 'Finding you…' : 'Use my current location' }}
               </button>
               @if (picked()) {
@@ -215,7 +215,7 @@ const SEVERITY_HELP: Record<Severity, string> = {
 
           <div class="sticky bottom-3 z-10 flex items-center justify-end gap-3 rounded-lg border border-line bg-white/95 p-3 backdrop-blur">
             <a [routerLink]="editId ? '/incidents/' + editId : '/home'" class="btn-ghost">Cancel</a>
-            <button type="submit" class="btn-primary btn-lg min-w-48" [disabled]="sending()">
+            <button type="submit" class="btn-primary btn-lg min-w-48" [disabled]="sending()" [class.is-loading]="sending()">
               <app-icon name="send" class="size-5" /> {{ sending() ? progress() : editId ? 'Save changes' : 'Send report' }}
             </button>
           </div>

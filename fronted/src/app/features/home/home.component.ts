@@ -38,7 +38,7 @@ import { SeverityBadgeComponent } from '../../shared/badges.component';
             <p class="font-semibold text-critical-700">In danger right now?</p>
             <p class="text-sm text-slate-700">One tap alerts the emergency desk with your location.</p>
           </div>
-          <button type="button" class="sos-btn" [disabled]="sos.sending()" (click)="sos.send()" aria-label="Send SOS with my location">{{ sos.sending() ? '…' : 'SOS' }}</button>
+          <button type="button" class="sos-btn" [disabled]="sos.sending()" [class.is-loading]="sos.sending()" (click)="sos.send()" aria-label="Send SOS with my location">{{ sos.sending() ? '…' : 'SOS' }}</button>
         </div>
       }
     </section>

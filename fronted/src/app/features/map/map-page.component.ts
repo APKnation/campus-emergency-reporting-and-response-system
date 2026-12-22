@@ -37,7 +37,7 @@ const COLLEGE_COLOR = '#213f59';
             <button type="button" class="border-l border-slate-300 px-3 py-2 text-sm font-medium transition-colors" [class]="mapType() === 'hybrid' ? 'bg-brand-700 text-white' : 'bg-white text-slate-700 hover:bg-brand-50'" [attr.aria-pressed]="mapType() === 'hybrid'" (click)="mapType.set('hybrid')">Satellite</button>
           </div>
 
-          <button type="button" class="btn-secondary" [disabled]="locating()" (click)="locateMe()">
+          <button type="button" class="btn-secondary" [disabled]="locating()" [class.is-loading]="locating()" (click)="locateMe()">
             <app-icon name="locate" class="size-[18px]" /> <span class="max-sm:sr-only">{{ locating() ? 'Finding you…' : 'My location' }}</span>
           </button>
           <button type="button" class="btn-secondary" (click)="fitAll()" aria-label="Show everything">

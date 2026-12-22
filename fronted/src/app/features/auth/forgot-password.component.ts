@@ -30,7 +30,7 @@ import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
           <input id="email" class="input" type="email" formControlName="email" autocomplete="email" inputmode="email" />
           <app-field-error [control]="form.controls.email" />
         </div>
-        <button type="submit" class="btn-primary btn-lg w-full" [disabled]="loading()">{{ loading() ? 'Sending…' : 'Send reset link' }}</button>
+        <button type="submit" class="btn-primary btn-lg w-full" [disabled]="loading()" [class.is-loading]="loading()">{{ loading() ? 'Sending…' : 'Send reset link' }}</button>
       </form>
     }
     <p class="mt-6 text-center text-sm"><a routerLink="/login" class="font-medium text-brand-700 hover:underline">Back to sign in</a></p>

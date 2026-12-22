@@ -500,3 +500,27 @@
     transition: none !important;
   }
 }
+
+/* A button or file label that is working: a spinner beside its "…ing" text. */
+.is-loading {
+  pointer-events: none;
+  cursor: progress;
+}
+.is-loading::before {
+  content: '';
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 9999px;
+  animation: spin 0.7s linear infinite;
+}
+.is-loading > app-icon {
+  display: none;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -67,7 +67,7 @@ import { IconComponent } from '../../shared/icon.component';
               aria-label="Message"
               (keydown.enter)="onEnter($event)"
             ></textarea>
-            <button type="submit" class="btn-primary !px-3.5" [disabled]="sending() || !draft.trim()" aria-label="Send message"><app-icon name="send" class="size-5" /></button>
+            <button type="submit" class="btn-primary !px-3.5" [disabled]="sending() || !draft.trim()" [class.is-loading]="sending()" aria-label="Send message"><app-icon name="send" class="size-5" /></button>
           </div>
         </form>
       }

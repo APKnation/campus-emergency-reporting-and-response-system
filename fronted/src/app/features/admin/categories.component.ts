@@ -47,7 +47,7 @@ const ICONS = ['alert', 'fire', 'medical', 'theft', 'accident', 'shield', 'bolt'
           <div><label class="label" for="cs">Default severity</label><select id="cs" class="input" formControlName="defaultSeverity">@for (s of severities; track s) { <option [value]="s">{{ labels[s] }}</option> }</select></div>
         </div>
         <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="size-4 accent-brand-700" formControlName="isActive" /> Show on report form</label>
-        <div class="flex justify-end gap-2 pt-2"><button type="button" class="btn-secondary" (click)="dialog.set(false)">Cancel</button><button type="submit" class="btn-primary" [disabled]="saving()">Save</button></div>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" class="btn-secondary" (click)="dialog.set(false)">Cancel</button><button type="submit" class="btn-primary" [disabled]="saving()" [class.is-loading]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button></div>
       </form>
     </app-modal>
   `,

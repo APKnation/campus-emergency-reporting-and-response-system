@@ -59,7 +59,7 @@ const LIMIT = 20;
           <div><label class="label" for="cr">Role</label><select id="cr" class="input" formControlName="role">@for (r of roles; track r) { <option [value]="r">{{ labels[r] }}</option> }</select></div>
           <div><label class="label" for="ct">Team</label><select id="ct" class="input" formControlName="teamId"><option value="">No team</option>@for (t of teams(); track t.id) { <option [value]="t.id">{{ t.name }}</option> }</select></div>
         </div>
-        <div class="flex justify-end gap-2 pt-2"><button type="button" class="btn-secondary" (click)="mode.set(null)">Cancel</button><button type="submit" class="btn-primary" [disabled]="saving()">Create user</button></div>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" class="btn-secondary" (click)="mode.set(null)">Cancel</button><button type="submit" class="btn-primary" [disabled]="saving()" [class.is-loading]="saving()">{{ saving() ? 'Creating account…' : 'Create user' }}</button></div>
       </form>
     </app-modal>
 
@@ -71,7 +71,7 @@ const LIMIT = 20;
           <div><label class="label" for="et">Team</label><select id="et" class="input" formControlName="teamId"><option value="">No team</option>@for (t of teams(); track t.id) { <option [value]="t.id">{{ t.name }}</option> }</select></div>
         </div>
         <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="size-4 accent-brand-700" formControlName="isActive" /> Account is active</label>
-        <div class="flex justify-end gap-2 pt-2"><button type="button" class="btn-secondary" (click)="mode.set(null)">Cancel</button><button type="submit" class="btn-primary" [disabled]="saving()">Save</button></div>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" class="btn-secondary" (click)="mode.set(null)">Cancel</button><button type="submit" class="btn-primary" [disabled]="saving()" [class.is-loading]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button></div>
       </form>
     </app-modal>
   `,

@@ -10,6 +10,7 @@ const DEFAULTS: Record<string, string | ((e: any) => string)> = {
   max: (e) => `Must be at most ${e.max}`,
   pattern: 'The format is not valid',
   mismatch: 'The values do not match',
+  phone: 'Enter a valid phone number, e.g. +255 712 345 678',
   password: (message: string) => message,
 };
 

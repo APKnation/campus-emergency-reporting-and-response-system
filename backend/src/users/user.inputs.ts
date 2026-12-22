@@ -15,6 +15,7 @@ import {
 import { Role } from '../common/enums.js';
 import { PASSWORD_MESSAGE, PASSWORD_PATTERN } from '../common/password.js';
 import { User } from './user.entity.js';
+import { PHONE_MESSAGE, PHONE_PATTERN } from '../common/phone.js';
 
 @InputType()
 export class UpdateProfileInput {
@@ -27,7 +28,7 @@ export class UpdateProfileInput {
 
   @Field(() => String, { nullable: true })
   @IsOptional()
-  @Matches(/^[+\d][\d\s-]{6,24}$/, { message: 'Enter a valid phone number' })
+  @Matches(PHONE_PATTERN, { message: PHONE_MESSAGE })
   phone?: string;
 
   @Field(() => String, { nullable: true })
@@ -79,7 +80,7 @@ export class AdminCreateUserInput {
 
   @Field(() => String, { nullable: true })
   @IsOptional()
-  @Matches(/^[+\d][\d\s-]{6,24}$/, { message: 'Enter a valid phone number' })
+  @Matches(PHONE_PATTERN, { message: PHONE_MESSAGE })
   phone?: string;
 
   @Field(() => String, { nullable: true })

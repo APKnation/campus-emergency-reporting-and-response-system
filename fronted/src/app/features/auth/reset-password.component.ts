@@ -35,7 +35,7 @@ import { PASSWORD_HINT, PASSWORD_PLACEHOLDER, passwordValidator } from '../../sh
           <input id="confirm" class="input" type="password" formControlName="confirm" autocomplete="new-password" placeholder="Repeat password" />
           <app-field-error [control]="form.controls.confirm" [messages]="{ mismatch: 'Passwords do not match' }" />
         </div>
-        <button type="submit" class="btn-primary btn-lg w-full" [disabled]="loading()">{{ loading() ? 'Saving…' : 'Update password' }}</button>
+        <button type="submit" class="btn-primary btn-lg w-full" [disabled]="loading()" [class.is-loading]="loading()">{{ loading() ? 'Saving…' : 'Update password' }}</button>
       </form>
     }
   `,

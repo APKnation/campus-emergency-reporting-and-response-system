@@ -67,7 +67,7 @@ type Tab = 'new' | 'active' | 'history';
               </div>
               <div class="flex w-full gap-2 sm:w-auto">
                 @if (a.status === 'PENDING' && a.isActive) {
-                  <button type="button" class="btn-primary flex-1 sm:flex-none" [disabled]="busyId() === a.id" (click)="accept(a)"><app-icon name="check" class="size-4" /> Accept</button>
+                  <button type="button" class="btn-primary flex-1 sm:flex-none" [disabled]="busyId() === a.id" [class.is-loading]="busyId() === a.id" (click)="accept(a)"><app-icon name="check" class="size-4" /> {{ busyId() === a.id ? 'Accepting…' : 'Accept' }}</button>
                 }
                 @if (a.emergency) { <a class="btn-secondary flex-1 sm:flex-none" [routerLink]="['/incidents', a.emergency.id]">{{ a.status === 'PENDING' ? 'Review' : 'Open' }}</a> }
               </div>

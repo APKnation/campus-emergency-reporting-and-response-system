@@ -9,6 +9,7 @@ import { FieldErrorComponent } from '../../shared/field-error.component';
 import { IconComponent } from '../../shared/icon.component';
 import { EmptyStateComponent, ModalComponent, PageHeaderComponent } from '../../shared/ui.components';
 import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
+import { contactPhoneValidator } from '../../shared/phone';
 
 @Component({
   selector: 'app-contacts-admin',
@@ -39,7 +40,7 @@ import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
       <form [formGroup]="form" (ngSubmit)="save()" class="space-y-3.5" novalidate>
         <div><label class="label" for="n">Name</label><input id="n" class="input" formControlName="name" /><app-field-error [control]="form.controls.name" /></div>
         <div class="grid gap-3 sm:grid-cols-2">
-          <div><label class="label" for="p">Phone</label><input id="p" class="input" type="tel" formControlName="phone" placeholder="+255 700 000 000" /><app-field-error [control]="form.controls.phone" [messages]="{ pattern: 'Enter a valid phone number, e.g. +255 700 000 000' }" /></div>
+          <div><label class="label" for="p">Phone</label><input id="p" class="input" type="tel" formControlName="phone" placeholder="+255 700 000 000" /><app-field-error [control]="form.controls.phone" /></div>
           <div><label class="label" for="d">Department</label><input id="d" class="input" formControlName="department" /><app-field-error [control]="form.controls.department" /></div>
         </div>
         <div class="grid gap-3 sm:grid-cols-2">
@@ -47,7 +48,7 @@ import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
           <div><label class="label" for="o">Sort order</label><input id="o" class="input" type="number" formControlName="sortOrder" /><app-field-error [control]="form.controls.sortOrder" /></div>
         </div>
         <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="size-4 accent-brand-700" formControlName="isActive" /> Visible</label>
-        <div class="flex justify-end gap-2 pt-2"><button type="button" class="btn-secondary" (click)="dialog.set(false)">Cancel</button><button type="submit" class="btn-primary" [disabled]="saving()">Save</button></div>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" class="btn-secondary" (click)="dialog.set(false)">Cancel</button><button type="submit" class="btn-primary" [disabled]="saving()" [class.is-loading]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button></div>
       </form>
     </app-modal>
   `,
@@ -64,7 +65,7 @@ export class ContactsAdminComponent {
   private readonly alerts = inject(AlertService);
   protected readonly form = inject(FormBuilder).nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
-    phone: ['', [Validators.required, Validators.pattern(/^[+\d][\d\s()-]{2,24}$/)]],
+    phone: ['', [Validators.required, contactPhoneValidator]],
     department: ['', [Validators.maxLength(120)]],
     email: ['', Validators.email],
     sortOrder: [0, [Validators.min(0)]],

@@ -49,6 +49,7 @@ export const routes: Routes = [
         canActivate: [roleGuard('ADMIN')],
         children: [
           { path: '', pathMatch: 'full', redirectTo: 'users' },
+          { path: 'visitors', title: 'Visitors', loadComponent: () => import('./features/overview/visitors.component').then((m) => m.VisitorsComponent) },
           { path: 'users', title: 'Users', loadComponent: () => import('./features/admin/users.component').then((m) => m.UsersAdminComponent) },
           { path: 'teams', title: 'Response teams', loadComponent: () => import('./features/admin/teams.component').then((m) => m.TeamsAdminComponent) },
           { path: 'categories', title: 'Categories', loadComponent: () => import('./features/admin/categories.component').then((m) => m.CategoriesAdminComponent) },

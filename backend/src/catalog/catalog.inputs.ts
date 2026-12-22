@@ -14,6 +14,7 @@ import {
   MinLength,
 } from 'class-validator';
 import { LocationType, Severity } from '../common/enums.js';
+import { CONTACT_PHONE_PATTERN, PHONE_MESSAGE } from '../common/phone.js';
 
 @InputType()
 export class CategoryInput {
@@ -112,7 +113,7 @@ export class ContactInput {
   department?: string;
 
   @Field()
-  @Matches(/^[+\d][\d\s()-]{2,28}$/, { message: 'Enter a valid phone number' })
+  @Matches(CONTACT_PHONE_PATTERN, { message: PHONE_MESSAGE })
   phone: string;
 
   @Field(() => String, { nullable: true })

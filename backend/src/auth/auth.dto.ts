@@ -3,6 +3,7 @@ import { IsEmail, IsEnum, IsOptional, IsString, Matches, MaxLength, MinLength } 
 import { Role } from '../common/enums.js';
 import { PASSWORD_MESSAGE, PASSWORD_PATTERN } from '../common/password.js';
 import { User } from '../users/user.entity.js';
+import { PHONE_MESSAGE, PHONE_PATTERN } from '../common/phone.js';
 
 @InputType()
 export class RegisterInput {
@@ -27,7 +28,7 @@ export class RegisterInput {
 
   @Field(() => String, { nullable: true })
   @IsOptional()
-  @Matches(/^[+\d][\d\s-]{6,24}$/, { message: 'Enter a valid phone number' })
+  @Matches(PHONE_PATTERN, { message: PHONE_MESSAGE })
   phone?: string;
 
   @Field(() => String, { nullable: true })

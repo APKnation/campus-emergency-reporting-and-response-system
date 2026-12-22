@@ -16,7 +16,7 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header title="Analytics" subtitle="Response performance and incident patterns.">
-      <button type="button" class="btn-secondary" [disabled]="exporting()" (click)="exportCsv()"><app-icon name="download" class="size-4" /> {{ exporting() ? 'Preparing…' : 'Export CSV' }}</button>
+      <button type="button" class="btn-secondary" [disabled]="exporting()" [class.is-loading]="exporting()" (click)="exportCsv()"><app-icon name="download" class="size-4" /> {{ exporting() ? 'Preparing…' : 'Export CSV' }}</button>
     </app-page-header>
 
     <div class="card mb-5 flex flex-wrap items-end gap-3 p-4">

@@ -39,7 +39,7 @@ import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
         <div><label class="label" for="tn">Name</label><input id="tn" class="input" formControlName="name" /><app-field-error [control]="form.controls.name" /></div>
         <div><label class="label" for="td">Description</label><textarea id="td" class="input" formControlName="description"></textarea><app-field-error [control]="form.controls.description" /></div>
         <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="size-4 accent-brand-700" formControlName="isActive" /> Team is active</label>
-        <div class="flex justify-end gap-2 pt-2"><button type="button" class="btn-secondary" (click)="dialog.set(false)">Cancel</button><button type="submit" class="btn-primary" [disabled]="saving()">Save</button></div>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" class="btn-secondary" (click)="dialog.set(false)">Cancel</button><button type="submit" class="btn-primary" [disabled]="saving()" [class.is-loading]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button></div>
       </form>
     </app-modal>
   `,

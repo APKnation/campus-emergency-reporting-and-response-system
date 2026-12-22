@@ -55,6 +55,7 @@ const NAV: { heading: string | null; items: NavItem[] }[] = [
   {
     heading: 'Administration',
     items: [
+      { label: 'Visitors', icon: 'activity', link: '/admin/visitors', roles: ['ADMIN'] },
       { label: 'Users', icon: 'users', link: '/admin/users', roles: ['ADMIN'] },
       { label: 'Response teams', icon: 'shield', link: '/admin/teams', roles: ['ADMIN'] },
       { label: 'Categories', icon: 'sliders', link: '/admin/categories', roles: ['ADMIN'] },
@@ -83,6 +84,7 @@ const NAV: { heading: string | null; items: NavItem[] }[] = [
 
     @if (navigating()) {
       <div class="fixed inset-x-0 top-0 z-[55] h-1 animate-pulse bg-accent-500" role="progressbar" aria-label="Loading page"></div>
+      <p class="fixed top-3 left-1/2 z-[55] -translate-x-1/2 rounded-full bg-brand-700 px-4 py-1.5 text-sm font-medium text-white" role="status">Opening…</p>
     }
 
     <!-- Sidebar -->

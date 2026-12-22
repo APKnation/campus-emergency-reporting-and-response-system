@@ -91,7 +91,7 @@ const STEPS: { status: EmergencyStatus; label: string }[] = [
         @if (canModify()) {
           <div class="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
             <a [routerLink]="['/reports', em.id, 'edit']" class="btn-secondary btn-sm"><app-icon name="edit" class="size-4" /> Edit report</a>
-            <button type="button" class="btn-danger btn-sm" (click)="confirmDelete()"><app-icon name="trash" class="size-4" /> Delete report</button>
+            <button type="button" class="btn-danger btn-sm" [class.is-loading]="pending() === 'Report deleted'" (click)="confirmDelete()"><app-icon name="trash" class="size-4" /> {{ pending() === 'Report deleted' ? 'Deleting…' : 'Delete report' }}</button>
             <p class="self-center text-xs text-muted">You can edit or delete this until the emergency desk acknowledges it.</p>
           </div>
         }
@@ -171,15 +171,15 @@ const STEPS: { status: EmergencyStatus; label: string }[] = [
               <div class="mt-4 space-y-2">
                 @switch (mine.status) {
                   @case ('PENDING') {
-                    <button type="button" class="btn-primary w-full" [disabled]="busy()" (click)="accept(mine)"><app-icon name="check" class="size-4" /> Accept assignment</button>
+                    <button type="button" class="btn-primary w-full" [disabled]="busy()" [class.is-loading]="pending() === 'Assignment accepted'" (click)="accept(mine)"><app-icon name="check" class="size-4" /> {{ pending() === 'Assignment accepted' ? 'Accepting…' : 'Accept assignment' }}</button>
                     <button type="button" class="btn-secondary w-full" [disabled]="busy()" (click)="rejectAssignment()">Reject with reason</button>
                   }
                   @case ('ACCEPTED') {
-                    <button type="button" class="btn-primary w-full" [disabled]="busy()" (click)="respond(mine, 'EN_ROUTE')">I'm on my way</button>
-                    <button type="button" class="btn-secondary w-full" [disabled]="busy()" (click)="respond(mine, 'ON_SCENE')">I've arrived on scene</button>
+                    <button type="button" class="btn-primary w-full" [disabled]="busy()" [class.is-loading]="pending() === 'Status: en route'" (click)="respond(mine, 'EN_ROUTE')">{{ pending() === 'Status: en route' ? 'Updating…' : 'I\'m on my way' }}</button>
+                    <button type="button" class="btn-secondary w-full" [disabled]="busy()" [class.is-loading]="pending() === 'Status: on scene'" (click)="respond(mine, 'ON_SCENE')">{{ pending() === 'Status: on scene' ? 'Updating…' : 'I\'ve arrived on scene' }}</button>
                   }
                   @case ('EN_ROUTE') {
-                    <button type="button" class="btn-primary w-full" [disabled]="busy()" (click)="respond(mine, 'ON_SCENE')">I've arrived on scene</button>
+                    <button type="button" class="btn-primary w-full" [disabled]="busy()" [class.is-loading]="pending() === 'Status: on scene'" (click)="respond(mine, 'ON_SCENE')">{{ pending() === 'Status: on scene' ? 'Updating…' : 'I\'ve arrived on scene' }}</button>
                   }
                 }
                 @if (canResolve()) {
@@ -195,16 +195,16 @@ const STEPS: { status: EmergencyStatus; label: string }[] = [
               <h2 class="mb-3 font-semibold">Emergency desk</h2>
               <div class="space-y-2">
                 @if (em.status === 'REPORTED') {
-                  <button type="button" class="btn-primary w-full" [disabled]="busy()" (click)="changeStatus('ACKNOWLEDGED', 'Incident acknowledged')">Acknowledge incident</button>
+                  <button type="button" class="btn-primary w-full" [disabled]="busy()" [class.is-loading]="pending() === 'Incident acknowledged'" (click)="changeStatus('ACKNOWLEDGED', 'Incident acknowledged')">{{ pending() === 'Incident acknowledged' ? 'Acknowledging…' : 'Acknowledge incident' }}</button>
                 }
                 @if (em.status === 'ACKNOWLEDGED' || em.status === 'ASSIGNED') {
-                  <button type="button" class="btn-secondary w-full" [disabled]="busy()" (click)="changeStatus('IN_PROGRESS', 'Marked in progress')">Mark in progress</button>
+                  <button type="button" class="btn-secondary w-full" [disabled]="busy()" [class.is-loading]="pending() === 'Marked in progress'" (click)="changeStatus('IN_PROGRESS', 'Marked in progress')">{{ pending() === 'Marked in progress' ? 'Updating…' : 'Mark in progress' }}</button>
                 }
                 @if (canResolve()) {
                   <button type="button" class="btn-secondary w-full" [disabled]="busy()" (click)="dialog.set('resolve')">Resolve incident</button>
                 }
                 @if (em.status === 'RESOLVED') {
-                  <button type="button" class="btn-primary w-full" [disabled]="busy()" (click)="changeStatus('CLOSED', 'Incident closed')">Close incident</button>
+                  <button type="button" class="btn-primary w-full" [disabled]="busy()" [class.is-loading]="pending() === 'Incident closed'" (click)="changeStatus('CLOSED', 'Incident closed')">{{ pending() === 'Incident closed' ? 'Closing…' : 'Close incident' }}</button>
                   <button type="button" class="btn-secondary w-full" [disabled]="busy()" (click)="dialog.set('reopen')">Reopen</button>
                 }
               </div>
@@ -224,7 +224,7 @@ const STEPS: { status: EmergencyStatus; label: string }[] = [
                     </optgroup>
                   </select>
                   <input class="input mt-2" [(ngModel)]="assignNote" placeholder="Instructions (optional)" maxlength="500" aria-label="Assignment instructions" />
-                  <button type="button" class="btn-primary mt-2 w-full" [disabled]="busy() || !assignTarget" (click)="assign()">{{ hasActiveAssignment() ? 'Reassign' : 'Assign' }}</button>
+                  <button type="button" class="btn-primary mt-2 w-full" [disabled]="busy() || !assignTarget" [class.is-loading]="pending() === 'Assignment sent'" (click)="assign()">{{ pending() === 'Assignment sent' ? 'Assigning…' : (hasActiveAssignment() ? 'Reassign' : 'Assign') }}</button>
                 </div>
               }
 
@@ -238,7 +238,7 @@ const STEPS: { status: EmergencyStatus; label: string }[] = [
                     @for (c of categories(); track c.id) { <option [value]="c.id">{{ c.name }}</option> }
                   </select>
                 </div>
-                <button type="button" class="btn-secondary mt-2 w-full" [disabled]="busy() || !classificationChanged()" (click)="classify()">Update classification</button>
+                <button type="button" class="btn-secondary mt-2 w-full" [disabled]="busy() || !classificationChanged()" [class.is-loading]="pending() === 'Classification updated'" (click)="classify()">{{ pending() === 'Classification updated' ? 'Saving…' : 'Update classification' }}</button>
               </div>
             </section>
           } @else if (isManagerRole() && em.status === 'CLOSED') {
@@ -290,7 +290,7 @@ const STEPS: { status: EmergencyStatus; label: string }[] = [
         <p class="hint">The reporter will be told the incident is resolved.</p>
         <div class="mt-4 flex justify-end gap-2">
           <button type="button" class="btn-secondary" (click)="closeDialog()">Cancel</button>
-          <button type="button" class="btn-primary" [disabled]="busy() || text.trim().length < 10" (click)="resolve()">Submit and resolve</button>
+          <button type="button" class="btn-primary" [disabled]="busy() || text.trim().length < 10" [class.is-loading]="pending() === 'Incident resolved'" (click)="resolve()">{{ pending() === 'Incident resolved' ? 'Submitting…' : 'Submit and resolve' }}</button>
         </div>
       </app-modal>
 
@@ -300,7 +300,7 @@ const STEPS: { status: EmergencyStatus; label: string }[] = [
         @if (text && text.trim().length < 5) { <p class="field-error" role="alert">Reason needs at least 5 characters ({{ text.trim().length }}/5).</p> }
         <div class="mt-4 flex justify-end gap-2">
           <button type="button" class="btn-secondary" (click)="closeDialog()">Cancel</button>
-          <button type="button" class="btn-primary" [disabled]="busy() || text.trim().length < 5" (click)="reopen()">Reopen incident</button>
+          <button type="button" class="btn-primary" [disabled]="busy() || text.trim().length < 5" [class.is-loading]="pending() === 'Incident reopened'" (click)="reopen()">{{ pending() === 'Incident reopened' ? 'Opening…' : 'Reopen incident' }}</button>
         </div>
       </app-modal>
     }
@@ -327,6 +327,8 @@ export class IncidentDetailComponent implements OnDestroy {
   protected readonly loading = signal(true);
   protected readonly loadError = signal<string | null>(null);
   protected readonly busy = signal(false);
+  /** The action now running, named by its success message. */
+  protected readonly pending = signal('');
   protected readonly dialog = signal<'reject' | 'resolve' | 'reopen' | 'delete' | null>(null);
   protected readonly config = signal<CampusConfig | null>(null);
   protected readonly responders = signal<User[]>([]);
@@ -460,6 +462,7 @@ export class IncidentDetailComponent implements OnDestroy {
     const e = this.e();
     if (!e || this.busy()) return;
     this.busy.set(true);
+    this.pending.set('Report deleted');
     try {
       await this.api.deleteMyEmergency(e.id);
       this.toast.success('Report deleted');
@@ -468,6 +471,7 @@ export class IncidentDetailComponent implements OnDestroy {
     } catch (err) {
       this.toast.error('Could not delete the report', errorMessage(err));
     } finally {
+      this.pending.set('');
       this.busy.set(false);
     }
   }
@@ -495,6 +499,7 @@ export class IncidentDetailComponent implements OnDestroy {
   private async run(success: string, action: () => Promise<unknown>): Promise<boolean> {
     if (this.busy()) return false;
     this.busy.set(true);
+    this.pending.set(success);
     try {
       await action();
       this.toast.success(success);
@@ -504,6 +509,7 @@ export class IncidentDetailComponent implements OnDestroy {
       this.toast.error('Action failed', errorMessage(err));
       return false;
     } finally {
+      this.pending.set('');
       this.busy.set(false);
     }
   }

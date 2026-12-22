@@ -44,7 +44,7 @@ import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
         <app-field-error [control]="form.controls.password" />
       </div>
 
-      <button type="submit" class="btn-primary btn-lg group w-full" [disabled]="loading()">
+      <button type="submit" class="btn-primary btn-lg group w-full" [disabled]="loading()" [class.is-loading]="loading()">
         {{ loading() ? 'Signing in…' : 'Sign in' }}
         @if (!loading()) { <app-icon name="arrow-right" class="size-5 transition-transform group-hover:translate-x-1" /> }
       </button>

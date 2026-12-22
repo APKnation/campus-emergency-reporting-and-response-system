@@ -12,9 +12,8 @@ type Series = 'accounts' | 'reports' | 'newDevices';
   imports: [TimeAgoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="mb-6" aria-label="System usage">
-      <div class="mb-3 flex items-center justify-between">
-        <h2 class="text-lg">System usage</h2>
+    <section class="mb-6" aria-label="Visitor statistics">
+      <div class="mb-3 flex justify-end">
         <button type="button" class="btn-ghost btn-sm" (click)="load()">Refresh</button>
       </div>
       @if (error()) {
@@ -170,7 +169,7 @@ export class PlatformStatsComponent {
     try {
       this.s.set(await this.api.platformStats());
     } catch (err) {
-      this.error.set(errorMessage(err, 'System usage could not be loaded.'));
+      this.error.set(errorMessage(err, 'Visitor statistics could not be loaded.'));
     }
   }
 }

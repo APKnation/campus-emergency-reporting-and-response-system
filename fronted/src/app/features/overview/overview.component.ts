@@ -5,13 +5,12 @@ import { debounceTime } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { errorMessage } from '../../core/graphql.service';
-import { Analytics, Emergency } from '../../core/models';
+import { Analytics, Emergency, PlatformStats } from '../../core/models';
 import { RealtimeService } from '../../core/realtime.service';
 import { SeverityBadgeComponent, StatusBadgeComponent } from '../../shared/badges.component';
 import { DurationPipe, TimeAgoPipe } from '../../shared/format';
 import { IconComponent } from '../../shared/icon.component';
 import { EmptyStateComponent, PageHeaderComponent } from '../../shared/ui.components';
-import { PlatformStatsComponent } from './platform-stats.component';
 
 const DAY = 864e5;
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; // local calendar date, not UTC
@@ -27,7 +26,7 @@ interface QuickLink {
 /** Desk overview for administrators and coordinators: what needs action now, and how the response is going. */
 @Component({
   selector: 'app-overview',
-  imports: [RouterLink, IconComponent, PlatformStatsComponent, PageHeaderComponent, EmptyStateComponent, SeverityBadgeComponent, StatusBadgeComponent, TimeAgoPipe, DurationPipe],
+  imports: [RouterLink, IconComponent, PageHeaderComponent, EmptyStateComponent, SeverityBadgeComponent, StatusBadgeComponent, TimeAgoPipe, DurationPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header [title]="'Welcome back, ' + firstName()" subtitle="Last 30 days, updated live.">
@@ -42,7 +41,6 @@ interface QuickLink {
         <button type="button" class="btn-secondary btn-sm" (click)="load()">Try again</button>
       </div>
     }
-    @if (isAdmin()) { <app-platform-stats /> }
     @if (true) {
       <!-- Key numbers -->
       <section class="grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label="Key numbers">
@@ -67,6 +65,26 @@ interface QuickLink {
           <p class="mt-3 text-xs text-muted">Time to acknowledge</p>
         </div>
       </section>
+
+      @if (isAdmin()) {
+        <section class="mt-4 grid gap-4 sm:grid-cols-3" aria-label="Platform">
+          <a routerLink="/admin/users" class="card card-pad block">
+            <p class="text-sm text-muted">Accounts</p>
+            <p class="mt-2 text-4xl leading-none font-bold text-brand-700">{{ platform()?.totalUsers ?? '–' }}</p>
+            <p class="mt-3 text-xs text-muted">{{ platform()?.newUsers7d ?? '–' }} new this week</p>
+          </a>
+          <a routerLink="/admin/users" class="card card-pad block">
+            <p class="text-sm text-muted">Active accounts</p>
+            <p class="mt-2 text-4xl leading-none font-bold text-brand-700">{{ platform()?.activeUsers ?? '–' }}</p>
+            <p class="mt-3 text-xs text-muted">{{ platform()?.inactiveUsers ?? '–' }} deactivated</p>
+          </a>
+          <a routerLink="/incidents" class="card card-pad block">
+            <p class="text-sm text-muted">All reports</p>
+            <p class="mt-2 text-4xl leading-none font-bold text-brand-700">{{ platform()?.totalReports ?? '–' }}</p>
+            <p class="mt-3 text-xs text-muted">{{ platform()?.reports7d ?? '–' }} this week</p>
+          </a>
+        </section>
+      }
 
       <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <!-- Needs attention -->
@@ -180,6 +198,7 @@ export class OverviewComponent {
 
   protected readonly Math = Math;
   protected readonly data = signal<Analytics | null>(null);
+  protected readonly platform = signal<PlatformStats | null>(null);
   private readonly open = signal<Emergency[]>([]);
   protected readonly newCount = signal<number | null>(null);
   protected readonly loaded = signal(false);
@@ -217,6 +236,9 @@ export class OverviewComponent {
 
   protected async load(): Promise<void> {
     this.error.set(null);
+    if (this.isAdmin()) {
+      void this.api.platformStats().then((s) => this.platform.set(s)).catch((err) => this.error.set(errorMessage(err)));
+    }
     try {
       const to = new Date();
       const range = { from: new Date(Date.now() - 30 * DAY).toISOString(), to: new Date(`${iso(to)}T23:59:59`).toISOString() };

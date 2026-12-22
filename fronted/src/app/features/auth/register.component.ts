@@ -17,6 +17,7 @@ export function matchValidator(other: string) {
 }
 import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
 import { PASSWORD_HINT, PASSWORD_PLACEHOLDER, passwordValidator } from '../../shared/password';
+import { PHONE_PLACEHOLDER, phoneValidator } from '../../shared/phone';
 
 @Component({
   selector: 'app-register',
@@ -35,28 +36,28 @@ import { PASSWORD_HINT, PASSWORD_PLACEHOLDER, passwordValidator } from '../../sh
 
       <div>
         <label class="label" for="fullName">Full name</label>
-        <input id="fullName" class="input" formControlName="fullName" autocomplete="name" />
+        <input id="fullName" class="input" formControlName="fullName" autocomplete="name" placeholder="e.g. Asha Juma" />
         <app-field-error [control]="form.controls.fullName" />
       </div>
 
       <div>
         <label class="label" for="email">University email</label>
-        <input id="email" class="input" type="email" formControlName="email" autocomplete="email" inputmode="email" />
+        <input id="email" class="input" type="email" formControlName="email" autocomplete="email" inputmode="email" placeholder="e.g. name@university.ac.tz" />
         <app-field-error [control]="form.controls.email" />
       </div>
 
       <div>
         <div>
           <label class="label" for="identifier">Student number <span class="font-normal text-slate-400">(optional)</span></label>
-          <input id="identifier" class="input" formControlName="identifier" />
+          <input id="identifier" class="input" formControlName="identifier" placeholder="Enter your student number" />
           <app-field-error [control]="form.controls.identifier" />
         </div>
       </div>
 
       <div>
         <label class="label" for="phone">Phone <span class="font-normal text-slate-400">(optional, helps responders reach you)</span></label>
-        <input id="phone" class="input" type="tel" formControlName="phone" autocomplete="tel" inputmode="tel" placeholder="+255 700 000 000" />
-        <app-field-error [control]="form.controls.phone" [messages]="{ pattern: 'Enter a valid phone number' }" />
+        <input id="phone" class="input" type="tel" formControlName="phone" autocomplete="tel" inputmode="tel" [placeholder]="phonePlaceholder" />
+        <app-field-error [control]="form.controls.phone" />
       </div>
 
       <div class="grid gap-5 sm:grid-cols-2">
@@ -73,7 +74,7 @@ import { PASSWORD_HINT, PASSWORD_PLACEHOLDER, passwordValidator } from '../../sh
       </div>
       <p class="hint -mt-2">{{ passwordHint }}</p>
 
-      <button type="submit" class="btn-primary btn-lg w-full" [disabled]="loading()">{{ loading() ? 'Creating account…' : 'Create account' }}</button>
+      <button type="submit" class="btn-primary btn-lg w-full" [disabled]="loading()" [class.is-loading]="loading()">{{ loading() ? 'Creating account…' : 'Create account' }}</button>
     </form>
 
     <p class="mt-6 text-center text-[15px] text-slate-600">Already registered? <a routerLink="/login" class="font-medium text-brand-700 hover:underline">Sign in</a></p>
@@ -87,6 +88,7 @@ export class RegisterComponent {
 
   protected readonly passwordHint = PASSWORD_HINT;
   protected readonly passwordPlaceholder = PASSWORD_PLACEHOLDER;
+  protected readonly phonePlaceholder = PHONE_PLACEHOLDER;
   protected readonly roles = SELF_REGISTRATION_ROLES;
   protected readonly roleLabel = ROLE_LABEL;
   protected readonly loading = signal(false);
@@ -97,7 +99,7 @@ export class RegisterComponent {
     email: ['', [Validators.required, Validators.email]],
     role: [SELF_REGISTRATION_ROLES[0]],
     identifier: ['', [Validators.maxLength(50)]],
-    phone: ['', [Validators.pattern(/^$|^[+\d][\d\s-]{6,24}$/)]],
+    phone: ['', [phoneValidator]],
     password: ['', [Validators.required, passwordValidator]],
     confirm: ['', [Validators.required, matchValidator('password')]],
   });

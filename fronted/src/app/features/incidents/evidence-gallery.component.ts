@@ -19,7 +19,7 @@ import { IconComponent } from '../../shared/icon.component';
       <div class="flex items-center justify-between border-b border-line px-5 py-3.5">
         <h2 class="font-semibold">Evidence</h2>
         @if (canUpload()) {
-          <label class="btn-secondary btn-sm cursor-pointer" [class.opacity-50]="uploading()">
+          <label class="btn-secondary btn-sm cursor-pointer" [class.opacity-50]="uploading()" [class.is-loading]="uploading()">
             <app-icon name="paperclip" class="size-4" /> {{ uploading() ? 'Uploading…' : 'Add file' }}
             <input type="file" class="sr-only" [disabled]="uploading()" accept="image/*,video/mp4,video/webm,video/quicktime,application/pdf" (change)="onPick($event)" />
           </label>

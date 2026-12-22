@@ -36,7 +36,7 @@ import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
         </div>
       </fieldset>
       <div class="flex justify-end border-t border-line pt-4">
-        <button type="submit" class="btn-danger" [disabled]="sending()"><app-icon name="megaphone" class="size-4" /> {{ sending() ? 'Sending…' : 'Send to everyone' }}</button>
+        <button type="submit" class="btn-danger" [disabled]="sending()" [class.is-loading]="sending()"><app-icon name="megaphone" class="size-4" /> {{ sending() ? 'Sending…' : 'Send to everyone' }}</button>
       </div>
     </form>
   `,

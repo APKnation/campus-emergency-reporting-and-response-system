@@ -35,7 +35,7 @@ const LIMIT = 20;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header title="Incident board" subtitle="Live view of reported emergencies. New reports appear automatically.">
-      <button type="button" class="btn-secondary" (click)="reload()" [disabled]="loading()"><app-icon name="refresh" class="size-4" /> Refresh</button>
+      <button type="button" class="btn-secondary" (click)="reload()" [disabled]="loading()" [class.is-loading]="loading()"><app-icon name="refresh" class="size-4" /> Refresh</button>
     </app-page-header>
 
     <!-- Key numbers -->
