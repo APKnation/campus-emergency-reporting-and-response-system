@@ -5,7 +5,7 @@ import { debounceTime } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { errorMessage } from '../../core/graphql.service';
-import { Analytics, Emergency, PlatformStats } from '../../core/models';
+import { Analytics, Emergency, EmergencyStatus, PlatformStats } from '../../core/models';
 import { RealtimeService } from '../../core/realtime.service';
 import { SeverityBadgeComponent, StatusBadgeComponent } from '../../shared/badges.component';
 import { DurationPipe, TimeAgoPipe } from '../../shared/format';
@@ -29,7 +29,7 @@ interface QuickLink {
   imports: [RouterLink, IconComponent, PageHeaderComponent, EmptyStateComponent, SeverityBadgeComponent, StatusBadgeComponent, TimeAgoPipe, DurationPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header [title]="'Welcome back, ' + firstName()" subtitle="Last 30 days, updated live.">
+    <app-page-header [title]="'Welcome back, ' + firstName()" subtitle="All-time totals and the last 30 days, updated live.">
       <a routerLink="/incidents" class="btn-primary">Open incident board</a>
       <a routerLink="/analytics" class="btn-secondary">Full analytics</a>
     </app-page-header>
@@ -42,6 +42,20 @@ interface QuickLink {
       </div>
     }
     @if (true) {
+      <section class="mb-6" aria-labelledby="all-time-heading">
+        <h2 id="all-time-heading" class="mb-3 text-lg">All reports since the beginning</h2>
+        <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          @for (c of allTime(); track c.label) {
+            <a routerLink="/incidents" class="card card-pad block">
+              <p class="text-sm text-muted">{{ c.label }}</p>
+              <p class="mt-2 text-4xl leading-none font-bold text-brand-700">{{ c.value ?? '–' }}</p>
+              <p class="mt-3 text-xs text-muted">{{ c.hint }}</p>
+            </a>
+          }
+        </div>
+      </section>
+
+      <h2 class="mb-3 text-lg">Last 30 days</h2>
       <!-- Key numbers -->
       <section class="grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label="Key numbers">
         <a routerLink="/incidents" class="block rounded-xl bg-brand-700 p-5 text-white shadow-[0_5px_27px_rgba(0,0,0,0.08)] transition-colors hover:bg-brand-800 sm:p-6">
@@ -67,7 +81,7 @@ interface QuickLink {
       </section>
 
       @if (isAdmin()) {
-        <section class="mt-4 grid gap-4 sm:grid-cols-3" aria-label="Platform">
+        <section class="mt-4 grid gap-4 sm:grid-cols-2" aria-label="Platform">
           <a routerLink="/admin/users" class="card card-pad block">
             <p class="text-sm text-muted">Accounts</p>
             <p class="mt-2 text-4xl leading-none font-bold text-brand-700">{{ platform()?.totalUsers ?? '–' }}</p>
@@ -77,11 +91,6 @@ interface QuickLink {
             <p class="text-sm text-muted">Active accounts</p>
             <p class="mt-2 text-4xl leading-none font-bold text-brand-700">{{ platform()?.activeUsers ?? '–' }}</p>
             <p class="mt-3 text-xs text-muted">{{ platform()?.inactiveUsers ?? '–' }} deactivated</p>
-          </a>
-          <a routerLink="/incidents" class="card card-pad block">
-            <p class="text-sm text-muted">All reports</p>
-            <p class="mt-2 text-4xl leading-none font-bold text-brand-700">{{ platform()?.totalReports ?? '–' }}</p>
-            <p class="mt-3 text-xs text-muted">{{ platform()?.reports7d ?? '–' }} this week</p>
           </a>
         </section>
       }
@@ -201,6 +210,18 @@ export class OverviewComponent {
   protected readonly platform = signal<PlatformStats | null>(null);
   private readonly open = signal<Emergency[]>([]);
   protected readonly newCount = signal<number | null>(null);
+  private readonly totals = signal<{ label: EmergencyStatus; count: number }[] | null>(null);
+  protected readonly allTime = computed(() => {
+    const rows = this.totals();
+    const sum = (...statuses: EmergencyStatus[]) =>
+      rows ? rows.filter((r) => !statuses.length || statuses.includes(r.label)).reduce((n, r) => n + r.count, 0) : null;
+    return [
+      { label: 'Total reports', value: sum(), hint: 'Every incident ever filed' },
+      { label: 'Waiting', value: sum('REPORTED'), hint: 'Not yet acknowledged' },
+      { label: 'Being handled', value: sum('ACKNOWLEDGED', 'ASSIGNED', 'IN_PROGRESS', 'REOPENED'), hint: 'Including reopened' },
+      { label: 'Solved', value: sum('RESOLVED', 'CLOSED'), hint: 'Resolved or closed' },
+    ];
+  });
   protected readonly loaded = signal(false);
   protected readonly error = signal<string | null>(null);
 
@@ -239,6 +260,7 @@ export class OverviewComponent {
     if (this.isAdmin()) {
       void this.api.platformStats().then((s) => this.platform.set(s)).catch((err) => this.error.set(errorMessage(err)));
     }
+    void this.api.incidentTotals().then((t) => this.totals.set(t)).catch((err) => this.error.set(errorMessage(err)));
     try {
       const to = new Date();
       const range = { from: new Date(Date.now() - 30 * DAY).toISOString(), to: new Date(`${iso(to)}T23:59:59`).toISOString() };

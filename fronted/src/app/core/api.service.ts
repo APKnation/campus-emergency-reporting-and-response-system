@@ -339,6 +339,10 @@ export class ApiService {
     );
   }
 
+  incidentTotals() {
+    return this.call<{ label: EmergencyStatus; count: number }[], 'incidentTotals'>('query{incidentTotals{label count}}', 'incidentTotals');
+  }
+
   analytics(range: { from?: string; to?: string } = {}) {
     return this.call<Analytics, 'analyticsSummary'>(
       `query($r:DateRangeInput){analyticsSummary(range:$r){from to total pending active resolved

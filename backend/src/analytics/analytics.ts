@@ -269,6 +269,17 @@ export class AnalyticsService {
     return result;
   }
 
+  /** Every report ever filed, grouped by status. No date range. */
+  async totals(): Promise<CountItem[]> {
+    const rows = await this.emergencies
+      .createQueryBuilder('e')
+      .select('e.status', 'key')
+      .addSelect('COUNT(*)', 'count')
+      .groupBy('e.status')
+      .getRawMany<{ key: string; count: string }>();
+    return rows.map((r) => ({ label: r.key, count: Number(r.count) }));
+  }
+
   async exportCsv(input?: DateRangeInput): Promise<string> {
     const { from, to } = this.range(input);
     const rows = await this.emergencies.find({
@@ -308,6 +319,12 @@ export class AnalyticsResolver {
   @Query(() => AnalyticsSummary)
   analyticsSummary(@Args('range', { nullable: true }) range?: DateRangeInput) {
     return this.analytics.summary(range);
+  }
+
+  @Roles(...MANAGER_ROLES)
+  @Query(() => [CountItem], { description: 'All-time incident counts by status' })
+  incidentTotals() {
+    return this.analytics.totals();
   }
 
   @RateLimit('export', LIMITS.exportsPerHour, 3600)
