@@ -56,7 +56,7 @@ export class OfflineQueueService {
         try {
           const report = await this.api.createEmergency(item.payload);
           this.drop(item);
-          this.toast.success(`Queued report ${report.reference} sent`, 'It was saved while you were offline.');
+          this.toast.show('success', `Queued report ${report.reference} sent`, 'It was saved while you were offline.');
         } catch (err) {
           if (this.isNetwork(err)) break;
           // Rejected by the server (expired session, invalid data): keep it out of the loop so it cannot block others.

@@ -7,10 +7,11 @@ import { errorMessage } from '../../core/graphql.service';
 import { homeFor } from '../../core/guards';
 import { FieldErrorComponent } from '../../shared/field-error.component';
 import { IconComponent } from '../../shared/icon.component';
+import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, FieldErrorComponent, IconComponent],
+  imports: [ReactiveFormsModule, FormFeedbackDirective, RouterLink, FieldErrorComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="text-3xl font-bold text-ink">Sign in</h1>

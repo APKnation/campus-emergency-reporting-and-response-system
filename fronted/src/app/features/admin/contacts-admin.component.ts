@@ -8,10 +8,11 @@ import { ToastService } from '../../core/toast.service';
 import { FieldErrorComponent } from '../../shared/field-error.component';
 import { IconComponent } from '../../shared/icon.component';
 import { EmptyStateComponent, ModalComponent, PageHeaderComponent } from '../../shared/ui.components';
+import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
 
 @Component({
   selector: 'app-contacts-admin',
-  imports: [ReactiveFormsModule, IconComponent, PageHeaderComponent, EmptyStateComponent, ModalComponent, FieldErrorComponent],
+  imports: [ReactiveFormsModule, FormFeedbackDirective, IconComponent, PageHeaderComponent, EmptyStateComponent, ModalComponent, FieldErrorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header title="Emergency contacts" subtitle="Numbers shown on the public contacts page.">
@@ -38,12 +39,12 @@ import { EmptyStateComponent, ModalComponent, PageHeaderComponent } from '../../
       <form [formGroup]="form" (ngSubmit)="save()" class="space-y-3.5" novalidate>
         <div><label class="label" for="n">Name</label><input id="n" class="input" formControlName="name" /><app-field-error [control]="form.controls.name" /></div>
         <div class="grid gap-3 sm:grid-cols-2">
-          <div><label class="label" for="p">Phone</label><input id="p" class="input" type="tel" formControlName="phone" /><app-field-error [control]="form.controls.phone" /></div>
-          <div><label class="label" for="d">Department</label><input id="d" class="input" formControlName="department" /></div>
+          <div><label class="label" for="p">Phone</label><input id="p" class="input" type="tel" formControlName="phone" placeholder="+255 700 000 000" /><app-field-error [control]="form.controls.phone" [messages]="{ pattern: 'Enter a valid phone number, e.g. +255 700 000 000' }" /></div>
+          <div><label class="label" for="d">Department</label><input id="d" class="input" formControlName="department" /><app-field-error [control]="form.controls.department" /></div>
         </div>
         <div class="grid gap-3 sm:grid-cols-2">
           <div><label class="label" for="e">Email</label><input id="e" class="input" type="email" formControlName="email" /><app-field-error [control]="form.controls.email" /></div>
-          <div><label class="label" for="o">Sort order</label><input id="o" class="input" type="number" formControlName="sortOrder" /></div>
+          <div><label class="label" for="o">Sort order</label><input id="o" class="input" type="number" formControlName="sortOrder" /><app-field-error [control]="form.controls.sortOrder" /></div>
         </div>
         <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="size-4 accent-brand-700" formControlName="isActive" /> Visible</label>
         <div class="flex justify-end gap-2 pt-2"><button type="button" class="btn-secondary" (click)="dialog.set(false)">Cancel</button><button type="submit" class="btn-primary" [disabled]="saving()">Save</button></div>
@@ -62,11 +63,11 @@ export class ContactsAdminComponent {
   protected readonly editing = signal<Contact | null>(null);
   private readonly alerts = inject(AlertService);
   protected readonly form = inject(FormBuilder).nonNullable.group({
-    name: ['', [Validators.required, Validators.maxLength(80)]],
+    name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
     phone: ['', [Validators.required, Validators.pattern(/^[+\d][\d\s()-]{2,24}$/)]],
-    department: [''],
+    department: ['', [Validators.maxLength(120)]],
     email: ['', Validators.email],
-    sortOrder: [0],
+    sortOrder: [0, [Validators.min(0)]],
     isActive: [true],
   });
 

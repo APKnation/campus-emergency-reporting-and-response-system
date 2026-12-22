@@ -10,6 +10,7 @@ const DEFAULTS: Record<string, string | ((e: any) => string)> = {
   max: (e) => `Must be at most ${e.max}`,
   pattern: 'The format is not valid',
   mismatch: 'The values do not match',
+  password: (message: string) => message,
 };
 
 /** Shows the first validation error of a control once the user has interacted with it. */

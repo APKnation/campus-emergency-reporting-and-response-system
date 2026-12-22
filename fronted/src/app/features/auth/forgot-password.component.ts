@@ -6,10 +6,11 @@ import { ApiService } from '../../core/api.service';
 import { errorMessage } from '../../core/graphql.service';
 import { FieldErrorComponent } from '../../shared/field-error.component';
 import { IconComponent } from '../../shared/icon.component';
+import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
 
 @Component({
   selector: 'app-forgot-password',
-  imports: [ReactiveFormsModule, RouterLink, FieldErrorComponent, IconComponent],
+  imports: [ReactiveFormsModule, FormFeedbackDirective, RouterLink, FieldErrorComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="text-2xl font-semibold text-slate-900">Reset your password</h1>

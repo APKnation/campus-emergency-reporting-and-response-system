@@ -147,13 +147,14 @@ const SEVERITY_HELP: Record<Severity, string> = {
             <div class="mt-4 space-y-4">
               <div>
                 <label class="label" for="description">What do you see?</label>
-                <textarea id="description" class="input" formControlName="description" maxlength="4000" placeholder="Describe what happened, who is affected and any hazards."></textarea>
+                <textarea id="description" class="input" formControlName="description" maxlength="4000" placeholder="Describe what happened, who is affected and any hazards (at least 10 characters)."></textarea>
                 <app-field-error [control]="form.controls.description" [messages]="{ minlength: 'Please add a little more detail (at least 10 characters)' }" />
               </div>
               @if (!isOther()) {
               <div>
                 <label class="label" for="title">Short summary <span class="font-normal text-slate-400">(optional)</span></label>
                 <input id="title" class="input" formControlName="title" maxlength="150" placeholder="We'll write one for you if you skip this" />
+                <app-field-error [control]="form.controls.title" />
               </div>
               }
 
@@ -269,7 +270,7 @@ export class ReportFormComponent {
 
   protected readonly form = this.fb.group({
     description: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(4000)]],
-    title: [''],
+    title: ['', [Validators.minLength(3), Validators.maxLength(150)]],
     locationId: [''],
     locationDescription: [''],
     isAnonymous: [false],
@@ -458,7 +459,20 @@ export class ReportFormComponent {
   protected async submit(): Promise<void> {
     this.submitted.set(true);
     this.form.markAllAsTouched();
-    if (this.sending() || this.form.invalid || !this.categoryId() || !this.hasLocation() || this.ownTitleMissing()) return;
+    if (this.sending()) return;
+    const problems = [
+      !this.categoryId() && 'Problem type',
+      this.ownTitleMissing() && 'Your problem',
+      !this.hasLocation() && 'Location',
+      this.form.controls.description.invalid && 'What do you see?',
+      !this.isOther() && this.form.controls.title.invalid && 'Short summary',
+    ].filter(Boolean);
+    if (problems.length || this.form.invalid) {
+      this.toast.error('Please check these fields', problems.join(', '));
+      // Wait for the messages to render, then bring the first one into view.
+      setTimeout(() => document.querySelector('app-report-form .field-error')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+      return;
+    }
 
     const v = this.form.getRawValue();
     const category = this.categories().find((c) => c.id === this.categoryId())!;

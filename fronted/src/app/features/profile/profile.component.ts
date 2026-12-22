@@ -10,11 +10,13 @@ import { FieldErrorComponent } from '../../shared/field-error.component';
 import { IconComponent } from '../../shared/icon.component';
 import { initials } from '../../shared/format';
 import { PageHeaderComponent } from '../../shared/ui.components';
-import { matchValidator, PASSWORD_PATTERN } from '../auth/register.component';
+import { matchValidator } from '../auth/register.component';
+import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
+import { PASSWORD_HINT, PASSWORD_PLACEHOLDER, passwordValidator } from '../../shared/password';
 
 @Component({
   selector: 'app-profile',
-  imports: [ReactiveFormsModule, PageHeaderComponent, FieldErrorComponent, IconComponent],
+  imports: [ReactiveFormsModule, FormFeedbackDirective, PageHeaderComponent, FieldErrorComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header title="My profile" [subtitle]="roleLabel() + ' · ' + auth.user()?.email" />
@@ -45,16 +47,16 @@ import { matchValidator, PASSWORD_PATTERN } from '../auth/register.component';
           </div>
         </div>
         <div><label class="label" for="fn">Full name</label><input id="fn" class="input" formControlName="fullName" autocomplete="name" /><app-field-error [control]="profile.controls.fullName" /></div>
-        <div><label class="label" for="ph">Phone</label><input id="ph" class="input" formControlName="phone" type="tel" autocomplete="tel" /><p class="hint">Shared with responders handling your reports.</p></div>
-        <div><label class="label" for="id">Student / staff ID</label><input id="id" class="input" formControlName="identifier" /></div>
+        <div><label class="label" for="ph">Phone</label><input id="ph" class="input" formControlName="phone" type="tel" autocomplete="tel" placeholder="+255 700 000 000" /><app-field-error [control]="profile.controls.phone" [messages]="{ pattern: 'Enter a valid phone number, e.g. +255 700 000 000' }" /><p class="hint">Shared with responders handling your reports.</p></div>
+        <div><label class="label" for="id">Student / staff ID</label><input id="id" class="input" formControlName="identifier" /><app-field-error [control]="profile.controls.identifier" /></div>
         <button type="submit" class="btn-primary" [disabled]="savingProfile()">{{ savingProfile() ? 'Saving…' : 'Save changes' }}</button>
       </form>
 
       <form class="card card-pad space-y-4" [formGroup]="password" (ngSubmit)="savePassword()" novalidate>
         <h2 class="font-semibold">Change password</h2>
         <div><label class="label" for="cp">Current password</label><div class="relative"><input id="cp" class="input pr-11" [type]="show('cp') ? 'text' : 'password'" formControlName="current" autocomplete="current-password" /><button type="button" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-500 hover:text-slate-800" [attr.aria-label]="show('cp') ? 'Hide password' : 'Show password'" (click)="toggle('cp')"><app-icon [name]="show('cp') ? 'eye-off' : 'eye'" class="size-5" /></button></div><app-field-error [control]="password.controls.current" /></div>
-        <div><label class="label" for="np">New password</label><div class="relative"><input id="np" class="input pr-11" [type]="show('np') ? 'text' : 'password'" formControlName="next" autocomplete="new-password" /><button type="button" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-500 hover:text-slate-800" [attr.aria-label]="show('np') ? 'Hide password' : 'Show password'" (click)="toggle('np')"><app-icon [name]="show('np') ? 'eye-off' : 'eye'" class="size-5" /></button></div><p class="hint">At least 8 characters with letters and a number.</p><app-field-error [control]="password.controls.next" [messages]="{ pattern: 'Use at least 8 characters with a letter and a number' }" /></div>
-        <div><label class="label" for="cf">Confirm new password</label><div class="relative"><input id="cf" class="input pr-11" [type]="show('cf') ? 'text' : 'password'" formControlName="confirm" autocomplete="new-password" /><button type="button" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-500 hover:text-slate-800" [attr.aria-label]="show('cf') ? 'Hide password' : 'Show password'" (click)="toggle('cf')"><app-icon [name]="show('cf') ? 'eye-off' : 'eye'" class="size-5" /></button></div><app-field-error [control]="password.controls.confirm" /></div>
+        <div><label class="label" for="np">New password</label><div class="relative"><input id="np" class="input pr-11" [type]="show('np') ? 'text' : 'password'" formControlName="next" autocomplete="new-password" [placeholder]="passwordPlaceholder" /><button type="button" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-500 hover:text-slate-800" [attr.aria-label]="show('np') ? 'Hide password' : 'Show password'" (click)="toggle('np')"><app-icon [name]="show('np') ? 'eye-off' : 'eye'" class="size-5" /></button></div><p class="hint">{{ passwordHint }}</p><app-field-error [control]="password.controls.next" /></div>
+        <div><label class="label" for="cf">Confirm new password</label><div class="relative"><input id="cf" class="input pr-11" [type]="show('cf') ? 'text' : 'password'" formControlName="confirm" autocomplete="new-password" placeholder="Repeat new password" /><button type="button" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-500 hover:text-slate-800" [attr.aria-label]="show('cf') ? 'Hide password' : 'Show password'" (click)="toggle('cf')"><app-icon [name]="show('cf') ? 'eye-off' : 'eye'" class="size-5" /></button></div><app-field-error [control]="password.controls.confirm" [messages]="{ mismatch: 'Passwords do not match' }" /></div>
         <button type="submit" class="btn-primary" [disabled]="savingPassword()">{{ savingPassword() ? 'Updating…' : 'Update password' }}</button>
       </form>
     </div>
@@ -66,6 +68,8 @@ export class ProfileComponent {
   private readonly toast = inject(ToastService);
   private readonly alerts = inject(AlertService);
   private readonly fb = inject(FormBuilder).nonNullable;
+  protected readonly passwordHint = PASSWORD_HINT;
+  protected readonly passwordPlaceholder = PASSWORD_PLACEHOLDER;
   protected readonly savingProfile = signal(false);
   protected readonly savingPassword = signal(false);
   protected readonly savingPhoto = signal(false);
@@ -82,12 +86,12 @@ export class ProfileComponent {
 
   protected readonly profile = this.fb.group({
     fullName: [this.auth.user()?.fullName ?? '', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
-    phone: [this.auth.user()?.phone ?? ''],
-    identifier: [this.auth.user()?.identifier ?? ''],
+    phone: [this.auth.user()?.phone ?? '', [Validators.pattern(/^$|^[+\d][\d\s-]{6,24}$/)]],
+    identifier: [this.auth.user()?.identifier ?? '', [Validators.maxLength(50)]],
   });
   protected readonly password = this.fb.group({
     current: ['', Validators.required],
-    next: ['', [Validators.required, Validators.pattern(PASSWORD_PATTERN)]],
+    next: ['', [Validators.required, passwordValidator]],
     confirm: ['', [Validators.required, matchValidator('next')]],
   });
 

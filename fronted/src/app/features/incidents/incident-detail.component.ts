@@ -285,7 +285,8 @@ const STEPS: { status: EmergencyStatus; label: string }[] = [
       <!-- Dialogs -->
       <app-modal [open]="dialog() === 'resolve'" title="Resolution report" (closed)="closeDialog()">
         <label class="label" for="summary">What was done to resolve this incident?</label>
-        <textarea id="summary" class="input !min-h-32" [(ngModel)]="text" maxlength="4000" placeholder="Describe the actions taken, the outcome and any follow-up needed."></textarea>
+        <textarea id="summary" class="input !min-h-32" [(ngModel)]="text" maxlength="4000" placeholder="Describe the actions taken, the outcome and any follow-up needed (at least 10 characters)."></textarea>
+        @if (text && text.trim().length < 10) { <p class="field-error" role="alert">Resolution report needs at least 10 characters ({{ text.trim().length }}/10).</p> }
         <p class="hint">The reporter will be told the incident is resolved.</p>
         <div class="mt-4 flex justify-end gap-2">
           <button type="button" class="btn-secondary" (click)="closeDialog()">Cancel</button>
@@ -295,7 +296,8 @@ const STEPS: { status: EmergencyStatus; label: string }[] = [
 
       <app-modal [open]="dialog() === 'reopen'" title="Reopen incident" (closed)="closeDialog()">
         <label class="label" for="why">Why is this being reopened?</label>
-        <textarea id="why" class="input" [(ngModel)]="text" maxlength="500"></textarea>
+        <textarea id="why" class="input" [(ngModel)]="text" maxlength="500" placeholder="At least 5 characters"></textarea>
+        @if (text && text.trim().length < 5) { <p class="field-error" role="alert">Reason needs at least 5 characters ({{ text.trim().length }}/5).</p> }
         <div class="mt-4 flex justify-end gap-2">
           <button type="button" class="btn-secondary" (click)="closeDialog()">Cancel</button>
           <button type="button" class="btn-primary" [disabled]="busy() || text.trim().length < 5" (click)="reopen()">Reopen incident</button>

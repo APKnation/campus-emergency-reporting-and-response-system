@@ -94,6 +94,7 @@ export class EvidenceGalleryComponent implements OnDestroy {
     this.uploading.set(true);
     try {
       await this.api.uploadEvidence(this.emergencyId(), file);
+      this.toast.success('File attached', file.name);
       this.uploaded.emit();
     } catch (err) {
       const message = (err as { error?: { message?: string } })?.error?.message;

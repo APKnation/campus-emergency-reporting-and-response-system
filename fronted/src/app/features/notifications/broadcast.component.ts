@@ -8,10 +8,11 @@ import { ToastService } from '../../core/toast.service';
 import { IconComponent } from '../../shared/icon.component';
 import { FieldErrorComponent } from '../../shared/field-error.component';
 import { PageHeaderComponent } from '../../shared/ui.components';
+import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
 
 @Component({
   selector: 'app-broadcast',
-  imports: [ReactiveFormsModule, IconComponent, PageHeaderComponent, FieldErrorComponent],
+  imports: [ReactiveFormsModule, FormFeedbackDirective, IconComponent, PageHeaderComponent, FieldErrorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header title="Broadcast announcement" subtitle="Send a message to every signed-in user instantly. Use for evacuations, closures and safety alerts." />

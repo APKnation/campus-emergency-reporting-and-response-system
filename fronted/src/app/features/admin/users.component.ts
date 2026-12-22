@@ -9,13 +9,14 @@ import { FieldErrorComponent } from '../../shared/field-error.component';
 import { initials } from '../../shared/format';
 import { IconComponent } from '../../shared/icon.component';
 import { EmptyStateComponent, ModalComponent, PageHeaderComponent, PagerComponent, SkeletonRowsComponent } from '../../shared/ui.components';
-import { PASSWORD_PATTERN } from '../auth/register.component';
+import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
+import { PASSWORD_HINT, PASSWORD_PLACEHOLDER, passwordValidator } from '../../shared/password';
 
 const LIMIT = 20;
 
 @Component({
   selector: 'app-users-admin',
-  imports: [DatePipe, FormsModule, ReactiveFormsModule, IconComponent, PageHeaderComponent, EmptyStateComponent, SkeletonRowsComponent, PagerComponent, ModalComponent, FieldErrorComponent],
+  imports: [DatePipe, FormsModule, ReactiveFormsModule, FormFeedbackDirective, IconComponent, PageHeaderComponent, EmptyStateComponent, SkeletonRowsComponent, PagerComponent, ModalComponent, FieldErrorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header title="Users" subtitle="Manage accounts, roles and team membership.">
@@ -53,7 +54,7 @@ const LIMIT = 20;
       <form [formGroup]="createForm" (ngSubmit)="create()" class="space-y-3.5" novalidate>
         <div><label class="label" for="cn">Full name</label><input id="cn" class="input" formControlName="fullName" /><app-field-error [control]="createForm.controls.fullName" /></div>
         <div><label class="label" for="ce">Email</label><input id="ce" class="input" type="email" formControlName="email" /><app-field-error [control]="createForm.controls.email" /></div>
-        <div><label class="label" for="cpw">Temporary password</label><input id="cpw" class="input" type="password" formControlName="password" autocomplete="new-password" /><app-field-error [control]="createForm.controls.password" [messages]="{ pattern: 'Use at least 8 characters with a letter and a number' }" /></div>
+        <div><label class="label" for="cpw">Temporary password</label><input id="cpw" class="input" type="password" formControlName="password" autocomplete="new-password" [placeholder]="passwordPlaceholder" /><p class="hint">{{ passwordHint }}</p><app-field-error [control]="createForm.controls.password" /></div>
         <div class="grid gap-3 sm:grid-cols-2">
           <div><label class="label" for="cr">Role</label><select id="cr" class="input" formControlName="role">@for (r of roles; track r) { <option [value]="r">{{ labels[r] }}</option> }</select></div>
           <div><label class="label" for="ct">Team</label><select id="ct" class="input" formControlName="teamId"><option value="">No team</option>@for (t of teams(); track t.id) { <option [value]="t.id">{{ t.name }}</option> }</select></div>
@@ -79,6 +80,8 @@ export class UsersAdminComponent {
   private readonly api = inject(ApiService);
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder).nonNullable;
+  protected readonly passwordHint = PASSWORD_HINT;
+  protected readonly passwordPlaceholder = PASSWORD_PLACEHOLDER;
   protected readonly limit = LIMIT;
   protected readonly roles = ROLES;
   protected readonly labels = ROLE_LABEL;
@@ -99,14 +102,14 @@ export class UsersAdminComponent {
   private seq = 0;
 
   protected readonly createForm = this.fb.group({
-    fullName: ['', [Validators.required, Validators.minLength(2)]],
+    fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.pattern(PASSWORD_PATTERN)]],
+    password: ['', [Validators.required, passwordValidator]],
     role: ['STUDENT' as Role],
     teamId: [''],
   });
   protected readonly editForm = this.fb.group({
-    fullName: ['', [Validators.required, Validators.minLength(2)]],
+    fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
     role: ['STUDENT' as Role],
     teamId: [''],
     isActive: [true],

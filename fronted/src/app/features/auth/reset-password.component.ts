@@ -5,11 +5,13 @@ import { ApiService } from '../../core/api.service';
 import { errorMessage } from '../../core/graphql.service';
 import { AlertService } from '../../core/alert.service';
 import { FieldErrorComponent } from '../../shared/field-error.component';
-import { matchValidator, PASSWORD_PATTERN } from './register.component';
+import { matchValidator } from './register.component';
+import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
+import { PASSWORD_HINT, PASSWORD_PLACEHOLDER, passwordValidator } from '../../shared/password';
 
 @Component({
   selector: 'app-reset-password',
-  imports: [ReactiveFormsModule, RouterLink, FieldErrorComponent],
+  imports: [ReactiveFormsModule, FormFeedbackDirective, RouterLink, FieldErrorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="text-2xl font-semibold text-slate-900">Choose a new password</h1>
@@ -24,12 +26,13 @@ import { matchValidator, PASSWORD_PATTERN } from './register.component';
         }
         <div>
           <label class="label" for="password">New password</label>
-          <input id="password" class="input" type="password" formControlName="password" autocomplete="new-password" />
-          <app-field-error [control]="form.controls.password" [messages]="{ pattern: 'Use 8+ characters with a letter and a number' }" />
+          <input id="password" class="input" type="password" formControlName="password" autocomplete="new-password" [placeholder]="passwordPlaceholder" />
+          <p class="hint">{{ passwordHint }}</p>
+          <app-field-error [control]="form.controls.password" />
         </div>
         <div>
           <label class="label" for="confirm">Confirm new password</label>
-          <input id="confirm" class="input" type="password" formControlName="confirm" autocomplete="new-password" />
+          <input id="confirm" class="input" type="password" formControlName="confirm" autocomplete="new-password" placeholder="Repeat password" />
           <app-field-error [control]="form.controls.confirm" [messages]="{ mismatch: 'Passwords do not match' }" />
         </div>
         <button type="submit" class="btn-primary btn-lg w-full" [disabled]="loading()">{{ loading() ? 'Saving…' : 'Update password' }}</button>
@@ -43,13 +46,16 @@ export class ResetPasswordComponent {
   private readonly router = inject(Router);
   private readonly alerts = inject(AlertService);
 
+  protected readonly passwordHint = PASSWORD_HINT;
+  protected readonly passwordPlaceholder = PASSWORD_PLACEHOLDER;
+
   /** Bound from the `token` query parameter. */
   readonly token = input<string>();
 
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly form = this.fb.group({
-    password: ['', [Validators.required, Validators.pattern(PASSWORD_PATTERN)]],
+    password: ['', [Validators.required, passwordValidator]],
     confirm: ['', [Validators.required, matchValidator('password')]],
   });
 

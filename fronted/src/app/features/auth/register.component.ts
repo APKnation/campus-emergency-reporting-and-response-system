@@ -9,18 +9,18 @@ import { AlertService } from '../../core/alert.service';
 import { FieldErrorComponent } from '../../shared/field-error.component';
 import { IconComponent } from '../../shared/icon.component';
 
-export const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d).{8,128}$/;
-
 export function matchValidator(other: string) {
   return (control: AbstractControl): ValidationErrors | null => {
     const sibling = control.parent?.get(other);
     return sibling && control.value !== sibling.value ? { mismatch: true } : null;
   };
 }
+import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
+import { PASSWORD_HINT, PASSWORD_PLACEHOLDER, passwordValidator } from '../../shared/password';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink, FieldErrorComponent, IconComponent],
+  imports: [ReactiveFormsModule, FormFeedbackDirective, RouterLink, FieldErrorComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="text-3xl font-bold text-ink">Create your account</h1>
@@ -49,6 +49,7 @@ export function matchValidator(other: string) {
         <div>
           <label class="label" for="identifier">Student number <span class="font-normal text-slate-400">(optional)</span></label>
           <input id="identifier" class="input" formControlName="identifier" />
+          <app-field-error [control]="form.controls.identifier" />
         </div>
       </div>
 
@@ -61,16 +62,16 @@ export function matchValidator(other: string) {
       <div class="grid gap-5 sm:grid-cols-2">
         <div>
           <label class="label" for="password">Password</label>
-          <input id="password" class="input" type="password" formControlName="password" autocomplete="new-password" />
-          <app-field-error [control]="form.controls.password" [messages]="{ pattern: 'Use 8+ characters with a letter and a number' }" />
+          <input id="password" class="input" type="password" formControlName="password" autocomplete="new-password" [placeholder]="passwordPlaceholder" />
+          <app-field-error [control]="form.controls.password" />
         </div>
         <div>
           <label class="label" for="confirm">Confirm password</label>
-          <input id="confirm" class="input" type="password" formControlName="confirm" autocomplete="new-password" />
+          <input id="confirm" class="input" type="password" formControlName="confirm" autocomplete="new-password" placeholder="Repeat password" />
           <app-field-error [control]="form.controls.confirm" [messages]="{ mismatch: 'Passwords do not match' }" />
         </div>
       </div>
-      <p class="hint -mt-2">At least 8 characters, including a letter and a number.</p>
+      <p class="hint -mt-2">{{ passwordHint }}</p>
 
       <button type="submit" class="btn-primary btn-lg w-full" [disabled]="loading()">{{ loading() ? 'Creating account…' : 'Create account' }}</button>
     </form>
@@ -84,6 +85,8 @@ export class RegisterComponent {
   private readonly router = inject(Router);
   private readonly alerts = inject(AlertService);
 
+  protected readonly passwordHint = PASSWORD_HINT;
+  protected readonly passwordPlaceholder = PASSWORD_PLACEHOLDER;
   protected readonly roles = SELF_REGISTRATION_ROLES;
   protected readonly roleLabel = ROLE_LABEL;
   protected readonly loading = signal(false);
@@ -93,9 +96,9 @@ export class RegisterComponent {
     fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
     email: ['', [Validators.required, Validators.email]],
     role: [SELF_REGISTRATION_ROLES[0]],
-    identifier: [''],
+    identifier: ['', [Validators.maxLength(50)]],
     phone: ['', [Validators.pattern(/^$|^[+\d][\d\s-]{6,24}$/)]],
-    password: ['', [Validators.required, Validators.pattern(PASSWORD_PATTERN)]],
+    password: ['', [Validators.required, passwordValidator]],
     confirm: ['', [Validators.required, matchValidator('password')]],
   });
 

@@ -29,10 +29,41 @@ export function errorMessage(err: unknown, fallback = 'Something went wrong. Ple
   return err instanceof ApiError ? err.message : fallback;
 }
 
+const FIELD_NAMES: Record<string, string> = {
+  fullName: 'Full name',
+  email: 'Email',
+  password: 'Password',
+  newPassword: 'New password',
+  currentPassword: 'Current password',
+  phone: 'Phone',
+  identifier: 'Student / staff ID',
+  name: 'Name',
+  title: 'Title',
+  body: 'Message',
+  description: 'Description',
+  summary: 'Resolution summary',
+  reason: 'Reason',
+  note: 'Note',
+  department: 'Department',
+  sortOrder: 'Sort order',
+  categoryId: 'Category',
+  locationId: 'Campus place',
+  locationDescription: 'Spot description',
+  latitude: 'Map position',
+  longitude: 'Map position',
+  severity: 'Severity',
+  priority: 'Priority',
+};
+
+/** The server's validation messages start with the property name. Put the on-screen label there. */
+function readable(message: string): string {
+  return message.replace(/^\w+/, (word) => FIELD_NAMES[word] ?? word);
+}
+
 function toApiError(errors: GraphQLError[]): ApiError {
   const first = errors[0];
   const original = first.extensions?.originalError;
-  const detail = Array.isArray(original?.message) ? original.message[0] : original?.message;
+  const detail = Array.isArray(original?.message) ? original.message.map(readable).join('. ') : original?.message;
   const unauthenticated =
     first.extensions?.code === 'UNAUTHENTICATED' || original?.statusCode === 401 || /Authentication required/i.test(first.message);
   return new ApiError(

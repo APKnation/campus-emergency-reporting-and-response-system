@@ -81,6 +81,7 @@ export class NotificationStore {
     this.unread.set(0);
     try {
       await this.api.markAllNotificationsRead();
+      this.toast.success('All notifications marked as read');
     } catch {
       void this.refresh();
     }

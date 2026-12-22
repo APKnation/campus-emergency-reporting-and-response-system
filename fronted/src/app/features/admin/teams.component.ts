@@ -7,10 +7,11 @@ import { ToastService } from '../../core/toast.service';
 import { FieldErrorComponent } from '../../shared/field-error.component';
 import { IconComponent } from '../../shared/icon.component';
 import { EmptyStateComponent, ModalComponent, PageHeaderComponent } from '../../shared/ui.components';
+import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
 
 @Component({
   selector: 'app-teams-admin',
-  imports: [ReactiveFormsModule, IconComponent, PageHeaderComponent, EmptyStateComponent, ModalComponent, FieldErrorComponent],
+  imports: [ReactiveFormsModule, FormFeedbackDirective, IconComponent, PageHeaderComponent, EmptyStateComponent, ModalComponent, FieldErrorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header title="Response teams" subtitle="Group officers into teams. Add members from the Users page.">
@@ -36,7 +37,7 @@ import { EmptyStateComponent, ModalComponent, PageHeaderComponent } from '../../
     <app-modal [open]="dialog()" [title]="editing() ? 'Edit team' : 'New team'" (closed)="dialog.set(false)">
       <form [formGroup]="form" (ngSubmit)="save()" class="space-y-3.5" novalidate>
         <div><label class="label" for="tn">Name</label><input id="tn" class="input" formControlName="name" /><app-field-error [control]="form.controls.name" /></div>
-        <div><label class="label" for="td">Description</label><textarea id="td" class="input" formControlName="description"></textarea></div>
+        <div><label class="label" for="td">Description</label><textarea id="td" class="input" formControlName="description"></textarea><app-field-error [control]="form.controls.description" /></div>
         <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="size-4 accent-brand-700" formControlName="isActive" /> Team is active</label>
         <div class="flex justify-end gap-2 pt-2"><button type="button" class="btn-secondary" (click)="dialog.set(false)">Cancel</button><button type="submit" class="btn-primary" [disabled]="saving()">Save</button></div>
       </form>
@@ -54,7 +55,7 @@ export class TeamsAdminComponent {
   protected readonly saving = signal(false);
   protected readonly form = inject(FormBuilder).nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
-    description: [''],
+    description: ['', [Validators.maxLength(500)]],
     isActive: [true],
   });
 

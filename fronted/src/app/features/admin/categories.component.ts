@@ -8,12 +8,13 @@ import { SeverityBadgeComponent } from '../../shared/badges.component';
 import { FieldErrorComponent } from '../../shared/field-error.component';
 import { categoryIcon, IconComponent } from '../../shared/icon.component';
 import { EmptyStateComponent, ModalComponent, PageHeaderComponent } from '../../shared/ui.components';
+import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
 
 const ICONS = ['alert', 'fire', 'medical', 'theft', 'accident', 'shield', 'bolt', 'droplet', 'bed', 'bulb', 'wrench', 'broom'];
 
 @Component({
   selector: 'app-categories-admin',
-  imports: [ReactiveFormsModule, IconComponent, PageHeaderComponent, EmptyStateComponent, ModalComponent, FieldErrorComponent, SeverityBadgeComponent],
+  imports: [ReactiveFormsModule, FormFeedbackDirective, IconComponent, PageHeaderComponent, EmptyStateComponent, ModalComponent, FieldErrorComponent, SeverityBadgeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header title="Emergency categories" subtitle="Categories shown on the report form, with their default severity.">
@@ -39,7 +40,7 @@ const ICONS = ['alert', 'fire', 'medical', 'theft', 'accident', 'shield', 'bolt'
     <app-modal [open]="dialog()" [title]="editing() ? 'Edit category' : 'New category'" (closed)="dialog.set(false)">
       <form [formGroup]="form" (ngSubmit)="save()" class="space-y-3.5" novalidate>
         <div><label class="label" for="cn">Name</label><input id="cn" class="input" formControlName="name" /><app-field-error [control]="form.controls.name" /></div>
-        <div><label class="label" for="cd">Description</label><input id="cd" class="input" formControlName="description" /></div>
+        <div><label class="label" for="cd">Description</label><input id="cd" class="input" formControlName="description" /><app-field-error [control]="form.controls.description" /></div>
         <div class="grid gap-3 sm:grid-cols-2">
           <div><label class="label" for="ci">Icon</label><select id="ci" class="input" formControlName="icon">@for (i of icons; track i) { <option [value]="i">{{ i }}</option> }</select></div>
           <div><label class="label" for="ck">Type</label><select id="ck" class="input" formControlName="kind"><option value="EMERGENCY">Emergency</option><option value="FACILITY">Hostel and facility problem</option></select></div>
@@ -66,7 +67,7 @@ export class CategoriesAdminComponent {
   protected readonly editing = signal<Category | null>(null);
   protected readonly form = inject(FormBuilder).nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(60)]],
-    description: [''],
+    description: ['', [Validators.maxLength(300)]],
     icon: ['alert'],
     defaultSeverity: ['MEDIUM' as Severity],
     kind: ['EMERGENCY' as 'EMERGENCY' | 'FACILITY'],

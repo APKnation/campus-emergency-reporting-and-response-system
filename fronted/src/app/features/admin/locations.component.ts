@@ -8,10 +8,11 @@ import { CampusMapComponent } from '../../shared/campus-map.component';
 import { FieldErrorComponent } from '../../shared/field-error.component';
 import { IconComponent } from '../../shared/icon.component';
 import { EmptyStateComponent, ModalComponent, PageHeaderComponent } from '../../shared/ui.components';
+import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
 
 @Component({
   selector: 'app-locations-admin',
-  imports: [ReactiveFormsModule, IconComponent, PageHeaderComponent, EmptyStateComponent, ModalComponent, FieldErrorComponent, CampusMapComponent],
+  imports: [ReactiveFormsModule, FormFeedbackDirective, IconComponent, PageHeaderComponent, EmptyStateComponent, ModalComponent, FieldErrorComponent, CampusMapComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header title="Campus locations" subtitle="Named places reporters can choose, such as buildings and gates.">
@@ -50,7 +51,7 @@ import { EmptyStateComponent, ModalComponent, PageHeaderComponent } from '../../
           <div><label class="label" for="ln">Name</label><input id="ln" class="input" formControlName="name" /><app-field-error [control]="form.controls.name" /></div>
           <div><label class="label" for="lt">Type</label><select id="lt" class="input" formControlName="type">@for (t of typeKeys; track t) { <option [value]="t">{{ types[t] }}</option> }</select></div>
         </div>
-        <div><label class="label" for="ld">Description</label><input id="ld" class="input" formControlName="description" /></div>
+        <div><label class="label" for="ld">Description</label><input id="ld" class="input" formControlName="description" /><app-field-error [control]="form.controls.description" /></div>
         <div>
           <p class="label">Position <span class="font-normal text-slate-500">· click the map to set</span></p>
           <div class="h-56 overflow-hidden rounded-md border border-line">
@@ -96,7 +97,7 @@ export class LocationsAdminComponent {
   protected readonly form = inject(FormBuilder).group({
     name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
     type: ['LECTURE_HALL' as LocationType, Validators.required],
-    description: [''],
+    description: ['', [Validators.maxLength(300)]],
     latitude: [null as number | null, Validators.required],
     longitude: [null as number | null, Validators.required],
     isActive: [true],

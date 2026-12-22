@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { AlertService } from './alert.service';
 
 export type ToastKind = 'success' | 'error' | 'info' | 'alert';
 
@@ -12,6 +13,7 @@ export interface Toast {
 
 @Injectable({ providedIn: 'root' })
 export class ToastService {
+  private readonly alerts = inject(AlertService);
   private nextId = 1;
   readonly toasts = signal<Toast[]>([]);
 
@@ -22,12 +24,13 @@ export class ToastService {
     if (duration > 0) setTimeout(() => this.dismiss(toast.id), duration);
   }
 
+  /** The result of something the person just did: a pop-up they cannot miss. */
   success(title: string, message?: string): void {
-    this.show('success', title, message);
+    void this.alerts.success(title, message, 'OK', 3000);
   }
 
   error(title: string, message?: string): void {
-    this.show('error', title, message);
+    void this.alerts.error(title, message);
   }
 
   info(title: string, message?: string, link?: string): void {

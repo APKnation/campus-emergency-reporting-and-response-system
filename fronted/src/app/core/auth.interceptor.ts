@@ -6,17 +6,20 @@ import { TokenStore } from './token.store';
 const KEY = 'ces.device-id';
 let memoryId: string | null = null;
 
+/** randomUUID exists only on https and localhost; a phone opening the app by IP address needs the fallback. */
+const newId = (): string => crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+
 /** A random id kept in this browser, so the same phone or laptop is recognised on later visits. */
 export function deviceId(): string {
   try {
     let id = localStorage.getItem(KEY);
     if (!id) {
-      id = crypto.randomUUID();
+      id = newId();
       localStorage.setItem(KEY, id);
     }
     return id;
   } catch {
-    return (memoryId ??= crypto.randomUUID());
+    return (memoryId ??= newId());
   }
 }
 
