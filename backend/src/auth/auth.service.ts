@@ -9,6 +9,7 @@ import { hashPassword, randomToken, sha256, verifyPassword } from '../common/pas
 import type { ClientContext } from '../geo/geo.js';
 import { DevicesService, type DeviceInfo } from '../devices/devices.js';
 import { MailService } from '../mail/mail.js';
+import { SessionsService } from './sessions.js';
 import { UsersService } from '../users/users.service.js';
 import type { AuthPayload, LoginInput, RegisterInput } from './auth.dto.js';
 
@@ -29,6 +30,7 @@ export class AuthService {
     private readonly devices: DevicesService,
     private readonly mail: MailService,
     private readonly limiter: RateLimitService,
+    private readonly sessions: SessionsService,
   ) {}
 
   async register(input: RegisterInput, device: DeviceInfo = {}, client: ClientContext | null = null): Promise<AuthPayload> {
@@ -50,7 +52,7 @@ export class AuthService {
     const user = await this.users.getById(created.id);
     await this.audit.log({ actor: user, action: 'auth.registered', entity: 'User', entityId: user.id, details: { locationSource: gps ? 'user-selected' : 'ip-estimate' }, client: origin });
     await this.devices.record(user.id, device);
-    return this.issue(user);
+    return this.issue(user, origin);
   }
 
   async login(input: LoginInput, device: DeviceInfo = {}, client: ClientContext | null = null): Promise<AuthPayload> {
@@ -82,7 +84,7 @@ export class AuthService {
     const user = await this.users.getById(record.id);
     await this.audit.log({ actor: user, action: 'auth.login', entity: 'User', entityId: user.id, client });
     await this.devices.record(user.id, device);
-    return this.issue(user);
+    return this.issue(user, client);
   }
 
   /** Always resolves, so the response never reveals whether an email is registered. */
@@ -112,11 +114,41 @@ export class AuthService {
       throw new BadRequestException('This reset link is invalid or has expired');
     }
     await this.users.setPasswordHash(user.id, await hashPassword(newPassword));
+    await this.sessions.revokeAll(user.id);
     await this.audit.log({ actor: user, action: 'auth.password_reset', entity: 'User', entityId: user.id });
   }
 
-  private async issue(user: Awaited<ReturnType<UsersService['getById']>>): Promise<AuthPayload> {
-    const accessToken = await this.jwt.signAsync({ sub: user.id, role: user.role });
-    return { accessToken, user };
+  /** Exchanges a refresh token for a fresh access token and a new refresh token. */
+  async refresh(refreshToken: string, client: ClientContext | null): Promise<AuthPayload> {
+    const rotated = await this.sessions.rotate(refreshToken, client);
+    if (!rotated) throw new UnauthorizedException('Session expired. Please sign in again.');
+    const user = await this.users.findById(rotated.session.userId);
+    if (!user?.isActive) {
+      await this.sessions.revoke(rotated.session.id);
+      throw new UnauthorizedException('Session expired. Please sign in again.');
+    }
+    return { accessToken: await this.sign(user, rotated.session.id), refreshToken: rotated.refreshToken, user };
+  }
+
+  /** Ends one session: the one named by a refresh token, or the caller's current one. */
+  async logout(user: { id: string; email: string; sessionId?: string } | null, refreshToken?: string): Promise<void> {
+    if (refreshToken) await this.sessions.revokeByRefreshToken(refreshToken);
+    else if (user?.sessionId) await this.sessions.revoke(user.sessionId, user.id);
+    if (user) await this.audit.log({ actor: user, action: 'auth.logout', entity: 'User', entityId: user.id });
+  }
+
+  async logoutAll(user: { id: string; email: string }): Promise<number> {
+    const n = await this.sessions.revokeAll(user.id);
+    await this.audit.log({ actor: user, action: 'auth.logout_all', entity: 'User', entityId: user.id, details: { sessions: n } });
+    return n;
+  }
+
+  private sign(user: { id: string; role: string }, sessionId: string): Promise<string> {
+    return this.jwt.signAsync({ sub: user.id, role: user.role, sid: sessionId });
+  }
+
+  private async issue(user: Awaited<ReturnType<UsersService['getById']>>, client: ClientContext | null): Promise<AuthPayload> {
+    const { session, refreshToken } = await this.sessions.start(user.id, client);
+    return { accessToken: await this.sign(user, session.id), refreshToken, user };
   }
 }

@@ -1,10 +1,12 @@
-import { Args, Context, Mutation, Resolver } from '@nestjs/graphql';
+import { Args, Context, ID, Mutation, Resolver } from '@nestjs/graphql';
 import { Throttle } from '@nestjs/throttler';
 import { LIMITS } from '../common/limits.js';
 import { IsEmail } from 'class-validator';
 import { Field, InputType } from '@nestjs/graphql';
-import { Public } from '../common/auth.decorators.js';
-import { AuthPayload, LoginInput, RegisterInput, ResetPasswordInput } from './auth.dto.js';
+import { CurrentUser, Public, type AuthUser } from '../common/auth.decorators.js';
+import { AuthPayload, LoginInput, RefreshInput, RegisterInput, ResetPasswordInput } from './auth.dto.js';
+import { SessionsService, UserSession } from './sessions.js';
+import { Query } from '@nestjs/graphql';
 import { GeoService } from '../geo/geo.js';
 import { AuthService } from './auth.service.js';
 
@@ -32,6 +34,7 @@ export class AuthResolver {
   constructor(
     private readonly auth: AuthService,
     private readonly geo: GeoService,
+    private readonly sessions: SessionsService,
   ) {}
 
   @Public()
@@ -62,5 +65,41 @@ export class AuthResolver {
   async resetPassword(@Args('input') input: ResetPasswordInput) {
     await this.auth.resetPassword(input.token, input.newPassword);
     return true;
+  }
+
+  /** Public: the refresh token itself is the credential. Single use, rotated on every call. */
+  @Public()
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @Mutation(() => AuthPayload)
+  refreshSession(@Args('input') input: RefreshInput, @Context('req') req: unknown) {
+    return this.auth.refresh(input.refreshToken, this.geo.fromRequest(req));
+  }
+
+  /** Signs out. Pass the refresh token to end a session even after the access token has expired. */
+  @Public()
+  @Mutation(() => Boolean)
+  async logout(
+    @Context('req') req: { user?: AuthUser },
+    @Args('refreshToken', { type: () => String, nullable: true }) refreshToken?: string,
+  ) {
+    await this.auth.logout(req?.user ?? null, refreshToken || undefined);
+    return true;
+  }
+
+  @Mutation(() => Boolean)
+  async logoutAllDevices(@CurrentUser() user: AuthUser) {
+    await this.auth.logoutAll(user);
+    return true;
+  }
+
+  @Query(() => [UserSession])
+  async mySessions(@CurrentUser() user: AuthUser) {
+    const rows = await this.sessions.list(user.id);
+    return rows.map((s) => Object.assign(s, { current: s.id === user.sessionId }));
+  }
+
+  @Mutation(() => Boolean)
+  revokeSession(@CurrentUser() user: AuthUser, @Args('id', { type: () => ID }) id: string) {
+    return this.sessions.revoke(id, user.id);
   }
 }

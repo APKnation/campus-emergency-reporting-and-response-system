@@ -82,19 +82,27 @@ export class ApiService {
   // ---- Auth & profile ---------------------------------------------------
 
   login(email: string, password: string) {
-    return this.call<{ accessToken: string; user: User }, 'login'>(
-      `mutation($i:LoginInput!){login(input:$i){accessToken user{${USER_FIELDS}}}}`,
+    return this.call<{ accessToken: string; refreshToken: string; user: User }, 'login'>(
+      `mutation($i:LoginInput!){login(input:$i){accessToken refreshToken user{${USER_FIELDS}}}}`,
       'login',
       { i: { email, password } },
     );
   }
 
   register(input: { email: string; password: string; fullName: string; role: Role; phone?: string; identifier?: string; latitude?: number; longitude?: number; locationName?: string }) {
-    return this.call<{ accessToken: string; user: User }, 'register'>(
-      `mutation($i:RegisterInput!){register(input:$i){accessToken user{${USER_FIELDS}}}}`,
+    return this.call<{ accessToken: string; refreshToken: string; user: User }, 'register'>(
+      `mutation($i:RegisterInput!){register(input:$i){accessToken refreshToken user{${USER_FIELDS}}}}`,
       'register',
       { i: input },
     );
+  }
+
+  logout(refreshToken: string | null) {
+    return this.call<boolean, 'logout'>(`mutation($r:String){logout(refreshToken:$r)}`, 'logout', { r: refreshToken });
+  }
+
+  logoutAllDevices() {
+    return this.call<boolean, 'logoutAllDevices'>(`mutation{logoutAllDevices}`, 'logoutAllDevices');
   }
 
   requestPasswordReset(email: string) {

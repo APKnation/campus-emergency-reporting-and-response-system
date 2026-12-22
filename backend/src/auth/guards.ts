@@ -12,10 +12,13 @@ import { ThrottlerGuard } from '@nestjs/throttler';
 import { IS_PUBLIC_KEY, ROLES_KEY, getRequest } from '../common/auth.decorators.js';
 import { Role } from '../common/enums.js';
 import { toAuthUser, UsersService } from '../users/users.service.js';
+import { SessionsService } from './sessions.js';
 
 export interface JwtPayload {
   sub: string;
   role: Role;
+  /** Session id. Tokens without one are rejected. */
+  sid?: string;
 }
 
 export function extractBearerToken(header: unknown): string | null {
@@ -34,6 +37,7 @@ export class JwtAuthGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly jwt: JwtService,
     private readonly users: UsersService,
+    private readonly sessions: SessionsService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -47,8 +51,11 @@ export class JwtAuthGuard implements CanActivate {
     if (token) {
       try {
         const payload = await this.jwt.verifyAsync<JwtPayload>(token);
-        const user = await this.users.findById(payload.sub);
-        if (user?.isActive) req.user = toAuthUser(user);
+        // The session must still exist: logging out or revoking it ends access at once.
+        if (payload.sid && (await this.sessions.isActive(payload.sid))) {
+          const user = await this.users.findById(payload.sub);
+          if (user?.isActive) req.user = { ...toAuthUser(user), sessionId: payload.sid };
+        }
       } catch {
         // Invalid or expired token: treated as anonymous below.
       }

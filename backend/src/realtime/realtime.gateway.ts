@@ -17,6 +17,7 @@ import { EmergencyAssignment } from '../emergencies/emergency.entities.js';
 import { Emergency } from '../emergencies/emergency.entities.js';
 import { toAuthUser, UsersService } from '../users/users.service.js';
 import type { AuthUser } from '../common/auth.decorators.js';
+import { SessionsService } from '../auth/sessions.js';
 
 export const rooms = {
   user: (id: string) => `user:${id}`,
@@ -42,6 +43,7 @@ export class RealtimeGateway implements OnGatewayConnection {
   constructor(
     private readonly jwt: JwtService,
     private readonly users: UsersService,
+    private readonly sessions: SessionsService,
     @InjectRepository(Emergency) private readonly emergencies: Repository<Emergency>,
     @InjectRepository(EmergencyAssignment) private readonly assignments: Repository<EmergencyAssignment>,
   ) {}
@@ -51,6 +53,7 @@ export class RealtimeGateway implements OnGatewayConnection {
       const token = (client.handshake.auth as { token?: string } | undefined)?.token;
       if (!token) throw new Error('missing token');
       const payload = await this.jwt.verifyAsync<JwtPayload>(token);
+      if (!payload.sid || !(await this.sessions.isActive(payload.sid))) throw new Error('session ended');
       const user = await this.users.findById(payload.sub);
       if (!user?.isActive) throw new Error('inactive user');
 

@@ -24,7 +24,7 @@ export default () => {
     redis: { url: process.env.REDIS_URL ?? 'redis://localhost:6379' },
     jwt: {
       secret: process.env.JWT_SECRET ?? 'dev-only-secret-change-me-dev-only-secret',
-      expiresIn: process.env.JWT_EXPIRES_IN ?? '12h',
+      expiresIn: process.env.JWT_EXPIRES_IN ?? '15m',
     },
     upload: {
       dir: process.env.UPLOAD_DIR ?? 'uploads',

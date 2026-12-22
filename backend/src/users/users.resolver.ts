@@ -16,12 +16,14 @@ import {
 import { UsersService } from './users.service.js';
 import { RateLimit } from '../common/rate-limit.js';
 import { LIMITS } from '../common/limits.js';
+import { SessionsService } from '../auth/sessions.js';
 
 @Resolver(() => User)
 export class UsersResolver {
   constructor(
     private readonly users: UsersService,
     private readonly audit: AuditService,
+    private readonly sessions: SessionsService,
   ) {}
 
   @Query(() => User)
@@ -56,6 +58,8 @@ export class UsersResolver {
       throw new BadRequestException('Current password is incorrect');
     }
     await this.users.setPasswordHash(user.id, await hashPassword(input.newPassword));
+    // Everywhere else must sign in again with the new password.
+    await this.sessions.revokeAll(user.id, user.sessionId);
     await this.audit.log({ actor: user, action: 'user.password_changed', entity: 'User', entityId: user.id });
     return true;
   }
@@ -78,6 +82,7 @@ export class UsersResolver {
   @Mutation(() => User)
   async adminUpdateUser(@CurrentUser() actor: AuthUser, @Args('input') input: AdminUpdateUserInput) {
     const updated = await this.users.adminUpdate(actor, input);
+    if (input.isActive === false) await this.sessions.revokeAll(updated.id);
     await this.audit.log({
       actor,
       action: 'user.updated',

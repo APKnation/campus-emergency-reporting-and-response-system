@@ -11,6 +11,7 @@ import { GeoModule } from '../geo/geo.js';
 import { AuthService } from './auth.service.js';
 import { LIMITS } from '../common/limits.js';
 import { AccountRateGuard, ConcurrencyInterceptor, RateLimitService } from '../common/rate-limit.js';
+import { SessionsModule } from './sessions.js';
 import { GqlThrottlerGuard, JwtAuthGuard, RolesGuard } from './guards.js';
 
 @Module({
@@ -19,6 +20,7 @@ import { GqlThrottlerGuard, JwtAuthGuard, RolesGuard } from './guards.js';
     AuditModule,
     DevicesModule,
     GeoModule,
+    SessionsModule,
     ThrottlerModule.forRoot({ throttlers: [{ ttl: 60_000, limit: LIMITS.ipPerMinute }] }),
     JwtModule.registerAsync({
       global: true,

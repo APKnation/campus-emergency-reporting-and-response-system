@@ -88,6 +88,18 @@ export class AuthPayload {
   @Field()
   accessToken: string;
 
+  /** Long-lived, single-use token that gets a new access token. Store it securely. */
+  @Field()
+  refreshToken: string;
+
   @Field(() => User)
   user: User;
+}
+
+@InputType()
+export class RefreshInput {
+  @Field()
+  @IsString()
+  @MaxLength(200)
+  refreshToken: string;
 }

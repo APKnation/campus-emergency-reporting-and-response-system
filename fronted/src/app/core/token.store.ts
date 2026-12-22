@@ -1,27 +1,48 @@
 import { Injectable } from '@angular/core';
 
 const KEY = 'campus-emergency.token';
+const REFRESH_KEY = 'campus-emergency.refresh';
 
-/** Persists the access token. Storage can be unavailable (private mode), so every call is guarded. */
+/**
+ * Persists the short-lived access token and the long-lived refresh token.
+ * Storage can be unavailable (private mode), so every call is guarded and memory is the fallback.
+ * Reads go to storage first so a token rotated in another tab is picked up.
+ */
 @Injectable({ providedIn: 'root' })
 export class TokenStore {
-  private memory: string | null = null;
+  private readonly memory = new Map<string, string | null>();
 
   get(): string | null {
-    if (this.memory) return this.memory;
-    try {
-      this.memory = localStorage.getItem(KEY);
-    } catch {
-      /* storage unavailable */
-    }
-    return this.memory;
+    return this.read(KEY);
   }
 
   set(token: string | null): void {
-    this.memory = token;
+    this.write(KEY, token);
+  }
+
+  getRefresh(): string | null {
+    return this.read(REFRESH_KEY);
+  }
+
+  setRefresh(token: string | null): void {
+    this.write(REFRESH_KEY, token);
+  }
+
+  private read(key: string): string | null {
     try {
-      if (token) localStorage.setItem(KEY, token);
-      else localStorage.removeItem(KEY);
+      const v = localStorage.getItem(key);
+      this.memory.set(key, v);
+      return v;
+    } catch {
+      return this.memory.get(key) ?? null;
+    }
+  }
+
+  private write(key: string, value: string | null): void {
+    this.memory.set(key, value);
+    try {
+      if (value) localStorage.setItem(key, value);
+      else localStorage.removeItem(key);
     } catch {
       /* storage unavailable */
     }

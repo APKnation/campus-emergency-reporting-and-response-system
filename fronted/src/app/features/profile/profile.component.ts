@@ -70,6 +70,12 @@ import { LocationPickerComponent, UserLocation } from '../../shared/location-pic
         <div><label class="label" for="cf">Confirm new password</label><div class="relative"><input id="cf" class="input pr-11" [type]="show('cf') ? 'text' : 'password'" formControlName="confirm" autocomplete="new-password" placeholder="Repeat new password" /><button type="button" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-500 hover:text-slate-800" [attr.aria-label]="show('cf') ? 'Hide password' : 'Show password'" (click)="toggle('cf')"><app-icon [name]="show('cf') ? 'eye-off' : 'eye'" class="size-5" /></button></div><app-field-error [control]="password.controls.confirm" [messages]="{ mismatch: 'Passwords do not match' }" /></div>
         <button type="submit" class="btn-primary" [disabled]="savingPassword()" [class.is-loading]="savingPassword()">{{ savingPassword() ? 'Updating…' : 'Update password' }}</button>
       </form>
+
+      <section class="card card-pad space-y-3">
+        <h2 class="text-lg font-semibold text-ink">Signed-in devices</h2>
+        <p class="text-sm text-muted">Lost a phone or used a shared computer? Sign out everywhere. You will need to sign in again on every device, including this one.</p>
+        <button type="button" class="btn-secondary" (click)="signOutEverywhere()">Sign out of all devices</button>
+      </section>
     </div>
   `,
 })
@@ -125,6 +131,14 @@ export class ProfileComponent {
       this.toast.error('Could not save', errorMessage(err));
     } finally {
       this.savingProfile.set(false);
+    }
+  }
+
+  protected async signOutEverywhere(): Promise<void> {
+    try {
+      await this.auth.logoutEverywhere();
+    } catch (err) {
+      this.toast.error('Could not sign out', errorMessage(err));
     }
   }
 

@@ -19,7 +19,10 @@ export class AuthService {
   readonly role = computed<Role | null>(() => this.user()?.role ?? null);
 
   constructor() {
-    inject(GraphqlService).unauthorized$.subscribe(() => this.expire());
+    const gql = inject(GraphqlService);
+    gql.unauthorized$.subscribe(() => this.expire());
+    // A silent refresh produced a new access token: keep the signal (and the socket) in step.
+    gql.refreshed$.subscribe((t) => this.token.set(t));
   }
 
   /** Runs before the first route: restores a saved session if it is still valid. */
@@ -40,7 +43,17 @@ export class AuthService {
     return this.start(await this.api.register(input));
   }
 
+  /** Ends the session on the server first (best effort), then clears this device. */
   logout(): void {
+    const refresh = this.tokens.getRefresh();
+    if (this.token()) void this.api.logout(refresh).catch(() => undefined);
+    this.clear();
+    void this.router.navigate(['/login']);
+  }
+
+  /** Signs this account out of every device. */
+  async logoutEverywhere(): Promise<void> {
+    await this.api.logoutAllDevices();
     this.clear();
     void this.router.navigate(['/login']);
   }
@@ -54,8 +67,9 @@ export class AuthService {
     this.user.set(user);
   }
 
-  private start(payload: { accessToken: string; user: User }): User {
+  private start(payload: { accessToken: string; refreshToken: string; user: User }): User {
     this.tokens.set(payload.accessToken);
+    this.tokens.setRefresh(payload.refreshToken);
     this.token.set(payload.accessToken);
     this.user.set(payload.user);
     return payload.user;
@@ -70,6 +84,7 @@ export class AuthService {
 
   private clear(): void {
     this.tokens.set(null);
+    this.tokens.setRefresh(null);
     this.token.set(null);
     this.user.set(null);
   }

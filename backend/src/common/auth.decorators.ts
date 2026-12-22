@@ -8,6 +8,8 @@ export interface AuthUser {
   fullName: string;
   role: Role;
   teamId: string | null;
+  /** The session this request belongs to (from the access token). */
+  sessionId?: string;
 }
 
 export const IS_PUBLIC_KEY = 'isPublic';
