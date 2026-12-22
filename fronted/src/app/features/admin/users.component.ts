@@ -44,7 +44,7 @@ const LIMIT = 20;
                 <td class="hidden md:table-cell">{{ u.team?.name ?? '—' }}</td>
                 <td class="hidden text-slate-600 lg:table-cell">{{ u.lastLoginAt ? (u.lastLoginAt | date: 'medium') : 'Never' }}</td>
                 <td><span class="badge" [class]="u.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'">{{ u.isActive ? 'Active' : 'Disabled' }}</span></td>
-                <td class="text-right"><button type="button" class="btn-ghost btn-sm" (click)="openEdit(u)" [attr.aria-label]="'Edit ' + u.fullName"><app-icon name="edit" class="size-4" /> Edit</button> @if (u.id !== myId()) { <button type="button" class="btn-ghost btn-sm text-red-600" (click)="askDelete(u)" [attr.aria-label]="'Delete ' + u.fullName"><app-icon name="trash" class="size-4" /></button> }</td>
+                <td class="text-right"><button type="button" class="btn-ghost btn-sm" (click)="openEdit(u)" [attr.aria-label]="'Edit ' + u.fullName"><app-icon name="edit" class="size-4" /> Edit</button> @if (u.id !== myId()) { <button type="button" class="btn-ghost btn-sm btn-ghost-danger" (click)="askDelete(u)" [attr.aria-label]="'Delete ' + u.fullName"><app-icon name="trash" class="size-4" /></button> }</td>
               </tr>
             }
           </tbody></table></div>

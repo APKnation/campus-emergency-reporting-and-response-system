@@ -32,7 +32,7 @@ const ICONS = ['alert', 'fire', 'medical', 'theft', 'accident', 'shield', 'bolt'
               <span class="flex size-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><app-icon [name]="icon(c.icon)" class="size-5" /></span>
               <div class="min-w-0 flex-1"><p class="font-medium">{{ c.name }}{{ c.isActive ? '' : ' (hidden)' }} <span class="badge border border-line text-muted">{{ c.kind === 'FACILITY' ? 'Facility' : 'Emergency' }}</span></p>@if (c.description) { <p class="truncate text-sm text-slate-500">{{ c.description }}</p> }</div>
               <app-severity-badge [value]="c.defaultSeverity" />
-              <button type="button" class="btn-ghost btn-sm" (click)="open(c)" [attr.aria-label]="'Edit ' + c.name"><app-icon name="edit" class="size-4" /></button> <button type="button" class="btn-ghost btn-sm text-red-600" (click)="askDelete(c)" [attr.aria-label]="'Delete ' + c.name"><app-icon name="trash" class="size-4" /></button>
+              <button type="button" class="btn-ghost btn-sm" (click)="open(c)" [attr.aria-label]="'Edit ' + c.name"><app-icon name="edit" class="size-4" /></button> <button type="button" class="btn-ghost btn-sm btn-ghost-danger" (click)="askDelete(c)" [attr.aria-label]="'Delete ' + c.name"><app-icon name="trash" class="size-4" /></button>
             </li>
           }
         </ul>

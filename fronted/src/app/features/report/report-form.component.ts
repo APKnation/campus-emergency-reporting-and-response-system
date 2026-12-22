@@ -192,7 +192,7 @@ const SEVERITY_HELP: Record<Severity, string> = {
                         <app-icon [name]="f.type.startsWith('image/') ? 'image' : f.type.startsWith('video/') ? 'video' : 'file'" class="size-5 text-slate-500" />
                         <span class="min-w-0 flex-1 truncate">{{ f.name }}</span>
                         <span class="text-xs text-slate-500">{{ bytes(f.size) }}</span>
-                        <button type="button" class="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" [attr.aria-label]="'Remove ' + f.name" (click)="removeFile(f)"><app-icon name="x" class="size-4" /></button>
+                        <button type="button" class="rounded p-1 text-red-600 hover:bg-red-50 hover:text-red-700" [attr.aria-label]="'Remove ' + f.name" (click)="removeFile(f)"><app-icon name="x" class="size-4" /></button>
                       </li>
                     }
                   </ul>

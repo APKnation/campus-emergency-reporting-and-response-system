@@ -41,7 +41,7 @@ import { PHONE_PLACEHOLDER, phoneValidator } from '../../shared/phone';
                 <input type="file" class="sr-only" accept="image/*" capture="user" [disabled]="savingPhoto()" (change)="onPhoto($event)" />
               </label>
               @if (auth.user()?.avatar) {
-                <button type="button" class="btn-ghost btn-sm" [disabled]="savingPhoto()" (click)="removePhoto()">Remove</button>
+                <button type="button" class="btn-ghost btn-sm btn-ghost-danger" [disabled]="savingPhoto()" (click)="removePhoto()">Remove</button>
               }
             </div>
             <p class="hint">JPG, PNG or WebP. It is resized automatically.</p>

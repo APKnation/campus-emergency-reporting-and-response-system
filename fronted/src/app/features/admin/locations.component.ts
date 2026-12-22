@@ -30,7 +30,7 @@ import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
               <span class="flex size-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><app-icon name="pin" class="size-5" /></span>
               <div class="min-w-0 flex-1"><p class="font-medium">{{ l.name }}</p><p class="text-sm text-slate-500">{{ types[l.type] }} · {{ l.latitude.toFixed(4) }}, {{ l.longitude.toFixed(4) }}</p></div>
               <button type="button" class="btn-ghost btn-sm" (click)="qr.set(l)" [attr.aria-label]="'QR code for ' + l.name"><app-icon name="pin" class="size-4" /> QR</button>
-              <button type="button" class="btn-ghost btn-sm" (click)="open(l)" [attr.aria-label]="'Edit ' + l.name"><app-icon name="edit" class="size-4" /></button> <button type="button" class="btn-ghost btn-sm text-red-600" (click)="askDelete(l)" [attr.aria-label]="'Delete ' + l.name"><app-icon name="trash" class="size-4" /></button>
+              <button type="button" class="btn-ghost btn-sm" (click)="open(l)" [attr.aria-label]="'Edit ' + l.name"><app-icon name="edit" class="size-4" /></button> <button type="button" class="btn-ghost btn-sm btn-ghost-danger" (click)="askDelete(l)" [attr.aria-label]="'Delete ' + l.name"><app-icon name="trash" class="size-4" /></button>
             </li>
           }
         </ul>

@@ -27,7 +27,7 @@ import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
           <li class="card card-pad" [class.opacity-70]="!t.isActive">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0"><h2 class="font-semibold">{{ t.name }}</h2>@if (t.description) { <p class="text-sm text-slate-500">{{ t.description }}</p> }</div>
-              <button type="button" class="btn-ghost btn-sm" (click)="open(t)" [attr.aria-label]="'Edit ' + t.name"><app-icon name="edit" class="size-4" /></button> <button type="button" class="btn-ghost btn-sm text-red-600" (click)="askDelete(t)" [attr.aria-label]="'Delete ' + t.name"><app-icon name="trash" class="size-4" /></button>
+              <button type="button" class="btn-ghost btn-sm" (click)="open(t)" [attr.aria-label]="'Edit ' + t.name"><app-icon name="edit" class="size-4" /></button> <button type="button" class="btn-ghost btn-sm btn-ghost-danger" (click)="askDelete(t)" [attr.aria-label]="'Delete ' + t.name"><app-icon name="trash" class="size-4" /></button>
             </div>
             <p class="mt-3 text-sm text-slate-600">{{ t.members?.length ?? 0 }} members{{ t.isActive ? '' : ' · inactive' }}</p>
             @if (t.members?.length) { <p class="mt-1 text-sm text-slate-500">{{ names(t) }}</p> }

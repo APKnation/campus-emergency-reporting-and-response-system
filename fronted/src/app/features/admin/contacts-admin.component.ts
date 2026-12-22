@@ -30,7 +30,7 @@ import { contactPhoneValidator } from '../../shared/phone';
               <span class="flex size-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><app-icon name="phone" class="size-5" /></span>
               <div class="min-w-0 flex-1"><p class="font-medium">{{ c.name }}</p><p class="text-sm text-slate-500">{{ c.phone }}{{ c.department ? ' · ' + c.department : '' }}</p></div>
               <button type="button" class="btn-ghost btn-sm" (click)="open(c)" [attr.aria-label]="'Edit ' + c.name"><app-icon name="edit" class="size-4" /></button>
-              <button type="button" class="btn-ghost btn-sm text-alert-600" (click)="askDelete(c)" [attr.aria-label]="'Delete ' + c.name"><app-icon name="trash" class="size-4" /></button>
+              <button type="button" class="btn-ghost btn-sm btn-ghost-danger" (click)="askDelete(c)" [attr.aria-label]="'Delete ' + c.name"><app-icon name="trash" class="size-4" /></button>
             </li>
           }
         </ul>
