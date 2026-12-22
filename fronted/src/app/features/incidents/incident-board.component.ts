@@ -80,7 +80,7 @@ const LIMIT = 20;
         </select>
       </div>
       <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line px-4 py-3 text-sm">
-        <label class="flex items-center gap-2"><input type="checkbox" class="size-4 accent-brand-700" [ngModel]="activeOnly()" (ngModelChange)="set(activeOnly, $event)" /> Active only</label>
+        <label class="flex items-center gap-2"><input type="checkbox" class="size-4 accent-brand-700" [ngModel]="activeOnly() && !status()" (ngModelChange)="set(activeOnly, $event)" [disabled]="!!status()" /> Active only</label>
         <label class="flex items-center gap-2 text-slate-600">From <input type="date" class="input !min-h-8 !w-auto !px-2 !py-0" [ngModel]="from()" (ngModelChange)="set(from, $event)" aria-label="From date" /></label>
         <label class="flex items-center gap-2 text-slate-600">To <input type="date" class="input !min-h-8 !w-auto !px-2 !py-0" [ngModel]="to()" (ngModelChange)="set(to, $event)" aria-label="To date" /></label>
         @if (hasFilters()) { <button type="button" class="font-medium text-brand-700 hover:underline" (click)="clear()">Clear filters</button> }
@@ -212,7 +212,8 @@ export class IncidentBoardComponent {
       categoryId: this.categoryId() || undefined,
       priorities: this.priority() ? [this.priority() as Severity] : undefined,
       statuses: this.status() ? [this.status() as EmergencyStatus] : undefined,
-      activeOnly: this.activeOnly() || undefined,
+      // A chosen status wins: "Active only" would otherwise hide Resolved and Closed.
+      activeOnly: (!this.status() && this.activeOnly()) || undefined,
       from: this.from() ? new Date(`${this.from()}T00:00:00`).toISOString() : undefined,
       to: this.to() ? new Date(`${this.to()}T23:59:59`).toISOString() : undefined,
       limit: LIMIT,
