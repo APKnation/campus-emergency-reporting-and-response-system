@@ -19,10 +19,12 @@ export function matchValidator(other: string) {
 import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
 import { PASSWORD_HINT, PASSWORD_PLACEHOLDER, passwordValidator } from '../../shared/password';
 import { normalizePhone, PHONE_PLACEHOLDER, PhoneInputDirective, phoneValidator } from '../../shared/phone';
+import { normalizeStudentNumber, STUDENT_NUMBER_PLACEHOLDER, StudentNumberInputDirective, studentNumberValidator } from '../../shared/student-number';
+import { ToastService } from '../../core/toast.service';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, FormFeedbackDirective, RouterLink, FieldErrorComponent, IconComponent, LocationPickerComponent, PhoneInputDirective],
+  imports: [ReactiveFormsModule, FormFeedbackDirective, RouterLink, FieldErrorComponent, IconComponent, LocationPickerComponent, PhoneInputDirective, StudentNumberInputDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="text-3xl font-bold text-ink">Create your account</h1>
@@ -50,7 +52,8 @@ import { normalizePhone, PHONE_PLACEHOLDER, PhoneInputDirective, phoneValidator 
       <div>
         <div>
           <label class="label" for="identifier">Student number <span class="font-normal text-slate-400">(optional)</span></label>
-          <input id="identifier" class="input" formControlName="identifier" placeholder="Enter your student number" />
+          <input id="identifier" appStudentNumber class="input" formControlName="identifier" [placeholder]="studentNumberPlaceholder" />
+          <p class="hint">Format: T23-03-13143</p>
           <app-field-error [control]="form.controls.identifier" />
         </div>
       </div>
@@ -58,6 +61,7 @@ import { normalizePhone, PHONE_PLACEHOLDER, PhoneInputDirective, phoneValidator 
       <div>
         <label class="label" for="phone">Phone <span class="font-normal text-slate-400">(optional, helps responders reach you)</span></label>
         <input id="phone" appPhone class="input" type="tel" formControlName="phone" [placeholder]="phonePlaceholder" />
+        <p class="hint">Format: 0712345678 or +255712345678</p>
         <app-field-error [control]="form.controls.phone" />
       </div>
 
@@ -94,10 +98,12 @@ export class RegisterComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly alerts = inject(AlertService);
+  private readonly toast = inject(ToastService);
 
   protected readonly passwordHint = PASSWORD_HINT;
   protected readonly passwordPlaceholder = PASSWORD_PLACEHOLDER;
   protected readonly phonePlaceholder = PHONE_PLACEHOLDER;
+  protected readonly studentNumberPlaceholder = STUDENT_NUMBER_PLACEHOLDER;
   protected readonly roles = SELF_REGISTRATION_ROLES;
   protected readonly roleLabel = ROLE_LABEL;
   protected readonly loading = signal(false);
@@ -109,7 +115,7 @@ export class RegisterComponent {
     fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
     email: ['', [Validators.required, Validators.email]],
     role: [SELF_REGISTRATION_ROLES[0]],
-    identifier: ['', [Validators.maxLength(50)]],
+    identifier: ['', [studentNumberValidator]],
     phone: ['', [phoneValidator]],
     password: ['', [Validators.required, passwordValidator]],
     confirm: ['', [Validators.required, matchValidator('password')]],
@@ -124,6 +130,8 @@ export class RegisterComponent {
     this.form.markAllAsTouched();
     const loc = this.location();
     this.locationMissing.set(!loc);
+    // Invalid fields are announced by the form itself; location sits outside the form group.
+    if (this.form.valid && !loc) this.toast.error('Location required', 'Share or choose your current location.');
     if (this.form.invalid || !loc || this.loading()) return;
     this.loading.set(true);
     this.error.set(null);
@@ -135,7 +143,7 @@ export class RegisterComponent {
         fullName: v.fullName.trim(),
         role: v.role,
         phone: normalizePhone(v.phone) || undefined,
-        identifier: v.identifier.trim() || undefined,
+        identifier: normalizeStudentNumber(v.identifier) || undefined,
         latitude: loc.latitude,
         longitude: loc.longitude,
         locationName: loc.name,

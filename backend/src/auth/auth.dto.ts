@@ -5,6 +5,7 @@ import { PASSWORD_MESSAGE, PASSWORD_PATTERN } from '../common/password.js';
 import { User } from '../users/user.entity.js';
 import { normalizePhone, PHONE_MESSAGE, PHONE_PATTERN } from '../common/phone.js';
 import { Transform } from 'class-transformer';
+import { normalizeStudentNumber, STUDENT_NUMBER_MESSAGE, STUDENT_NUMBER_PATTERN } from '../common/student-number.js';
 
 @InputType()
 export class RegisterInput {
@@ -35,8 +36,8 @@ export class RegisterInput {
 
   @Field(() => String, { nullable: true })
   @IsOptional()
-  @IsString()
-  @MaxLength(50)
+  @Transform(({ value }) => normalizeStudentNumber(value))
+  @Matches(STUDENT_NUMBER_PATTERN, { message: STUDENT_NUMBER_MESSAGE })
   identifier?: string;
 
   /** Current location chosen by the user (device GPS or a pin on the map). */

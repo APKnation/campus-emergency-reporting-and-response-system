@@ -1,15 +1,16 @@
 import { Directive, inject } from '@angular/core';
 import { AbstractControl, NgControl, ValidationErrors } from '@angular/forms';
 
-/** Digits with an optional leading +, 7 to 15 digits. Same rule as the server (backend/src/common/phone.ts). */
-const PHONE = /^\+?\d{7,15}$/;
+/** Same rule as the server (backend/src/common/phone.ts). */
+const PHONE = /^(?:0[67]\d{8}|\+255[67]\d{8}|\+(?!255)[1-9]\d{6,14})$/;
+export const PHONE_MESSAGE = 'Phone number is not valid. Use 0712345678 or +255712345678 (other countries: start with + and the country code)';
 /** Emergency contacts may also be short codes such as 112. */
 const CONTACT = /^(?=(?:\D*\d){3,15}\D*$)\+?[\d\s().-]{3,29}$/;
 
 export const PHONE_PLACEHOLDER = 'e.g. +255712345678 or 0612345678';
 
 /** "0712 345-678" becomes "0712345678". */
-export const normalizePhone = (value: string | null | undefined): string => (value ?? '').replace(/[\s().-]/g, '');
+export const normalizePhone = (value: string | null | undefined): string => (value ?? '').replace(/[\s().-]/g, '').replace(/^\+?2550?(?=\d{9}$)/, '+255');
 
 /** Keeps a phone input clean as the person types or pastes: spaces and other symbols are removed automatically. */
 export const cleanPhoneInput = (value: string): string => {

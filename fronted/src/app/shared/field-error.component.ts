@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { AbstractControl, ValidationErrors } from '@angular/forms';
+import { PHONE_MESSAGE } from './phone';
+import { STUDENT_NUMBER_MESSAGE } from './student-number';
 
 const DEFAULTS: Record<string, string | ((e: any) => string)> = {
   required: 'This field is required',
@@ -10,7 +12,8 @@ const DEFAULTS: Record<string, string | ((e: any) => string)> = {
   max: (e) => `Must be at most ${e.max}`,
   pattern: 'The format is not valid',
   mismatch: 'The values do not match',
-  phone: 'Enter a valid phone number, e.g. +255 712 345 678',
+  phone: PHONE_MESSAGE,
+  studentNumber: STUDENT_NUMBER_MESSAGE,
   password: (message: string) => message,
 };
 
