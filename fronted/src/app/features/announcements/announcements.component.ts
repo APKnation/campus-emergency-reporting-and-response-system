@@ -23,7 +23,11 @@ import { EmptyStateComponent, PageHeaderComponent } from '../../shared/ui.compon
             <article class="min-w-0 flex-1">
               <h2 class="flex flex-wrap items-center gap-2 text-base font-semibold">{{ a.title }} <app-severity-badge [value]="a.severity" /></h2>
               <p class="mt-1 text-[15px] break-words whitespace-pre-line text-slate-700">{{ a.body }}</p>
-              <p class="mt-2 text-xs text-slate-500">{{ a.authorName }} · {{ a.createdAt | date: 'medium' }}</p>
+              <dl class="mt-3 flex flex-wrap gap-x-5 gap-y-1 border-t border-line pt-2.5 text-xs text-slate-500">
+                <div class="flex gap-1"><dt>Sent by</dt><dd class="font-medium text-slate-700">{{ a.authorName }}</dd></div>
+                <div class="flex gap-1"><dt>Time</dt><dd class="font-medium text-slate-700">{{ a.createdAt | date: 'd MMM y, HH:mm' }}</dd></div>
+                <div class="flex gap-1"><dt>Location</dt><dd class="font-medium text-slate-700">{{ a.location || 'Whole campus' }}</dd></div>
+              </dl>
             </article>
           </li>
         }

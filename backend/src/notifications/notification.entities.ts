@@ -61,6 +61,11 @@ export class Announcement {
   @Column({ length: 120 })
   authorName: string;
 
+  /** Place the announcement is about; null means the whole campus. */
+  @Field(() => String, { nullable: true })
+  @Column({ type: 'varchar', length: 160, nullable: true })
+  location: string | null;
+
   @Column({ type: 'uuid', nullable: true })
   authorId: string | null;
 

@@ -3,7 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AlertService } from '../../core/alert.service';
 import { ApiService } from '../../core/api.service';
 import { errorMessage } from '../../core/graphql.service';
-import { SEVERITIES, SEVERITY_LABEL, Severity } from '../../core/models';
+import { CampusLocation, SEVERITIES, SEVERITY_LABEL, Severity } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { IconComponent } from '../../shared/icon.component';
 import { FieldErrorComponent } from '../../shared/field-error.component';
@@ -26,6 +26,13 @@ import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
         <label class="label" for="body">Message</label>
         <textarea id="body" class="input !min-h-32" formControlName="body" maxlength="1000"></textarea>
         <app-field-error [control]="form.controls.body" />
+      </div>
+      <div>
+        <label class="label" for="location">Location</label>
+        <select id="location" class="input" formControlName="location">
+          <option value="">Whole campus</option>
+          @for (l of locations(); track l.id) { <option [value]="l.name">{{ l.name }}</option> }
+        </select>
       </div>
       <fieldset>
         <legend class="label">Severity</legend>
@@ -52,7 +59,14 @@ export class BroadcastComponent {
     title: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(120)]],
     body: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(1000)]],
     severity: ['MEDIUM' as Severity],
+    location: [''],
   });
+  protected readonly locations = signal<CampusLocation[]>([]);
+
+  constructor() {
+    // The list is optional: without it the announcement still goes to the whole campus.
+    this.api.locations().then((l) => this.locations.set(l)).catch(() => undefined);
+  }
 
   protected async send(): Promise<void> {
     if (this.form.invalid) return this.form.markAllAsTouched();
@@ -66,7 +80,7 @@ export class BroadcastComponent {
     try {
       await this.api.broadcast(this.form.getRawValue());
       await this.alerts.success('Alert sent', 'Everyone who is signed in has been notified.');
-      this.form.reset({ title: '', body: '', severity: 'MEDIUM' });
+      this.form.reset({ title: '', body: '', severity: 'MEDIUM', location: '' });
     } catch (err) {
       this.toast.error('Could not send', errorMessage(err));
     } finally {

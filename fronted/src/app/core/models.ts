@@ -258,6 +258,7 @@ export interface Announcement {
   body: string;
   severity: Severity;
   authorName: string;
+  location: string | null;
   createdAt: string;
 }
 

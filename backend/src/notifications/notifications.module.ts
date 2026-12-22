@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { Args, Field, ID, InputType, Int, Mutation, ObjectType, Query, Resolver } from '@nestjs/graphql';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { IsEnum, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsEnum, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { AuditModule, AuditService } from '../audit/audit.js';
 import { CurrentUser, Roles, type AuthUser } from '../common/auth.decorators.js';
 import { MANAGER_ROLES, Role, Severity } from '../common/enums.js';
@@ -35,6 +35,12 @@ export class AnnouncementInput {
   @MinLength(5)
   @MaxLength(2000)
   body: string;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(160)
+  location?: string | null;
 
   @Field(() => Severity, { defaultValue: Severity.MEDIUM })
   @IsEnum(Severity)

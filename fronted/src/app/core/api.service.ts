@@ -303,15 +303,15 @@ export class ApiService {
 
   announcements(limit = 5) {
     return this.call<Announcement[], 'announcements'>(
-      `query($l:Int){announcements(limit:$l){id title body severity authorName createdAt}}`,
+      `query($l:Int){announcements(limit:$l){id title body severity authorName location createdAt}}`,
       'announcements',
       { l: limit },
     );
   }
 
-  broadcast(input: { title: string; body: string; severity: Severity }) {
+  broadcast(input: { title: string; body: string; severity: Severity; location?: string | null }) {
     return this.call<Announcement, 'broadcastAnnouncement'>(
-      `mutation($i:AnnouncementInput!){broadcastAnnouncement(input:$i){id title body severity authorName createdAt}}`,
+      `mutation($i:AnnouncementInput!){broadcastAnnouncement(input:$i){id title body severity authorName location createdAt}}`,
       'broadcastAnnouncement',
       { i: input },
     );

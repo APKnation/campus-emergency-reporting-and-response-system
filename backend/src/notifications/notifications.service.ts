@@ -1,4 +1,4 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, OnApplicationBootstrap } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, Repository } from 'typeorm';
 import type { AuthUser } from '../common/auth.decorators.js';
@@ -23,7 +23,7 @@ export interface EmergencySignal {
 }
 
 @Injectable()
-export class NotificationsService {
+export class NotificationsService implements OnApplicationBootstrap {
   private readonly logger = new Logger(NotificationsService.name);
 
   constructor(
@@ -32,6 +32,11 @@ export class NotificationsService {
     private readonly gateway: RealtimeGateway,
     private readonly users: UsersService,
   ) {}
+
+  /** Adds the column on databases that run with DB_SYNC=false. Safe to repeat. */
+  async onApplicationBootstrap(): Promise<void> {
+    await this.announcements.query('ALTER TABLE "announcements" ADD COLUMN IF NOT EXISTS "location" character varying(160)');
+  }
 
   /**
    * Persist first, then push over WebSocket. A failed push is only logged: the
@@ -120,12 +125,13 @@ export class NotificationsService {
     return this.announcements.find({ order: { createdAt: 'DESC' }, take: limit });
   }
 
-  async broadcast(author: AuthUser, input: { title: string; body: string; severity: Severity }): Promise<Announcement> {
+  async broadcast(author: AuthUser, input: { title: string; body: string; severity: Severity; location?: string | null }): Promise<Announcement> {
     const saved = await this.announcements.save(
       this.announcements.create({
         title: input.title.trim(),
         body: input.body.trim(),
         severity: input.severity,
+        location: input.location?.trim() || null,
         authorId: author.id,
         authorName: author.fullName,
       }),
