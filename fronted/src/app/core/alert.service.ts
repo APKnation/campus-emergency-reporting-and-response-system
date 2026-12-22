@@ -74,8 +74,8 @@ export class AlertService {
     }
   }
 
-  success(title: string, text?: string, button = 'OK'): Promise<unknown> {
-    return this.notice('success', title, text, button);
+  success(title: string, text?: string, button = 'OK', timer?: number): Promise<unknown> {
+    return this.notice('success', title, text, button, timer);
   }
 
   info(title: string, text?: string, button = 'OK'): Promise<unknown> {
@@ -86,8 +86,8 @@ export class AlertService {
     return this.notice('error', title, text, button);
   }
 
-  private async notice(icon: string, title: string, text: string | undefined, button: string): Promise<unknown> {
+  private async notice(icon: string, title: string, text: string | undefined, button: string, timer?: number): Promise<unknown> {
     const swal = await this.swal();
-    return swal({ title, text, icon, buttons: this.buttons({ title, confirmText: button }, false) });
+    return swal({ title, text, icon, ...(timer ? { timer } : {}), buttons: this.buttons({ title, confirmText: button }, false) });
   }
 }

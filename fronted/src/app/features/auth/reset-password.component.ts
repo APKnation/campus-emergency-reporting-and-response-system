@@ -3,7 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { errorMessage } from '../../core/graphql.service';
-import { ToastService } from '../../core/toast.service';
+import { AlertService } from '../../core/alert.service';
 import { FieldErrorComponent } from '../../shared/field-error.component';
 import { matchValidator, PASSWORD_PATTERN } from './register.component';
 
@@ -41,7 +41,7 @@ export class ResetPasswordComponent {
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
-  private readonly toast = inject(ToastService);
+  private readonly alerts = inject(AlertService);
 
   /** Bound from the `token` query parameter. */
   readonly token = input<string>();
@@ -65,8 +65,8 @@ export class ResetPasswordComponent {
     this.error.set(null);
     try {
       await this.api.resetPassword(token, this.form.getRawValue().password);
-      this.toast.success('Password updated', 'You can now sign in with your new password.');
       await this.router.navigate(['/login']);
+      void this.alerts.success('Password changed', 'You can now sign in with your new password.', 'Sign in');
     } catch (err) {
       this.error.set(errorMessage(err));
     } finally {

@@ -5,7 +5,7 @@ import { AuthService } from '../../core/auth.service';
 import { errorMessage } from '../../core/graphql.service';
 import { homeFor } from '../../core/guards';
 import { ROLE_LABEL, SELF_REGISTRATION_ROLES } from '../../core/models';
-import { ToastService } from '../../core/toast.service';
+import { AlertService } from '../../core/alert.service';
 import { FieldErrorComponent } from '../../shared/field-error.component';
 import { IconComponent } from '../../shared/icon.component';
 
@@ -82,7 +82,7 @@ export class RegisterComponent {
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
-  private readonly toast = inject(ToastService);
+  private readonly alerts = inject(AlertService);
 
   protected readonly roles = SELF_REGISTRATION_ROLES;
   protected readonly roleLabel = ROLE_LABEL;
@@ -119,8 +119,8 @@ export class RegisterComponent {
         phone: v.phone.trim() || undefined,
         identifier: v.identifier.trim() || undefined,
       });
-      this.toast.success('Welcome aboard', 'Your account is ready.');
       await this.router.navigateByUrl(homeFor(user.role));
+      void this.alerts.success('Account created', 'Your account is ready. You can now report and follow incidents.', 'Get started');
     } catch (err) {
       this.error.set(errorMessage(err, 'We could not create your account. Please try again.'));
     } finally {

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { AlertService } from '../../core/alert.service';
 import { ApiService } from '../../core/api.service';
 import { errorMessage } from '../../core/graphql.service';
 import { FieldErrorComponent } from '../../shared/field-error.component';
@@ -37,6 +38,7 @@ import { IconComponent } from '../../shared/icon.component';
 export class ForgotPasswordComponent {
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly api = inject(ApiService);
+  private readonly alerts = inject(AlertService);
 
   protected readonly loading = signal(false);
   protected readonly sent = signal(false);
@@ -51,6 +53,7 @@ export class ForgotPasswordComponent {
     try {
       await this.api.requestPasswordReset(this.form.getRawValue().email.trim());
       this.sent.set(true);
+      void this.alerts.success('Check your email', 'If the address has an account, a reset link is on its way. It expires soon, so use it right away.');
     } catch (err) {
       this.error.set(errorMessage(err));
     } finally {

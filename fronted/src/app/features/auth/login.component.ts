@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { AlertService } from '../../core/alert.service';
 import { AuthService } from '../../core/auth.service';
 import { errorMessage } from '../../core/graphql.service';
 import { homeFor } from '../../core/guards';
@@ -60,6 +61,7 @@ export class LoginComponent {
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly alerts = inject(AlertService);
 
   /** Bound from the `returnUrl` query parameter. */
   readonly returnUrl = input<string>();
@@ -84,8 +86,11 @@ export class LoginComponent {
       const target = this.returnUrl();
       // Only follow same-app paths to avoid open redirects.
       await this.router.navigateByUrl(target?.startsWith('/') && !target.startsWith('//') ? target : homeFor(user.role));
+      void this.alerts.success('Signed in', `Welcome back, ${user.fullName?.split(' ')[0] ?? 'friend'}.`, 'Continue', 2500);
     } catch (err) {
-      this.error.set(errorMessage(err, 'We could not sign you in. Please try again.'));
+      const msg = errorMessage(err, 'We could not sign you in. Please try again.');
+      this.error.set(msg);
+      void this.alerts.error('Could not sign in', msg, 'Try again');
     } finally {
       this.loading.set(false);
     }

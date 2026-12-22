@@ -257,7 +257,9 @@ export class ShellComponent {
 
   protected async signOut(): Promise<void> {
     const ok = await this.alerts.confirm({ title: 'Sign out?', text: 'You will need to sign in again to report or follow an incident.', confirmText: 'Sign out' });
-    if (ok) this.auth.logout();
+    if (!ok) return;
+    this.auth.logout();
+    void this.alerts.success('Signed out', 'You have been signed out safely. See you soon.', 'OK', 2500);
   }
 
   protected readonly userInitials = computed(() => initials(this.auth.user()?.fullName ?? ''));
