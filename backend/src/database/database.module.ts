@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { LIMITS } from '../common/limits.js';
 
 @Module({
   imports: [
@@ -19,7 +20,14 @@ import { TypeOrmModule } from '@nestjs/typeorm';
           // Neon suspends idle databases: give the first connection time to wake it.
           retryAttempts: 8,
           retryDelay: 3000,
-          extra: { max: 10, connectionTimeoutMillis: 15000, idleTimeoutMillis: 30000 },
+          extra: {
+            max: 10,
+            connectionTimeoutMillis: 15000,
+            idleTimeoutMillis: 30000,
+            // Stop runaway queries from tying up the database.
+            statement_timeout: LIMITS.dbStatementTimeoutMs,
+            query_timeout: LIMITS.dbStatementTimeoutMs + 2000,
+          },
         };
       },
     }),

@@ -17,6 +17,8 @@ import {
   UpdateResponseStatusInput,
 } from './emergency.inputs.js';
 import { EmergenciesService } from './emergencies.service.js';
+import { RateLimit } from '../common/rate-limit.js';
+import { LIMITS } from '../common/limits.js';
 
 /** The system administrator manages the system and cannot raise emergencies. */
 const REPORTING_ROLES = Object.values(Role).filter((r) => r !== Role.ADMIN);
@@ -37,6 +39,7 @@ export class EmergenciesResolver {
     return this.emergencies.getForUser(user, id);
   }
 
+  @RateLimit('search', LIMITS.searchesPerMinute, 60)
   @Roles(...MANAGER_ROLES)
   @Query(() => EmergencyPage, { name: 'emergencies' })
   listEmergencies(@Args('filter', { nullable: true }) filter?: EmergencyFilterInput) {
@@ -68,6 +71,7 @@ export class EmergenciesResolver {
     return this.emergencies.deleteMine(user, id);
   }
 
+  @RateLimit('report', LIMITS.reportsPerHour, 3600)
   @Roles(...REPORTING_ROLES)
   @Mutation(() => Emergency)
   createEmergency(@CurrentUser() user: AuthUser, @Args('input') input: CreateEmergencyInput) {
@@ -123,6 +127,7 @@ export class EmergenciesResolver {
 
   // ---- Communication ----------------------------------------------------
 
+  @RateLimit('message', LIMITS.messagesPerMinute, 60)
   @Mutation(() => IncidentMessage)
   postIncidentMessage(@CurrentUser() user: AuthUser, @Args('input') input: PostMessageInput) {
     return this.emergencies.postMessage(user, input);

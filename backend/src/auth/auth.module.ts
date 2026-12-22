@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AuditModule } from '../audit/audit.js';
@@ -9,6 +9,8 @@ import { UsersModule } from '../users/users.module.js';
 import { AuthResolver } from './auth.resolver.js';
 import { GeoModule } from '../geo/geo.js';
 import { AuthService } from './auth.service.js';
+import { LIMITS } from '../common/limits.js';
+import { AccountRateGuard, ConcurrencyInterceptor, RateLimitService } from '../common/rate-limit.js';
 import { GqlThrottlerGuard, JwtAuthGuard, RolesGuard } from './guards.js';
 
 @Module({
@@ -17,7 +19,7 @@ import { GqlThrottlerGuard, JwtAuthGuard, RolesGuard } from './guards.js';
     AuditModule,
     DevicesModule,
     GeoModule,
-    ThrottlerModule.forRoot({ throttlers: [{ ttl: 60_000, limit: 300 }] }),
+    ThrottlerModule.forRoot({ throttlers: [{ ttl: 60_000, limit: LIMITS.ipPerMinute }] }),
     JwtModule.registerAsync({
       global: true,
       inject: [ConfigService],
@@ -34,7 +36,10 @@ import { GqlThrottlerGuard, JwtAuthGuard, RolesGuard } from './guards.js';
     { provide: APP_GUARD, useClass: GqlThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
+    { provide: APP_GUARD, useClass: AccountRateGuard },
+    { provide: APP_INTERCEPTOR, useClass: ConcurrencyInterceptor },
+    RateLimitService,
   ],
-  exports: [AuthService],
+  exports: [AuthService, RateLimitService],
 })
 export class AuthModule {}

@@ -9,6 +9,8 @@ import { RealtimeModule } from '../realtime/realtime.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { Announcement, Notification } from './notification.entities.js';
 import { NotificationsService } from './notifications.service.js';
+import { RateLimit } from '../common/rate-limit.js';
+import { LIMITS } from '../common/limits.js';
 
 @ObjectType()
 export class NotificationPage {
@@ -82,6 +84,7 @@ export class NotificationsResolver {
   }
 
   /** Emergency personnel only. */
+  @RateLimit('broadcast', LIMITS.broadcastsPerMinute, 60)
   @Roles(...MANAGER_ROLES, Role.SECURITY_OFFICER)
   @Mutation(() => Announcement)
   async broadcastAnnouncement(@CurrentUser() user: AuthUser, @Args('input') input: AnnouncementInput) {

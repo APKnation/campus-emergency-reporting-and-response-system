@@ -14,6 +14,8 @@ import {
   UsersFilterInput,
 } from './user.inputs.js';
 import { UsersService } from './users.service.js';
+import { RateLimit } from '../common/rate-limit.js';
+import { LIMITS } from '../common/limits.js';
 
 @Resolver(() => User)
 export class UsersResolver {
@@ -27,6 +29,7 @@ export class UsersResolver {
     return this.users.getById(user.id);
   }
 
+  @RateLimit('search', LIMITS.searchesPerMinute, 60)
   @Roles(Role.ADMIN)
   @Query(() => UserPage, { name: 'users' })
   listUsers(@Args('filter', { nullable: true }) filter?: UsersFilterInput) {
@@ -45,6 +48,7 @@ export class UsersResolver {
     return this.users.updateProfile(user.id, input);
   }
 
+  @RateLimit('password-change', 5, 300)
   @Mutation(() => Boolean)
   async changeMyPassword(@CurrentUser() user: AuthUser, @Args('input') input: ChangePasswordInput) {
     const record = await this.users.findByIdWithSecret(user.id);

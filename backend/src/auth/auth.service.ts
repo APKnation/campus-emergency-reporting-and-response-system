@@ -1,8 +1,9 @@
-import { BadRequestException, ForbiddenException, HttpException, HttpStatus, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { AuditService } from '../audit/audit.js';
-import { CacheService } from '../redis/redis.module.js';
+import { LIMITS } from '../common/limits.js';
+import { RateLimitService, TooManyRequests } from '../common/rate-limit.js';
 import { SELF_REGISTRATION_ROLES } from '../common/enums.js';
 import { hashPassword, randomToken, sha256, verifyPassword } from '../common/password.js';
 import type { ClientContext } from '../geo/geo.js';
@@ -10,10 +11,6 @@ import { DevicesService, type DeviceInfo } from '../devices/devices.js';
 import { MailService } from '../mail/mail.js';
 import { UsersService } from '../users/users.service.js';
 import type { AuthPayload, LoginInput, RegisterInput } from './auth.dto.js';
-
-/** Failed sign-ins allowed per email and network address before a temporary lock. */
-const MAX_FAILED_LOGINS = 5;
-const LOCK_SECONDS = 15 * 60;
 
 const RESET_TTL_MS = 60 * 60 * 1000;
 // Pre-computed hash used to keep login timing uniform for unknown emails.
@@ -31,7 +28,7 @@ export class AuthService {
     private readonly config: ConfigService,
     private readonly devices: DevicesService,
     private readonly mail: MailService,
-    private readonly cache: CacheService,
+    private readonly limiter: RateLimitService,
   ) {}
 
   async register(input: RegisterInput, device: DeviceInfo = {}, client: ClientContext | null = null): Promise<AuthPayload> {
@@ -58,17 +55,16 @@ export class AuthService {
 
   async login(input: LoginInput, device: DeviceInfo = {}, client: ClientContext | null = null): Promise<AuthPayload> {
     const failKey = `login:fail:${input.email.trim().toLowerCase()}:${client?.ip ?? 'unknown'}`;
-    const failed = (await this.cache.get<number>(failKey)) ?? 0;
-    if (failed >= MAX_FAILED_LOGINS) {
-      throw new HttpException(
-        `Too many failed sign-in attempts. Try again in ${Math.ceil(LOCK_SECONDS / 60)} minutes.`,
-        HttpStatus.TOO_MANY_REQUESTS,
+    if ((await this.limiter.current(failKey)) >= LIMITS.loginMaxFailures) {
+      throw new TooManyRequests(
+        `Too many failed sign-in attempts. Try again in ${Math.ceil(LIMITS.loginLockSeconds / 60)} minutes.`,
+        LIMITS.loginLockSeconds,
       );
     }
     const record = await this.users.findByEmailWithSecret(input.email);
     const valid = await verifyPassword(input.password, record?.passwordHash ?? DUMMY_HASH);
     if (!record || !valid) {
-      await this.cache.set(failKey, failed + 1, LOCK_SECONDS);
+      await this.limiter.increment(failKey, LIMITS.loginLockSeconds);
       await this.audit.log({
         actor: record ? { id: record.id, email: record.email } : null,
         action: 'auth.login_failed',
@@ -79,7 +75,7 @@ export class AuthService {
       });
       throw new UnauthorizedException('Invalid email or password');
     }
-    await this.cache.del(failKey);
+    await this.limiter.reset(failKey);
     if (!record.isActive) throw new ForbiddenException('This account has been deactivated');
 
     await this.users.touchLogin(record.id);
@@ -91,6 +87,9 @@ export class AuthService {
 
   /** Always resolves, so the response never reveals whether an email is registered. */
   async requestPasswordReset(email: string): Promise<void> {
+    // Per-address cap so one mailbox cannot be flooded with reset emails.
+    const { count } = await this.limiter.increment(`reset:${email.trim().toLowerCase()}`, 300);
+    if (count > LIMITS.resetRequestsPer5Min) return;
     const record = await this.users.findByEmailWithSecret(email);
     if (!record?.isActive) return;
     const token = randomToken();

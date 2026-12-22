@@ -11,6 +11,8 @@ import { MANAGER_ROLES } from '../common/enums.js';
 import { Emergency, EmergencyAssignment } from '../emergencies/emergency.entities.js';
 import { ACTIVE_STATUSES } from '../emergencies/status-machine.js';
 import { CacheService } from '../redis/redis.module.js';
+import { RateLimit } from '../common/rate-limit.js';
+import { LIMITS } from '../common/limits.js';
 
 const DAY = 86_400_000;
 
@@ -308,6 +310,7 @@ export class AnalyticsResolver {
     return this.analytics.summary(range);
   }
 
+  @RateLimit('export', LIMITS.exportsPerHour, 3600)
   @Roles(...MANAGER_ROLES)
   @Query(() => String, { description: 'CSV export of incidents in the range' })
   async exportEmergenciesCsv(@CurrentUser() user: AuthUser, @Args('range', { nullable: true }) range?: DateRangeInput) {

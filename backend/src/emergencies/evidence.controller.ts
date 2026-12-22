@@ -16,6 +16,7 @@ import type { Response } from 'express';
 import { rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { CurrentUser, type AuthUser } from '../common/auth.decorators.js';
+import { LIMITS } from '../common/limits.js';
 import { EmergenciesService } from './emergencies.service.js';
 import { contentMatchesMime, isInline } from './evidence.util.js';
 
@@ -34,7 +35,7 @@ export class EvidenceController {
   }
 
   @Post('emergencies/:id/evidence')
-  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @Throttle({ default: { limit: LIMITS.uploadsPerMinute, ttl: 60_000 } })
   @UseInterceptors(FileInterceptor('file'))
   async upload(
     @Param('id', ParseUUIDPipe) id: string,
