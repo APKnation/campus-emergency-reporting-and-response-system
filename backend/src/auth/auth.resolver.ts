@@ -21,6 +21,8 @@ const deviceOf = (req: any) => ({
 });
 
 const STRICT = { default: { limit: 10, ttl: 60_000 } };
+/** Sign-in: at most 5 requests per minute from one address. */
+const LOGIN_LIMIT = { default: { limit: 5, ttl: 60_000 } };
 
 @Resolver()
 export class AuthResolver {
@@ -37,7 +39,7 @@ export class AuthResolver {
   }
 
   @Public()
-  @Throttle(STRICT)
+  @Throttle(LOGIN_LIMIT)
   @Mutation(() => AuthPayload)
   login(@Args('input') input: LoginInput, @Context('req') req: unknown) {
     return this.auth.login(input, deviceOf(req), this.geo.fromRequest(req));
