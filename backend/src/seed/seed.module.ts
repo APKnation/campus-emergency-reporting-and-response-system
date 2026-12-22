@@ -1,10 +1,12 @@
 import { Injectable, Logger, Module, OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository, TypeOrmModule } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { In, Like, Repository } from 'typeorm';
 import { CampusLocation, EmergencyCategory } from '../catalog/catalog.entities.js';
 import { LocationType, Role, Severity } from '../common/enums.js';
 import { PASSWORD_PATTERN } from '../common/password.js';
+import { Emergency } from '../emergencies/emergency.entities.js';
+import { generateReference } from '../emergencies/reference.js';
 import { UsersModule } from '../users/users.module.js';
 import { UsersService } from '../users/users.service.js';
 
@@ -58,6 +60,7 @@ export class SeedService implements OnApplicationBootstrap {
   constructor(
     @InjectRepository(EmergencyCategory) private readonly categories: Repository<EmergencyCategory>,
     @InjectRepository(CampusLocation) private readonly locations: Repository<CampusLocation>,
+    @InjectRepository(Emergency) private readonly emergencies: Repository<Emergency>,
     private readonly users: UsersService,
     private readonly config: ConfigService,
   ) {}
@@ -66,6 +69,31 @@ export class SeedService implements OnApplicationBootstrap {
     // Each step is independent: a failure in one must never stop the administrator from being created.
     await this.step('catalogue', () => this.seedCatalogue());
     await this.step('administrator', () => this.seedAdmin());
+    await this.step('references', () => this.shortenReferences());
+  }
+
+  /** Reports created before short references (EM-261221-7WHLSA) get a new number, once. */
+  private async shortenReferences(): Promise<void> {
+    const old = await this.emergencies.find({ where: { reference: Like('EM-%') }, select: { id: true, reference: true } });
+    for (const { id, reference } of old) {
+      for (let attempt = 0; attempt < 12; attempt++) {
+        const next = generateReference(attempt);
+        try {
+          await this.emergencies
+            .createQueryBuilder()
+            .update()
+            // Keep `updatedAt`: renumbering is not activity on the incident.
+            .set({ reference: next, updatedAt: () => '"updatedAt"' })
+            .where('id = :id', { id })
+            .execute();
+          this.logger.log(`Reference ${reference} is now ${next}`);
+          break;
+        } catch (err) {
+          // 23505 = unique_violation: the number is taken, try another.
+          if ((err as { code?: string }).code !== '23505' || attempt === 11) throw err;
+        }
+      }
+    }
   }
 
   private async step(name: string, run: () => Promise<void>): Promise<void> {
@@ -104,7 +132,7 @@ export class SeedService implements OnApplicationBootstrap {
 }
 
 @Module({
-  imports: [TypeOrmModule.forFeature([EmergencyCategory, CampusLocation]), UsersModule],
+  imports: [TypeOrmModule.forFeature([EmergencyCategory, CampusLocation, Emergency]), UsersModule],
   providers: [SeedService],
 })
 export class SeedModule {}
