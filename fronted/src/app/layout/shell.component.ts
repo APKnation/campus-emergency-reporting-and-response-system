@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet, NavigationEnd } from '@angular/router';
+import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { OfflineQueueService } from '../core/offline-queue.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
@@ -80,6 +80,10 @@ const NAV: { heading: string | null; items: NavItem[] }[] = [
   host: { '(document:click)': 'onDocumentClick($event)', '(document:keydown.escape)': 'closeMenus()' },
   template: `
     <a href="#main" class="sr-only z-[70] rounded bg-white px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
+
+    @if (navigating()) {
+      <div class="fixed inset-x-0 top-0 z-[55] h-1 animate-pulse bg-accent-500" role="progressbar" aria-label="Loading page"></div>
+    }
 
     <!-- Sidebar -->
     @if (menuOpen()) {
@@ -247,6 +251,14 @@ export class ShellComponent {
       map((e) => e.urlAfterRedirects),
     ),
     { initialValue: this.router.url },
+  );
+  /** True from the click until the next page is ready, so a click is never silent. */
+  protected readonly navigating = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationStart || e instanceof NavigationEnd || e instanceof NavigationCancel || e instanceof NavigationError),
+      map((e) => e instanceof NavigationStart),
+    ),
+    { initialValue: false },
   );
   protected readonly onReportPage = computed(() => this.url().startsWith('/report/new'));
 
