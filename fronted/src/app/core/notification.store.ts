@@ -1,4 +1,4 @@
-import { Injectable, effect, inject, signal, untracked } from '@angular/core';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiService } from './api.service';
 import { AuthService } from './auth.service';
@@ -18,6 +18,13 @@ export class NotificationStore {
   readonly unread = signal(0);
   readonly loading = signal(false);
   readonly announcements = signal<Announcement[]>([]);
+  /** When this user last opened the Announcements page (kept per browser). */
+  private readonly seenAt = signal('');
+  readonly unreadAnnouncements = computed(() => {
+    const seen = this.seenAt();
+    const me = this.auth.user()?.fullName;
+    return this.announcements().filter((a) => a.createdAt > seen && a.authorName !== me).length;
+  });
   /** Latest critical alert shown in the banner until dismissed. */
   readonly alert = signal<{ title: string; body: string; emergencyId: string | null } | null>(null);
 
@@ -25,8 +32,10 @@ export class NotificationStore {
     effect(() => {
       const user = this.auth.user();
       untracked(() => {
-        if (user) void this.refresh();
-        else this.reset();
+        if (user) {
+          this.seenAt.set(this.readSeen(user.id));
+          void this.refresh();
+        } else this.reset();
       });
     });
 
@@ -41,8 +50,8 @@ export class NotificationStore {
     });
 
     this.realtime.announcement$.pipe(takeUntilDestroyed()).subscribe((a) => {
-      this.announcements.update((list) => [a, ...list].slice(0, 5));
-      this.toast.show(a.severity === 'CRITICAL' || a.severity === 'HIGH' ? 'alert' : 'info', a.title, a.body, { duration: 12000 });
+      this.announcements.update((list) => [a, ...list.filter((x) => x.id !== a.id)].slice(0, 50));
+      this.toast.show(a.severity === 'CRITICAL' || a.severity === 'HIGH' ? 'alert' : 'info', a.title, a.body, { duration: 12000, link: '/announcements' });
     });
 
     // After a dropped connection, pull anything we may have missed.
@@ -52,7 +61,7 @@ export class NotificationStore {
   async refresh(): Promise<void> {
     this.loading.set(true);
     try {
-      const [page, announcements] = await Promise.all([this.api.notifications(false, 40), this.api.announcements(5)]);
+      const [page, announcements] = await Promise.all([this.api.notifications(false, 40), this.api.announcements(50)]);
       this.items.set(page.items);
       this.unread.set(page.unread);
       this.announcements.set(announcements);
@@ -84,6 +93,26 @@ export class NotificationStore {
       this.toast.success('All notifications marked as read');
     } catch {
       void this.refresh();
+    }
+  }
+
+  markAnnouncementsSeen(): void {
+    const user = this.auth.user();
+    const latest = this.announcements()[0]?.createdAt;
+    if (!user || !latest || latest === this.seenAt()) return;
+    this.seenAt.set(latest);
+    try {
+      localStorage.setItem(`announcements-seen:${user.id}`, latest);
+    } catch {
+      /* private browsing: the badge returns after a reload */
+    }
+  }
+
+  private readSeen(userId: string): string {
+    try {
+      return localStorage.getItem(`announcements-seen:${userId}`) ?? '';
+    } catch {
+      return '';
     }
   }
 

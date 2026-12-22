@@ -65,6 +65,7 @@ import { SeverityBadgeComponent } from '../../shared/badges.component';
             <div class="min-w-0"><p class="flex items-center gap-2 font-medium">{{ a.title }} <app-severity-badge [value]="a.severity" /></p><p class="mt-0.5 text-sm text-slate-700">{{ a.body }}</p></div>
           </div>
         }
+        <a routerLink="/announcements" class="text-sm font-medium text-brand-700 hover:underline">All announcements</a>
       </section>
     }
 
@@ -127,7 +128,7 @@ export class HomeComponent {
 
   protected readonly items = signal<Emergency[]>([]);
   protected readonly loading = signal(true);
-  protected readonly announcements = this.store.announcements;
+  protected readonly announcements = computed(() => this.store.announcements().slice(0, 3));
   protected readonly isDesk = computed(() => this.auth.hasRole('ADMIN', 'EMERGENCY_COORDINATOR'));
   protected readonly firstName = computed(() => this.auth.user()?.fullName.split(' ')[0] ?? '');
   protected readonly unread = this.store.unread;

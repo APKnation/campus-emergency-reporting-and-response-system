@@ -39,6 +39,7 @@ export const routes: Routes = [
       { path: 'assignments', title: 'My assignments', canActivate: [roleGuard('SECURITY_OFFICER')], loadComponent: () => import('./features/assignments/assignments.component').then((m) => m.AssignmentsComponent) },
       { path: 'map', title: 'Campus map', loadComponent: () => import('./features/map/map-page.component').then((m) => m.MapPageComponent) },
       { path: 'notifications', title: 'Notifications', loadComponent: () => import('./features/notifications/notifications.component').then((m) => m.NotificationsComponent) },
+      { path: 'announcements', title: 'Announcements', loadComponent: () => import('./features/announcements/announcements.component').then((m) => m.AnnouncementsComponent) },
       { path: 'broadcast', title: 'Broadcast alert', canActivate: [roleGuard(...DESK, 'SECURITY_OFFICER')], loadComponent: () => import('./features/notifications/broadcast.component').then((m) => m.BroadcastComponent) },
       { path: 'analytics', title: 'Analytics', canActivate: [roleGuard(...DESK)], loadComponent: () => import('./features/analytics/analytics.component').then((m) => m.AnalyticsComponent) },
       { path: 'contacts', title: 'Emergency contacts', loadComponent: () => import('./features/contacts/contacts.component').then((m) => m.ContactsComponent) },

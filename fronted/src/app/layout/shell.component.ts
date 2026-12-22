@@ -35,6 +35,7 @@ const NAV: { heading: string | null; items: NavItem[] }[] = [
       { label: 'My assignments', icon: 'clipboard', link: '/assignments', roles: ['SECURITY_OFFICER'] },
       { label: 'Campus map', icon: 'map', link: '/map' },
       { label: 'Notifications', icon: 'bell', link: '/notifications' },
+      { label: 'Announcements', icon: 'megaphone', link: '/announcements' },
     ],
   },
   {
@@ -123,6 +124,9 @@ const NAV: { heading: string | null; items: NavItem[] }[] = [
                     <span class="flex-1">{{ item.label }}</span>
                     @if (item.link === '/notifications' && store.unread() > 0) {
                       <span class="rounded-full bg-accent-500 px-1.5 py-px text-[11px] leading-4 font-semibold text-ink">{{ store.unread() }}</span>
+                    }
+                    @if (item.link === '/announcements' && store.unreadAnnouncements() > 0) {
+                      <span class="rounded-full bg-accent-500 px-1.5 py-px text-[11px] leading-4 font-semibold text-ink">{{ store.unreadAnnouncements() }}</span>
                     }
                   </a>
                 </li>

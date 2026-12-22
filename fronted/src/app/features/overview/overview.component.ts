@@ -1,3 +1,4 @@
+import { NotificationStore } from '../../core/notification.store';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -40,6 +41,19 @@ interface QuickLink {
         <p class="min-w-0 flex-1">Some figures could not be loaded: {{ error() }}</p>
         <button type="button" class="btn-secondary btn-sm" (click)="load()">Try again</button>
       </div>
+    }
+    @if (latestAnnouncements().length) {
+      <section class="card card-pad mb-4" aria-label="Announcements">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="flex items-center gap-2 text-base font-semibold"><app-icon name="megaphone" class="size-5 text-brand-700" /> Latest announcements</h2>
+          <a routerLink="/announcements" class="text-sm font-medium text-brand-700 hover:underline">View all</a>
+        </div>
+        <ul class="mt-2 divide-y divide-line">
+          @for (a of latestAnnouncements(); track a.id) {
+            <li class="py-2 text-sm"><span class="font-medium">{{ a.title }}</span> <span class="text-slate-600">· {{ a.body }}</span></li>
+          }
+        </ul>
+      </section>
     }
     @if (true) {
       <!-- Key numbers -->
@@ -196,6 +210,8 @@ export class OverviewComponent {
   private readonly realtime = inject(RealtimeService);
   private readonly destroyRef = inject(DestroyRef);
 
+  private readonly store = inject(NotificationStore);
+  protected readonly latestAnnouncements = computed(() => this.store.announcements().slice(0, 3));
   protected readonly Math = Math;
   protected readonly data = signal<Analytics | null>(null);
   protected readonly platform = signal<PlatformStats | null>(null);
