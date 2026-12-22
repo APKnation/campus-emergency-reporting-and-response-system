@@ -131,6 +131,9 @@ export interface User {
   phone: string | null;
   identifier: string | null;
   avatar?: string | null;
+  locationName?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
   role: Role;
   isActive: boolean;
   teamId: string | null;

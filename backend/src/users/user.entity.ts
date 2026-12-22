@@ -1,4 +1,4 @@
-import { Field, ID, ObjectType } from '@nestjs/graphql';
+import { Field, Float, ID, ObjectType } from '@nestjs/graphql';
 import {
   Column,
   CreateDateColumn,
@@ -49,6 +49,23 @@ export class User {
   @Field(() => String, { nullable: true })
   @Column({ type: 'text', nullable: true })
   avatar: string | null;
+
+  /** Where the user says they are (set at registration or from the profile page). */
+  @Field(() => String, { nullable: true })
+  @Column({ type: 'varchar', length: 200, nullable: true })
+  locationName: string | null;
+
+  @Field(() => Float, { nullable: true })
+  @Column({ type: 'double precision', nullable: true })
+  latitude: number | null;
+
+  @Field(() => Float, { nullable: true })
+  @Column({ type: 'double precision', nullable: true })
+  longitude: number | null;
+
+  @Field(() => Date, { nullable: true })
+  @Column({ type: 'timestamptz', nullable: true })
+  locationUpdatedAt: Date | null;
 
   @Field()
   @Column({ default: true })

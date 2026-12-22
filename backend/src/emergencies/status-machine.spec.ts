@@ -31,9 +31,9 @@ describe('status machine', () => {
 });
 
 describe('incident reference', () => {
-  it('is readable and effectively unique', () => {
-    const refs = new Set(Array.from({ length: 2000 }, () => generateReference(new Date('2026-12-21T00:00:00Z'))));
-    expect(refs.size).toBe(2000);
-    for (const ref of refs) expect(ref).toMatch(/^EM-261221-[A-HJ-NP-Z2-9]{6}$/);
+  it('is a short numeric code that grows after repeated clashes', () => {
+    for (let i = 0; i < 200; i++) expect(generateReference()).toMatch(/^\d{4}$/);
+    expect(generateReference(6)).toMatch(/^\d{5}$/);
+    expect(generateReference(12)).toMatch(/^\d{6}$/);
   });
 });

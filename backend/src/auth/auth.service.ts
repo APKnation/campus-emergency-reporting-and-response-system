@@ -33,8 +33,19 @@ export class AuthService {
       throw new ForbiddenException('This role can only be granted by an administrator');
     }
     const created = await this.users.create({ ...input, phone: input.phone, identifier: input.identifier });
+    // A location the user chose themselves is more exact than the IP-based estimate.
+    const gps = typeof input.latitude === 'number' && typeof input.longitude === 'number';
+    const origin: ClientContext | null = gps
+      ? {
+          ip: client?.ip ?? null,
+          userAgent: client?.userAgent ?? null,
+          latitude: input.latitude!,
+          longitude: input.longitude!,
+          location: input.locationName?.trim() || client?.location || null,
+        }
+      : client;
     const user = await this.users.getById(created.id);
-    await this.audit.log({ actor: user, action: 'auth.registered', entity: 'User', entityId: user.id, client });
+    await this.audit.log({ actor: user, action: 'auth.registered', entity: 'User', entityId: user.id, details: { locationSource: gps ? 'user-selected' : 'ip-estimate' }, client: origin });
     await this.devices.record(user.id, device);
     return this.issue(user);
   }

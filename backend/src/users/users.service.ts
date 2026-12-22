@@ -17,6 +17,17 @@ import {
 
 export const normalizeEmail = (email: string): string => email.trim().toLowerCase();
 
+/** Both coordinates are required together; anything else is ignored. */
+function locationFields(d: { latitude?: number | null; longitude?: number | null; locationName?: string | null }) {
+  if (typeof d.latitude !== 'number' || typeof d.longitude !== 'number') return {};
+  return {
+    latitude: d.latitude,
+    longitude: d.longitude,
+    locationName: d.locationName?.trim() || `${d.latitude.toFixed(4)}, ${d.longitude.toFixed(4)}`,
+    locationUpdatedAt: new Date(),
+  };
+}
+
 @Injectable()
 export class UsersService {
   constructor(@InjectRepository(User) private readonly repo: Repository<User>) {}
@@ -60,6 +71,9 @@ export class UsersService {
     phone?: string | null;
     identifier?: string | null;
     teamId?: string | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    locationName?: string | null;
   }): Promise<User> {
     const email = normalizeEmail(data.email);
     if (await this.repo.exists({ where: { email } })) {
@@ -73,6 +87,7 @@ export class UsersService {
       phone: data.phone ?? null,
       identifier: data.identifier ?? null,
       teamId: data.teamId ?? null,
+      ...locationFields(data),
     });
     return this.repo.save(user);
   }
@@ -87,6 +102,7 @@ export class UsersService {
     if (input.phone !== undefined) user.phone = input.phone || null;
     if (input.identifier !== undefined) user.identifier = input.identifier || null;
     if (input.avatar !== undefined) user.avatar = input.avatar || null;
+    Object.assign(user, input.latitude !== undefined || input.longitude !== undefined ? locationFields(input) : {});
     await this.repo.save(user);
     return this.getById(userId);
   }

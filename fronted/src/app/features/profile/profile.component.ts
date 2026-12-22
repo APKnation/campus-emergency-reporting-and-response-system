@@ -14,10 +14,11 @@ import { matchValidator } from '../auth/register.component';
 import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
 import { PASSWORD_HINT, PASSWORD_PLACEHOLDER, passwordValidator } from '../../shared/password';
 import { PHONE_PLACEHOLDER, phoneValidator } from '../../shared/phone';
+import { LocationPickerComponent, UserLocation } from '../../shared/location-picker.component';
 
 @Component({
   selector: 'app-profile',
-  imports: [ReactiveFormsModule, FormFeedbackDirective, PageHeaderComponent, FieldErrorComponent, IconComponent],
+  imports: [ReactiveFormsModule, FormFeedbackDirective, PageHeaderComponent, FieldErrorComponent, IconComponent, LocationPickerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header title="My profile" [subtitle]="roleLabel() + ' · ' + auth.user()?.email" />
@@ -50,6 +51,15 @@ import { PHONE_PLACEHOLDER, phoneValidator } from '../../shared/phone';
         <div><label class="label" for="fn">Full name</label><input id="fn" class="input" formControlName="fullName" autocomplete="name" /><app-field-error [control]="profile.controls.fullName" /></div>
         <div><label class="label" for="ph">Phone</label><input id="ph" class="input" formControlName="phone" type="tel" autocomplete="tel" [placeholder]="phonePlaceholder" /><app-field-error [control]="profile.controls.phone" /><p class="hint">Shared with responders handling your reports.</p></div>
         <div><label class="label" for="id">Student / staff ID</label><input id="id" class="input" formControlName="identifier" /><app-field-error [control]="profile.controls.identifier" /></div>
+        <div>
+          <span class="label">My location</span>
+          @if (!auth.user()?.latitude && !location()) {
+            <p class="mb-2 flex gap-2 rounded-md border border-alert-200 bg-alert-50 p-3 text-sm text-alert-700" role="status"><app-icon name="alert" class="mt-0.5 size-4 shrink-0" /> You have not set your location yet. Add it so responders know where to find you.</p>
+          } @else if (!location() && auth.user()?.locationName) {
+            <p class="mb-2 text-sm text-muted">Saved: {{ auth.user()?.locationName }}</p>
+          }
+          <app-location-picker [(value)]="location" />
+        </div>
         <button type="submit" class="btn-primary" [disabled]="savingProfile()" [class.is-loading]="savingProfile()">{{ savingProfile() ? 'Saving…' : 'Save changes' }}</button>
       </form>
 
@@ -73,6 +83,7 @@ export class ProfileComponent {
   protected readonly passwordPlaceholder = PASSWORD_PLACEHOLDER;
   protected readonly phonePlaceholder = PHONE_PLACEHOLDER;
   protected readonly savingProfile = signal(false);
+  protected readonly location = signal<UserLocation | null>(null);
   protected readonly savingPassword = signal(false);
   protected readonly savingPhoto = signal(false);
   private readonly shown = signal<Record<string, boolean>>({});
@@ -107,7 +118,8 @@ export class ProfileComponent {
     this.savingProfile.set(true);
     try {
       const v = this.profile.getRawValue();
-      this.auth.user.set(await this.api.updateMyProfile({ fullName: v.fullName.trim(), phone: v.phone.trim() || undefined, identifier: v.identifier.trim() || undefined }));
+      this.auth.user.set(await this.api.updateMyProfile({ fullName: v.fullName.trim(), phone: v.phone.trim() || undefined, identifier: v.identifier.trim() || undefined, ...(this.location() ? { latitude: this.location()!.latitude, longitude: this.location()!.longitude, locationName: this.location()!.name } : {}) }));
+      this.location.set(null);
       this.toast.success('Profile updated');
     } catch (err) {
       this.toast.error('Could not save', errorMessage(err));

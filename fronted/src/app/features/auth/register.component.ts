@@ -8,6 +8,7 @@ import { ROLE_LABEL, SELF_REGISTRATION_ROLES } from '../../core/models';
 import { AlertService } from '../../core/alert.service';
 import { FieldErrorComponent } from '../../shared/field-error.component';
 import { IconComponent } from '../../shared/icon.component';
+import { LocationPickerComponent, UserLocation } from '../../shared/location-picker.component';
 
 export function matchValidator(other: string) {
   return (control: AbstractControl): ValidationErrors | null => {
@@ -21,7 +22,7 @@ import { PHONE_PLACEHOLDER, phoneValidator } from '../../shared/phone';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, FormFeedbackDirective, RouterLink, FieldErrorComponent, IconComponent],
+  imports: [ReactiveFormsModule, FormFeedbackDirective, RouterLink, FieldErrorComponent, IconComponent, LocationPickerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="text-3xl font-bold text-ink">Create your account</h1>
@@ -60,6 +61,14 @@ import { PHONE_PLACEHOLDER, phoneValidator } from '../../shared/phone';
         <app-field-error [control]="form.controls.phone" />
       </div>
 
+      <div>
+        <span class="label">Your current location</span>
+        <app-location-picker [(value)]="location" />
+        @if (locationMissing()) {
+          <p class="mt-1 text-sm text-alert-700" role="alert">Please share or choose your current location so responders know where to find you.</p>
+        }
+      </div>
+
       <div class="grid gap-5 sm:grid-cols-2">
         <div>
           <label class="label" for="password">Password</label>
@@ -93,6 +102,8 @@ export class RegisterComponent {
   protected readonly roleLabel = ROLE_LABEL;
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly location = signal<UserLocation | null>(null);
+  protected readonly locationMissing = signal(false);
 
   protected readonly form = this.fb.group({
     fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120)]],
@@ -111,7 +122,9 @@ export class RegisterComponent {
 
   protected async submit(): Promise<void> {
     this.form.markAllAsTouched();
-    if (this.form.invalid || this.loading()) return;
+    const loc = this.location();
+    this.locationMissing.set(!loc);
+    if (this.form.invalid || !loc || this.loading()) return;
     this.loading.set(true);
     this.error.set(null);
     try {
@@ -123,6 +136,9 @@ export class RegisterComponent {
         role: v.role,
         phone: v.phone.trim() || undefined,
         identifier: v.identifier.trim() || undefined,
+        latitude: loc.latitude,
+        longitude: loc.longitude,
+        locationName: loc.name,
       });
       await this.router.navigateByUrl(homeFor(user.role));
       void this.alerts.success('Account created', 'Your account is ready. You can now report and follow incidents.', 'Get started');

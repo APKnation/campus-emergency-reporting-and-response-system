@@ -25,7 +25,7 @@ import {
   User,
 } from './models';
 
-const USER_FIELDS = `id email fullName phone identifier avatar role isActive teamId lastLoginAt createdAt team{id name}`;
+const USER_FIELDS = `id email fullName phone identifier avatar locationName latitude longitude role isActive teamId lastLoginAt createdAt team{id name}`;
 const CATEGORY_FIELDS = `id name description icon defaultSeverity kind isActive`;
 const LOCATION_FIELDS = `id name type latitude longitude description isActive`;
 const CONTACT_FIELDS = `id name department phone email sortOrder isActive`;
@@ -89,7 +89,7 @@ export class ApiService {
     );
   }
 
-  register(input: { email: string; password: string; fullName: string; role: Role; phone?: string; identifier?: string }) {
+  register(input: { email: string; password: string; fullName: string; role: Role; phone?: string; identifier?: string; latitude?: number; longitude?: number; locationName?: string }) {
     return this.call<{ accessToken: string; user: User }, 'register'>(
       `mutation($i:RegisterInput!){register(input:$i){accessToken user{${USER_FIELDS}}}}`,
       'register',
@@ -115,7 +115,7 @@ export class ApiService {
     return this.call<User, 'me'>(`{me{${USER_FIELDS}}}`, 'me');
   }
 
-  updateMyProfile(input: { fullName?: string; phone?: string; identifier?: string; avatar?: string }) {
+  updateMyProfile(input: { fullName?: string; phone?: string; identifier?: string; avatar?: string; latitude?: number; longitude?: number; locationName?: string }) {
     return this.call<User, 'updateMyProfile'>(
       `mutation($i:UpdateProfileInput!){updateMyProfile(input:$i){${USER_FIELDS}}}`,
       'updateMyProfile',

@@ -1,8 +1,9 @@
-import { Field, ID, InputType, Int, ObjectType } from '@nestjs/graphql';
+import { Field, Float, ID, InputType, Int, ObjectType } from '@nestjs/graphql';
 import {
   IsBoolean,
   IsEmail,
   IsEnum,
+  IsNumber,
   IsOptional,
   IsString,
   IsUUID,
@@ -44,6 +45,27 @@ export class UpdateProfileInput {
   @MaxLength(60000)
   @Matches(/^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)?$/, { message: 'Profile picture must be a JPEG, PNG or WebP image' })
   avatar?: string;
+
+  /** Current location chosen by the user (device GPS or a pin on the map). */
+  @Field(() => Float, { nullable: true })
+  @IsOptional()
+  @IsNumber()
+  @Min(-90)
+  @Max(90)
+  latitude?: number;
+
+  @Field(() => Float, { nullable: true })
+  @IsOptional()
+  @IsNumber()
+  @Min(-180)
+  @Max(180)
+  longitude?: number;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  locationName?: string;
 }
 
 @InputType()
