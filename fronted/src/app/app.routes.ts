@@ -10,6 +10,7 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
 
   // ---- Public ---------------------------------------------------------
+  { path: 'emergency-contacts', title: 'Emergency contacts', loadComponent: () => import('./features/contacts/contacts.component').then((m) => m.PublicContactsPageComponent) },
   {
     path: '',
     loadComponent: () => import('./layout/public-layout.component').then((m) => m.PublicLayoutComponent),
@@ -18,7 +19,6 @@ export const routes: Routes = [
       { path: 'register', canActivate: [guestGuard], title: 'Create account', loadComponent: () => import('./features/auth/register.component').then((m) => m.RegisterComponent) },
       { path: 'forgot-password', canActivate: [guestGuard], title: 'Reset password', loadComponent: () => import('./features/auth/forgot-password.component').then((m) => m.ForgotPasswordComponent) },
       { path: 'reset-password', canActivate: [guestGuard], title: 'Choose a new password', loadComponent: () => import('./features/auth/reset-password.component').then((m) => m.ResetPasswordComponent) },
-      { path: 'emergency-contacts', title: 'Emergency contacts', loadComponent: () => import('./features/contacts/contacts.component').then((m) => m.ContactsComponent) },
     ],
   },
 
