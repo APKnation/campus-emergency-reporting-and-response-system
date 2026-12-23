@@ -33,6 +33,7 @@ const NAV: { heading: string | null; items: NavItem[] }[] = [
       { label: 'Overview', icon: 'home', link: '/overview', roles: DESK },
       { label: 'Incident board', icon: 'activity', link: '/incidents', roles: DESK },
       { label: 'My assignments', icon: 'clipboard', link: '/assignments', roles: ['SECURITY_OFFICER'] },
+      { label: 'Scan QR code', icon: 'qr', link: '/scan' },
       { label: 'Campus map', icon: 'map', link: '/map' },
       { label: 'Notifications', icon: 'bell', link: '/notifications' },
       { label: 'Announcements', icon: 'megaphone', link: '/announcements' },
@@ -161,6 +162,10 @@ const NAV: { heading: string | null; items: NavItem[] }[] = [
           <app-icon name="menu" class="size-6" />
         </button>
         <span class="flex-1"></span>
+
+        <a routerLink="/scan" class="btn-ghost !px-3 text-sm" aria-label="Scan QR code">
+          <app-icon name="qr" class="size-5" /> <span class="hidden sm:inline">Scan QR</span>
+        </a>
 
         <a routerLink="/safety" class="btn-ghost !px-3 text-sm" aria-label="Safety tips">
           <app-icon name="shield" class="size-5" /> <span class="hidden sm:inline">Safety tips</span>
