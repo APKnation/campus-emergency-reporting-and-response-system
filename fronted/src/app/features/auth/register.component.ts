@@ -54,7 +54,7 @@ import { ToastService } from '../../core/toast.service';
         <div>
           <label class="label" for="identifier">Student number <span class="font-normal text-slate-400">(optional)</span></label>
           <input id="identifier" appStudentNumber class="input" formControlName="identifier" [placeholder]="studentNumberPlaceholder" />
-          <p class="hint">Format: T23-03-13143</p>
+          <p class="hint">Format: TXX-XX-XXXXX</p>
           <app-field-error [control]="form.controls.identifier" />
         </div>
       </div>

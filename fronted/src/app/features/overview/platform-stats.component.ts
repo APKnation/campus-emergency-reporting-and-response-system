@@ -13,9 +13,6 @@ type Series = 'accounts' | 'reports' | 'newDevices';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="mb-6" aria-label="Visitor statistics">
-      <div class="mb-3 flex justify-end">
-        <button type="button" class="btn-ghost btn-sm" (click)="load()">Refresh</button>
-      </div>
       @if (error()) {
         <p class="mb-3 rounded-xl border border-alert-200 bg-alert-50 p-3 text-sm text-alert-700" role="alert">{{ error() }}</p>
       }
@@ -164,7 +161,7 @@ export class PlatformStatsComponent {
     return ROLE_LABEL[r as Role] ?? r;
   }
 
-  protected async load(): Promise<void> {
+  async load(): Promise<void> {
     this.error.set(null);
     try {
       this.s.set(await this.api.platformStats());

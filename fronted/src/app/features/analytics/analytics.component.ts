@@ -1,3 +1,4 @@
+import { CardTableDirective } from '../../shared/card-table.directive';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
@@ -12,7 +13,7 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 
 @Component({
   selector: 'app-analytics',
-  imports: [FormsModule, IconComponent, PageHeaderComponent, EmptyStateComponent, DurationPipe],
+  imports: [CardTableDirective, FormsModule, IconComponent, PageHeaderComponent, EmptyStateComponent, DurationPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header title="Analytics" subtitle="Response performance and incident patterns.">
@@ -23,7 +24,7 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
       <label class="text-sm text-slate-600">From <input type="date" class="input mt-1" [ngModel]="from()" (ngModelChange)="from.set($event)" /></label>
       <label class="text-sm text-slate-600">To <input type="date" class="input mt-1" [ngModel]="to()" (ngModelChange)="to.set($event)" /></label>
       <button type="button" class="btn-primary" (click)="load()">Apply</button>
-      <div class="ml-auto flex gap-1">
+      <div class="flex flex-wrap gap-1 sm:ml-auto">
         @for (p of presets; track p.days) { <button type="button" class="btn-ghost btn-sm" (click)="preset(p.days)">{{ p.label }}</button> }
       </div>
     </div>

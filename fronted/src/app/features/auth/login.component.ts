@@ -54,7 +54,7 @@ import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
       New to the system? <a routerLink="/register" class="font-medium text-brand-700 hover:underline">Create an account</a>
     </p>
     <p class="mt-3 text-center text-[15px]">
-      <a routerLink="/emergency-contacts" class="inline-flex items-center gap-1.5 font-medium text-accent-700 hover:underline"><app-icon name="phone" class="size-4" /> Emergency contacts, no sign-in needed</a>
+      <a routerLink="/emergency-contacts" class="inline-flex items-center gap-2 text-left font-medium text-accent-700 hover:underline"><app-icon name="phone" class="size-4 shrink-0" /> Emergency contacts, no sign-in needed</a>
     </p>
   `,
 })

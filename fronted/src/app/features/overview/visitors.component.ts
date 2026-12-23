@@ -8,8 +8,10 @@ import { PlatformStatsComponent } from './platform-stats.component';
   imports: [PageHeaderComponent, PlatformStatsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header title="Visitors" subtitle="Sign-ins, accounts and the devices people use." />
-    <app-platform-stats />
+    <app-page-header title="Visitors" subtitle="Sign-ins, accounts and the devices people use.">
+      <button type="button" class="btn-ghost btn-sm" (click)="stats.load()">Refresh</button>
+    </app-page-header>
+    <app-platform-stats #stats />
   `,
 })
 export class VisitorsComponent {}

@@ -531,3 +531,68 @@
     transform: rotate(360deg);
   }
 }
+
+/* Narrow space (phones, tablets): each table row becomes a card, one labelled line per column. */
+.table-wrap {
+  container-type: inline-size;
+}
+@container (max-width: 760px) {
+  .table,
+  .table tbody,
+  .table tr {
+    display: block;
+    width: 100%;
+  }
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .table tr {
+    border-bottom: 1px solid var(--color-line);
+    padding: 0.75rem 1rem;
+  }
+  .table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .table td {
+    display: grid !important;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    justify-items: start;
+    column-gap: 0.75rem;
+    width: 100%;
+    max-width: none !important;
+    border: 0;
+    padding: 0.25rem 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .table td::before {
+    content: attr(data-label);
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+  .table td > * {
+    grid-column: 2;
+    min-width: 0;
+    max-width: 100%;
+  }
+  /* The first column is the row's title, and unlabelled cells hold buttons. */
+  .table td:first-child,
+  .table td[data-label=''] {
+    display: block !important;
+  }
+  .table td:first-child::before,
+  .table td[data-label='']::before {
+    content: none;
+  }
+  .table td .truncate {
+    white-space: normal;
+  }
+}

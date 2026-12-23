@@ -101,7 +101,7 @@ const STEPS: { status: EmergencyStatus; label: string }[] = [
           @for (s of steps; track s.status; let i = $index) {
             <li class="min-w-0" [attr.aria-current]="i === stepIndex() ? 'step' : null">
               <div class="h-1.5 rounded-full" [class]="i <= stepIndex() ? (em.status === 'REOPENED' ? 'bg-accent-500' : 'bg-brand-700') : 'bg-slate-200'"></div>
-              <p class="mt-1.5 truncate text-[11px] font-medium sm:text-xs" [class]="i <= stepIndex() ? 'text-slate-900' : 'text-slate-400'">{{ s.label }}</p>
+              <p class="mt-1.5 truncate text-[11px] font-medium max-sm:sr-only sm:text-xs" [class]="i <= stepIndex() ? 'text-slate-900' : 'text-slate-400'">{{ s.label }}</p>
             </li>
           }
         </ol>
@@ -110,7 +110,7 @@ const STEPS: { status: EmergencyStatus; label: string }[] = [
         }
       </header>
 
-      <div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div class="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <!-- Main column -->
         <div class="min-w-0 space-y-5">
           <section class="card card-pad">
@@ -161,7 +161,7 @@ const STEPS: { status: EmergencyStatus; label: string }[] = [
         </div>
 
         <!-- Side column -->
-        <aside class="space-y-5">
+        <aside class="min-w-0 space-y-5">
           <!-- Officer actions -->
           @if (myAssignment(); as mine) {
             <section class="card card-pad border-brand-300 ring-1 ring-brand-200">

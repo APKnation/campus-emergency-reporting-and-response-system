@@ -23,7 +23,7 @@ import { EmptyStateComponent, PageHeaderComponent } from '../../shared/ui.compon
     } @else {
       <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         @for (c of items(); track c.id; let first = $first) {
-          <li class="card flex flex-col p-5 transition-colors hover:border-brand-300" [class.border-alert-200]="first">
+          <li class="card flex min-w-0 flex-col p-5 transition-colors hover:border-brand-300" [class.border-alert-200]="first">
             <div class="flex items-start gap-3.5">
               <span class="flex size-12 shrink-0 items-center justify-center rounded-lg text-lg font-semibold" [class]="first ? 'bg-alert-100 text-alert-700' : 'bg-brand-50 text-brand-800'" aria-hidden="true">{{ c.name.charAt(0).toUpperCase() }}</span>
               <div class="min-w-0 flex-1">

@@ -214,8 +214,8 @@ const SEVERITY_HELP: Record<Severity, string> = {
           }
 
           <div class="sticky bottom-3 z-10 flex items-center justify-end gap-3 rounded-lg border border-line bg-white/95 p-3 backdrop-blur">
-            <a [routerLink]="editId ? '/incidents/' + editId : '/home'" class="btn-ghost">Cancel</a>
-            <button type="submit" class="btn-primary btn-lg min-w-48" [disabled]="sending()" [class.is-loading]="sending()">
+            <a [routerLink]="editId ? '/incidents/' + editId : '/home'" class="btn-ghost max-sm:!px-3">Cancel</a>
+            <button type="submit" class="btn-primary btn-lg min-w-0 flex-1 max-sm:!px-4 sm:min-w-48 sm:flex-none" [disabled]="sending()" [class.is-loading]="sending()">
               <app-icon name="send" class="size-5" /> {{ sending() ? progress() : editId ? 'Save changes' : 'Send report' }}
             </button>
           </div>

@@ -1,5 +1,6 @@
 import { AbstractControl, ValidationErrors } from '@angular/forms';
 
+export const PASSWORD_HINT = 'At least 8 characters, including a letter and a number.';
 export const PASSWORD_PLACEHOLDER = '8+ letters and numbers';
 
 /** The parts of the rule, shared by the validator and the live checklist. */

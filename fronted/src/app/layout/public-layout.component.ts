@@ -23,11 +23,11 @@ import { IconComponent } from '../shared/icon.component';
         </aside>
 
         <main class="mx-auto w-full max-w-md animate-fade-up lg:max-w-none">
-          <div class="mb-8 flex items-center justify-start gap-3.5">
-            <span class="flex size-14 items-center justify-center rounded-full bg-brand-700 text-white"><app-icon name="alert" class="size-7" /></span>
-            <span class="text-2xl font-extrabold tracking-tight text-brand-700 sm:text-3xl">Campus Emergency</span>
+          <div class="mb-6 flex items-center justify-start gap-3 sm:mb-8 sm:gap-3.5">
+            <span class="flex size-11 shrink-0 items-center sm:size-14 justify-center rounded-full bg-brand-700 text-white"><app-icon name="alert" class="size-6 sm:size-7" /></span>
+            <span class="text-xl font-extrabold tracking-tight text-brand-700 sm:text-3xl">Campus Emergency</span>
           </div>
-          <div class="relative mb-6 h-40 overflow-hidden rounded-xl lg:hidden" aria-hidden="true">
+          <div class="relative mb-6 hidden h-40 overflow-hidden rounded-xl sm:block lg:hidden" aria-hidden="true">
             <ng-container *ngTemplateOutlet="photo" />
           </div>
           <router-outlet />

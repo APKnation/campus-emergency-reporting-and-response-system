@@ -3,8 +3,8 @@ import { AbstractControl, NgControl, ValidationErrors } from '@angular/forms';
 
 /** Same rules as the server (backend/src/common/student-number.ts). */
 const PATTERN = /^T\d{2}-\d{2}-\d{5}$/;
-export const STUDENT_NUMBER_PLACEHOLDER = 'e.g. T23-03-13143';
-export const STUDENT_NUMBER_MESSAGE = 'Student number is not valid. Use the format T23-03-13143';
+export const STUDENT_NUMBER_PLACEHOLDER = 'TXX-XX-XXXXX';
+export const STUDENT_NUMBER_MESSAGE = 'Student number is not valid. Use the format TXX-XX-XXXXX';
 
 export const normalizeStudentNumber = (value: string | null | undefined): string => {
   const text = (value ?? '').trim().toUpperCase();

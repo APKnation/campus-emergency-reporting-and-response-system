@@ -1,3 +1,4 @@
+import { CardTableDirective } from '../../shared/card-table.directive';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -19,7 +20,7 @@ const LIMIT = 20;
 
 @Component({
   selector: 'app-incident-board',
-  imports: [
+  imports: [CardTableDirective, 
     DatePipe,
     FormsModule,
     IconComponent,

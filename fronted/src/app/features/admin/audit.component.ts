@@ -1,3 +1,4 @@
+import { CardTableDirective } from '../../shared/card-table.directive';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -10,7 +11,7 @@ const LIMIT = 30;
 
 @Component({
   selector: 'app-audit',
-  imports: [DatePipe, FormsModule, PageHeaderComponent, EmptyStateComponent, PagerComponent, SkeletonRowsComponent],
+  imports: [CardTableDirective, DatePipe, FormsModule, PageHeaderComponent, EmptyStateComponent, PagerComponent, SkeletonRowsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header title="Audit log" subtitle="Security-relevant actions, newest first." />
