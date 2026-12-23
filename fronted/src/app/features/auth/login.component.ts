@@ -51,7 +51,7 @@ import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
     </form>
 
     <p class="mt-6 text-center text-[15px] text-slate-600">
-      New to the system? <a routerLink="/register" class="font-medium text-brand-700 hover:underline">Create an account</a>
+      New to the system? <a routerLink="/register" class="font-bold text-brand-900 underline underline-offset-4 hover:text-brand-700">Create an account</a>
     </p>
     <p class="mt-3 text-center text-[15px]">
       <a routerLink="/emergency-contacts" class="inline-flex items-center gap-2 text-left font-medium text-accent-700 hover:underline"><app-icon name="phone" class="size-4 shrink-0" /> Emergency contacts, no sign-in needed</a>

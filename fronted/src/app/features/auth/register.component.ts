@@ -91,7 +91,7 @@ import { ToastService } from '../../core/toast.service';
       <button type="submit" class="btn-primary btn-lg w-full" [disabled]="loading()" [class.is-loading]="loading()">{{ loading() ? 'Creating account…' : 'Create account' }}</button>
     </form>
 
-    <p class="mt-6 text-center text-[15px] text-slate-600">Already registered? <a routerLink="/login" class="font-medium text-brand-700 hover:underline">Sign in</a></p>
+    <p class="mt-6 text-center text-[15px] text-slate-600">Already registered? <a routerLink="/login" class="font-bold text-brand-900 underline underline-offset-4 hover:text-brand-700">Sign in</a></p>
   `,
 })
 export class RegisterComponent {
