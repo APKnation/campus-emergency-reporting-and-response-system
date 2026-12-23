@@ -1,4 +1,4 @@
-import { Args, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Context, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { BadRequestException } from '@nestjs/common';
 import { AuditService } from '../audit/audit.js';
 import { CurrentUser, Roles, type AuthUser } from '../common/auth.decorators.js';
@@ -17,6 +17,7 @@ import { UsersService } from './users.service.js';
 import { RateLimit } from '../common/rate-limit.js';
 import { LIMITS } from '../common/limits.js';
 import { SessionsService } from '../auth/sessions.js';
+import { GeoService } from '../geo/geo.js';
 
 @Resolver(() => User)
 export class UsersResolver {
@@ -24,6 +25,7 @@ export class UsersResolver {
     private readonly users: UsersService,
     private readonly audit: AuditService,
     private readonly sessions: SessionsService,
+    private readonly geo: GeoService,
   ) {}
 
   @Query(() => User)
@@ -46,8 +48,22 @@ export class UsersResolver {
   }
 
   @Mutation(() => User)
-  updateMyProfile(@CurrentUser() user: AuthUser, @Args('input') input: UpdateProfileInput) {
-    return this.users.updateProfile(user.id, input);
+  async updateMyProfile(
+    @CurrentUser() user: AuthUser,
+    @Args('input') input: UpdateProfileInput,
+    @Context('req') req: unknown,
+  ) {
+    const updated = await this.users.updateProfile(user.id, input);
+    // Logged after saving, so the entry carries the new location.
+    await this.audit.log({
+      actor: user,
+      action: 'user.profile_updated',
+      entity: 'User',
+      entityId: user.id,
+      details: { fields: Object.entries(input).filter(([, value]) => value !== undefined).map(([name]) => name) },
+      client: this.geo.fromRequest(req),
+    });
+    return updated;
   }
 
   @RateLimit('password-change', 5, 300)

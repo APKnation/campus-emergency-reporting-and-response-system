@@ -72,7 +72,8 @@ export class LoginComponent {
   protected readonly show = signal(false);
 
   protected readonly form = this.fb.group({
-    email: ['', [Validators.required, Validators.email]],
+    // No format check here: a bad sign-in only ever says "Incorrect credentials".
+    email: ['', [Validators.required]],
     password: ['', [Validators.required]],
   });
 

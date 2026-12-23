@@ -7,11 +7,12 @@ import { AlertService } from '../../core/alert.service';
 import { FieldErrorComponent } from '../../shared/field-error.component';
 import { matchValidator } from './register.component';
 import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
-import { PASSWORD_HINT, PASSWORD_PLACEHOLDER, passwordValidator } from '../../shared/password';
+import { PASSWORD_PLACEHOLDER, passwordValidator } from '../../shared/password';
+import { PasswordChecklistComponent } from '../../shared/password-checklist.component';
 
 @Component({
   selector: 'app-reset-password',
-  imports: [ReactiveFormsModule, FormFeedbackDirective, RouterLink, FieldErrorComponent],
+  imports: [ReactiveFormsModule, FormFeedbackDirective, RouterLink, FieldErrorComponent, PasswordChecklistComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="text-2xl font-semibold text-slate-900">Choose a new password</h1>
@@ -27,7 +28,7 @@ import { PASSWORD_HINT, PASSWORD_PLACEHOLDER, passwordValidator } from '../../sh
         <div>
           <label class="label" for="password">New password</label>
           <input id="password" class="input" type="password" formControlName="password" autocomplete="new-password" [placeholder]="passwordPlaceholder" />
-          <p class="hint">{{ passwordHint }}</p>
+          <app-password-checklist class="mt-1.5 block" [control]="form.controls.password" />
           <app-field-error [control]="form.controls.password" />
         </div>
         <div>
@@ -46,7 +47,6 @@ export class ResetPasswordComponent {
   private readonly router = inject(Router);
   private readonly alerts = inject(AlertService);
 
-  protected readonly passwordHint = PASSWORD_HINT;
   protected readonly passwordPlaceholder = PASSWORD_PLACEHOLDER;
 
   /** Bound from the `token` query parameter. */

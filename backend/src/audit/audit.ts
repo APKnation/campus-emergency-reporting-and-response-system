@@ -5,6 +5,7 @@ import { Max, Min, IsOptional, IsString } from 'class-validator';
 import { Column, CreateDateColumn, Entity, ILike, Index, PrimaryGeneratedColumn, Repository } from 'typeorm';
 import { Roles } from '../common/auth.decorators.js';
 import { Role } from '../common/enums.js';
+import { User } from '../users/user.entity.js';
 import type { ClientContext } from '../geo/geo.js';
 
 @ObjectType()
@@ -34,7 +35,7 @@ export class AuditLog {
   @Column({ type: 'varchar', length: 64, nullable: true })
   entityId: string | null;
 
-  /** Where the action came from (IP-based, approximate). */
+  /** Where the actor was: the location they saved, otherwise an estimate from the IP. */
   @Field(() => String, { nullable: true })
   @Column({ type: 'varchar', length: 64, nullable: true })
   ip: string | null;
@@ -102,15 +103,22 @@ export interface AuditEntry {
   client?: ClientContext | null;
 }
 
+/** Anyone can trigger these for someone else's account, so only the request's own origin is recorded. */
+const UNVERIFIED_ACTIONS = new Set(['auth.login_failed', 'auth.reset_requested']);
+
 @Injectable()
 export class AuditService {
   private readonly logger = new Logger(AuditService.name);
 
-  constructor(@InjectRepository(AuditLog) private readonly repo: Repository<AuditLog>) {}
+  constructor(
+    @InjectRepository(AuditLog) private readonly repo: Repository<AuditLog>,
+    @InjectRepository(User) private readonly users: Repository<User>,
+  ) {}
 
   /** Audit logging must never break the business operation that triggered it. */
   async log(entry: AuditEntry): Promise<void> {
     try {
+      const place = (await this.savedPlace(entry)) ?? entry.client;
       await this.repo.insert({
         actorId: entry.actor?.id ?? null,
         actorEmail: entry.actor?.email ?? null,
@@ -119,14 +127,26 @@ export class AuditService {
         entityId: entry.entityId ?? null,
         details: entry.details ? JSON.stringify(entry.details) : null,
         ip: entry.client?.ip ?? null,
-        location: entry.client?.location ?? null,
-        latitude: entry.client?.latitude ?? null,
-        longitude: entry.client?.longitude ?? null,
+        location: place?.location ?? null,
+        latitude: place?.latitude ?? null,
+        longitude: place?.longitude ?? null,
         userAgent: entry.client?.userAgent ?? null,
       });
     } catch (err) {
       this.logger.error(`failed to write audit log: ${(err as Error).message}`);
     }
+  }
+
+  /** The location the actor chose at registration or on their profile, as it is right now. */
+  private async savedPlace({ actor, action }: AuditEntry) {
+    if (!actor || UNVERIFIED_ACTIONS.has(action)) return null;
+    const user = await this.users.findOne({
+      where: { id: actor.id },
+      select: { id: true, locationName: true, latitude: true, longitude: true },
+    });
+    if (user?.latitude == null || user.longitude == null) return null;
+    const location = user.locationName ?? `${user.latitude.toFixed(5)}, ${user.longitude.toFixed(5)}`;
+    return { location, latitude: user.latitude, longitude: user.longitude };
   }
 
   async list(filter: AuditLogFilterInput): Promise<AuditLogPage> {
@@ -152,7 +172,7 @@ export class AuditResolver {
 }
 
 @Module({
-  imports: [TypeOrmModule.forFeature([AuditLog])],
+  imports: [TypeOrmModule.forFeature([AuditLog, User])],
   providers: [AuditService, AuditResolver],
   exports: [AuditService],
 })

@@ -7,6 +7,9 @@ import { normalizePhone, PHONE_MESSAGE, PHONE_PATTERN } from '../common/phone.js
 import { Transform } from 'class-transformer';
 import { normalizeStudentNumber, STUDENT_NUMBER_MESSAGE, STUDENT_NUMBER_PATTERN } from '../common/student-number.js';
 
+/** The only answer to a bad sign-in, so it never reveals which part was wrong. */
+export const INCORRECT_CREDENTIALS = 'Incorrect credentials';
+
 @InputType()
 export class RegisterInput {
   @Field()
@@ -65,12 +68,12 @@ export class RegisterInput {
 @InputType()
 export class LoginInput {
   @Field()
-  @IsEmail()
+  @IsEmail({}, { message: INCORRECT_CREDENTIALS })
   email: string;
 
   @Field()
-  @IsString()
-  @MaxLength(128)
+  @IsString({ message: INCORRECT_CREDENTIALS })
+  @MaxLength(128, { message: INCORRECT_CREDENTIALS })
   password: string;
 }
 

@@ -35,13 +35,19 @@ const LIMIT = 20;
       @else if (!items().length) { <app-empty-state icon="users" title="No users found" /> }
       @else {
         <div class="table-wrap"><table class="table"><caption class="sr-only">Users</caption>
-          <thead><tr><th scope="col">User</th><th scope="col">Role</th><th scope="col" class="hidden md:table-cell">Team</th><th scope="col" class="hidden lg:table-cell">Last sign-in</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+          <thead><tr><th scope="col">User</th><th scope="col">Role</th><th scope="col" class="hidden md:table-cell">Team</th><th scope="col">Location</th><th scope="col" class="hidden lg:table-cell">Last sign-in</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
           <tbody>
             @for (u of items(); track u.id) {
               <tr>
                 <td><div class="flex items-center gap-3"><span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-semibold text-brand-800">{{ ini(u.fullName) }}</span><div class="min-w-0"><p class="truncate font-medium">{{ u.fullName }}</p><p class="truncate text-xs text-slate-500">{{ u.email }}</p></div></div></td>
                 <td>{{ labels[u.role] }}</td>
                 <td class="hidden md:table-cell">{{ u.team?.name ?? '—' }}</td>
+                <td class="max-w-56">
+                  @if (u.latitude != null && u.longitude != null) {
+                    <p class="truncate text-sm" [title]="u.locationName ?? ''">{{ u.locationName ?? 'Pinned on map' }}</p>
+                    <a class="text-xs text-brand-700 hover:underline" target="_blank" rel="noopener" [href]="'https://www.openstreetmap.org/?mlat=' + u.latitude + '&mlon=' + u.longitude + '#map=16/' + u.latitude + '/' + u.longitude">map</a>
+                  } @else { <span class="text-slate-400">Not set</span> }
+                </td>
                 <td class="hidden text-slate-600 lg:table-cell">{{ u.lastLoginAt ? (u.lastLoginAt | date: 'medium') : 'Never' }}</td>
                 <td><span class="badge" [class]="u.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'">{{ u.isActive ? 'Active' : 'Disabled' }}</span></td>
                 <td class="text-right"><button type="button" class="btn-ghost btn-sm" (click)="openEdit(u)" [attr.aria-label]="'Edit ' + u.fullName"><app-icon name="edit" class="size-4" /> Edit</button> @if (u.id !== myId()) { <button type="button" class="btn-ghost btn-sm btn-ghost-danger" (click)="askDelete(u)" [attr.aria-label]="'Delete ' + u.fullName"><app-icon name="trash" class="size-4" /></button> }</td>

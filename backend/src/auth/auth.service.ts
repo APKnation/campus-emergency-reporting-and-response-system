@@ -11,7 +11,7 @@ import { DevicesService, type DeviceInfo } from '../devices/devices.js';
 import { MailService } from '../mail/mail.js';
 import { SessionsService } from './sessions.js';
 import { UsersService } from '../users/users.service.js';
-import type { AuthPayload, LoginInput, RegisterInput } from './auth.dto.js';
+import { INCORRECT_CREDENTIALS, type AuthPayload, type LoginInput, type RegisterInput } from './auth.dto.js';
 
 const RESET_TTL_MS = 60 * 60 * 1000;
 // Pre-computed hash used to keep login timing uniform for unknown emails.
@@ -75,7 +75,7 @@ export class AuthService {
         details: { email: input.email.slice(0, 120) },
         client,
       });
-      throw new UnauthorizedException('Invalid email or password');
+      throw new UnauthorizedException(INCORRECT_CREDENTIALS);
     }
     await this.limiter.reset(failKey);
     if (!record.isActive) throw new ForbiddenException('This account has been deactivated');

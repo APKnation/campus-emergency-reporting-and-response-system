@@ -29,7 +29,7 @@ interface QuickLink {
   imports: [RouterLink, IconComponent, PageHeaderComponent, EmptyStateComponent, SeverityBadgeComponent, StatusBadgeComponent, TimeAgoPipe, DurationPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-page-header [title]="'Welcome back, ' + firstName()" subtitle="All-time totals and the last 30 days, updated live.">
+    <app-page-header [title]="'Welcome back, ' + firstName()" subtitle="">
       <a routerLink="/incidents" class="btn-primary">Open incident board</a>
       <a routerLink="/analytics" class="btn-secondary">Full analytics</a>
     </app-page-header>

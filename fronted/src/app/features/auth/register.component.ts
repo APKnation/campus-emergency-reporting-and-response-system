@@ -17,14 +17,15 @@ export function matchValidator(other: string) {
   };
 }
 import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
-import { PASSWORD_HINT, PASSWORD_PLACEHOLDER, passwordValidator } from '../../shared/password';
+import { PASSWORD_PLACEHOLDER, passwordValidator } from '../../shared/password';
+import { PasswordChecklistComponent } from '../../shared/password-checklist.component';
 import { normalizePhone, PHONE_PLACEHOLDER, PhoneInputDirective, phoneValidator } from '../../shared/phone';
 import { normalizeStudentNumber, STUDENT_NUMBER_PLACEHOLDER, StudentNumberInputDirective, studentNumberValidator } from '../../shared/student-number';
 import { ToastService } from '../../core/toast.service';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, FormFeedbackDirective, RouterLink, FieldErrorComponent, IconComponent, LocationPickerComponent, PhoneInputDirective, StudentNumberInputDirective],
+  imports: [ReactiveFormsModule, FormFeedbackDirective, RouterLink, FieldErrorComponent, IconComponent, LocationPickerComponent, PhoneInputDirective, StudentNumberInputDirective, PasswordChecklistComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="text-3xl font-bold text-ink">Create your account</h1>
@@ -85,7 +86,7 @@ import { ToastService } from '../../core/toast.service';
           <app-field-error [control]="form.controls.confirm" [messages]="{ mismatch: 'Passwords do not match' }" />
         </div>
       </div>
-      <p class="hint -mt-2">{{ passwordHint }}</p>
+      <app-password-checklist class="block -mt-2" [control]="form.controls.password" />
 
       <button type="submit" class="btn-primary btn-lg w-full" [disabled]="loading()" [class.is-loading]="loading()">{{ loading() ? 'Creating account…' : 'Create account' }}</button>
     </form>
@@ -100,7 +101,6 @@ export class RegisterComponent {
   private readonly alerts = inject(AlertService);
   private readonly toast = inject(ToastService);
 
-  protected readonly passwordHint = PASSWORD_HINT;
   protected readonly passwordPlaceholder = PASSWORD_PLACEHOLDER;
   protected readonly phonePlaceholder = PHONE_PLACEHOLDER;
   protected readonly studentNumberPlaceholder = STUDENT_NUMBER_PLACEHOLDER;
