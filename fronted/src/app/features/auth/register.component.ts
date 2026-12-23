@@ -29,7 +29,7 @@ import { ToastService } from '../../core/toast.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="text-3xl font-bold text-ink">Create your account</h1>
-    <p class="mt-2 text-base text-muted">Student accounts are created here. Lecturers, staff and response officers are added by the system administrator.</p>
+    <p class="mt-2 text-base text-muted">Fill in your details to create your account.</p>
 
     <form class="mt-8 space-y-5" [formGroup]="form" (ngSubmit)="submit()" novalidate>
       @if (error()) {
