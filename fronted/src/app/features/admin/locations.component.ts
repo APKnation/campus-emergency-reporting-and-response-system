@@ -39,8 +39,8 @@ import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
     <app-modal [open]="!!qr()" [title]="'QR code: ' + (qr()?.name ?? '')" (closed)="qr.set(null)">
       @if (qr(); as l) {
         <div class="text-center">
-          <img [src]="qrImage(l)" width="280" height="280" class="mx-auto rounded-md border border-line" [alt]="'QR code that opens the report form at ' + l.name" />
-          <p class="mt-3 text-sm text-muted">Print and stick this at {{ l.name }}. Scanning it opens the report form with this place already selected.</p>
+          <img [src]="qrImage(l)" width="280" height="280" class="mx-auto rounded-md border border-line" [alt]="'QR code that opens the page for ' + l.name" />
+          <p class="mt-3 text-sm text-muted">Print and stick this at {{ l.name }}. Scanning it opens this place, with shortcuts that match the person's role.</p>
           <p class="mt-1 text-xs break-all text-muted">{{ qrLink(l) }}</p>
           <div class="mt-4 flex justify-center gap-2"><button type="button" class="btn-secondary" (click)="qr.set(null)">Close</button><button type="button" class="btn-primary" (click)="printQr(l)">Print</button></div>
         </div>
@@ -80,7 +80,7 @@ export class LocationsAdminComponent {
   protected readonly qr = signal<CampusLocation | null>(null);
 
   protected qrLink(l: CampusLocation): string {
-    return `${location.origin}/report/new?loc=${l.id}`;
+    return `${location.origin}/place/${l.id}`;
   }
 
   protected qrImage(l: CampusLocation): string {
@@ -91,7 +91,7 @@ export class LocationsAdminComponent {
     const w = window.open('', '_blank', 'width=480,height=640');
     if (!w) return;
     const esc = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-    w.document.write(`<title>QR ${esc(l.name)}</title><body style="font-family:Poppins,Arial,sans-serif;text-align:center;padding:32px"><h1 style="margin:0 0 4px">Report an emergency</h1><p style="margin:0 0 16px">${esc(l.name)}</p><img src="${this.qrImage(l)}" width="320" height="320" onload="print()"><p style="font-size:13px">Scan with your phone camera</p></body>`);
+    w.document.write(`<title>QR ${esc(l.name)}</title><body style="font-family:Poppins,Arial,sans-serif;text-align:center;padding:32px"><h1 style="margin:0 0 4px">Campus Emergency</h1><p style="margin:0 0 16px">${esc(l.name)}</p><img src="${this.qrImage(l)}" width="320" height="320" onload="print()"><p style="font-size:13px">Scan with your phone camera</p></body>`);
     w.document.close();
   }
   protected readonly saving = signal(false);

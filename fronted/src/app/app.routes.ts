@@ -38,6 +38,7 @@ export const routes: Routes = [
       { path: 'incidents/:id', title: 'Incident', loadComponent: () => import('./features/incidents/incident-detail.component').then((m) => m.IncidentDetailComponent) },
       { path: 'assignments', title: 'My assignments', canActivate: [roleGuard('SECURITY_OFFICER')], loadComponent: () => import('./features/assignments/assignments.component').then((m) => m.AssignmentsComponent) },
       { path: 'scan', title: 'Scan QR code', loadComponent: () => import('./features/scan/scan.component').then((m) => m.ScanComponent) },
+      { path: 'place/:id', title: 'Campus place', loadComponent: () => import('./features/place/place.component').then((m) => m.PlaceComponent) },
       { path: 'map', title: 'Campus map', loadComponent: () => import('./features/map/map-page.component').then((m) => m.MapPageComponent) },
       { path: 'notifications', title: 'Notifications', loadComponent: () => import('./features/notifications/notifications.component').then((m) => m.NotificationsComponent) },
       { path: 'announcements', title: 'Announcements', loadComponent: () => import('./features/announcements/announcements.component').then((m) => m.AnnouncementsComponent) },

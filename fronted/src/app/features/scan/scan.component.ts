@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import jsQR from 'jsqr';
-import { AuthService } from '../../core/auth.service';
 import { IconComponent } from '../../shared/icon.component';
 import { PageHeaderComponent } from '../../shared/ui.components';
 import { parseQr } from './qr-link';
@@ -41,7 +40,6 @@ const MAX_SIDE = 800;
 })
 export class ScanComponent {
   private readonly router = inject(Router);
-  private readonly auth = inject(AuthService);
   private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('video');
   private readonly canvas = document.createElement('canvas');
 
@@ -129,9 +127,7 @@ export class ScanComponent {
     }
     this.stop();
     if (target.kind === 'contacts') void this.router.navigate(['/contacts']);
-    // Administrators do not file reports, so they are shown the campus map.
-    else if (this.auth.hasRole('ADMIN')) void this.router.navigate(['/map']);
-    else void this.router.navigate(['/report/new'], { queryParams: { loc: target.id } });
+    else void this.router.navigate(['/place', target.id]);
     return true;
   }
 

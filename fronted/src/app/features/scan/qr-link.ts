@@ -12,6 +12,7 @@ export function parseQr(text: string): QrTarget | null {
     return null;
   }
   if (url.pathname === '/emergency-contacts') return { kind: 'contacts' };
-  const id = url.searchParams.get('loc') ?? '';
-  return url.pathname === '/report/new' && /^[0-9a-f-]{36}$/i.test(id) ? { kind: 'location', id } : null;
+  // "/report/new?loc=" is what codes printed earlier contain.
+  const id = url.pathname === '/report/new' ? (url.searchParams.get('loc') ?? '') : (/^\/place\/([^/]+)$/.exec(url.pathname)?.[1] ?? '');
+  return /^[0-9a-f-]{36}$/i.test(id) ? { kind: 'location', id } : null;
 }
