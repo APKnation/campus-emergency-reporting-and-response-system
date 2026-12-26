@@ -46,7 +46,7 @@ import { PasswordToggleComponent } from '../../shared/password-toggle.component'
       </div>
 
       <div>
-        <label class="label" for="email">University email</label>
+        <label class="label" for="email">Your email</label>
         <input id="email" class="input" type="email" formControlName="email" autocomplete="email" inputmode="email" placeholder="e.g. name@university.ac.tz" />
         <app-field-error [control]="form.controls.email" />
       </div>
