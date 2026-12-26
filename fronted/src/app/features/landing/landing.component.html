@@ -78,12 +78,22 @@
   <section class="section bg-brand-900 text-white">
     <div class="wrap">
       <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">What happens after you send it</h2>
-      <p class="mt-3 max-w-2xl text-brand-200">Your report moves through these stages, so you always know where it has reached.</p>
-      <ol class="mt-10 grid gap-6 md:grid-cols-5 md:gap-4">
-        @for (status of statuses; track status.name) {
-          <li class="reveal border-l-2 border-accent-500 pl-4 md:border-t-2 md:border-l-0 md:pt-4 md:pl-0">
-            <h3 class="font-semibold">{{ status.name }}</h3>
-            <p class="mt-1 text-sm text-brand-200">{{ status.text }}</p>
+      <p class="mt-3 max-w-2xl text-brand-200">Every report moves through five stages. You are notified as it moves, so you always know where it has reached.</p>
+      <ol class="mt-10 grid gap-4 lg:grid-cols-5">
+        @for (status of statuses; track status.name; let last = $last) {
+          <li class="reveal flex gap-4 lg:flex-col">
+            <!-- Timeline: the icon, then an arrow running to the next stage. -->
+            <div class="flex flex-col items-center lg:flex-row" aria-hidden="true">
+              <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-brand-800"><app-icon [name]="status.icon" class="size-5" /></span>
+              @if (!last) {
+                <span class="mt-2 w-px flex-1 bg-white/25 lg:mt-0 lg:ml-3 lg:h-px lg:w-auto"></span>
+                <app-icon name="arrow-right" class="-mt-1.5 size-4 rotate-90 text-brand-200 lg:mt-0 lg:-ml-3 lg:rotate-0" />
+              }
+            </div>
+            <div class="flex-1 rounded-xl border border-white/10 bg-white/5 p-4 transition-colors hover:border-white/25 hover:bg-white/10">
+              <h3 class="font-semibold">{{ status.name }}</h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-brand-200">{{ status.text }}</p>
+            </div>
           </li>
         }
       </ol>

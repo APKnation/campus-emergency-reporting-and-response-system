@@ -33,11 +33,11 @@ export class LandingComponent {
   ];
 
   protected readonly statuses = [
-    { name: 'Reported', text: 'Your report has been sent.' },
-    { name: 'Acknowledged', text: 'The response desk has seen it.' },
-    { name: 'Assigned', text: 'Someone has been given the job.' },
-    { name: 'In progress', text: 'They are working on it.' },
-    { name: 'Resolved', text: 'The problem has been dealt with.' },
+    { name: 'Reported', icon: 'send', text: 'Your report reaches the response desk with its details and location. You can still edit it at this stage.' },
+    { name: 'Acknowledged', icon: 'eye', text: 'The desk has seen your report and is reviewing what is needed. From here it can no longer be edited.' },
+    { name: 'Assigned', icon: 'users', text: 'A security officer or response team is given the job, and you are notified that help is arranged.' },
+    { name: 'In progress', icon: 'activity', text: 'Responders are working on it. Open your report to follow updates and answer any questions.' },
+    { name: 'Resolved', icon: 'check', text: 'The problem has been dealt with. You get a notification, and the report stays under "My reports".' },
   ];
 
   protected readonly features = [
