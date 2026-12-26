@@ -24,9 +24,9 @@ import { contactPhoneValidator } from '../../shared/phone';
       @else if (error()) { <app-empty-state icon="alert" title="Could not load contacts" [message]="error()!" /> }
       @else if (!items().length) { <app-empty-state icon="phone" title="No contacts yet" /> }
       @else {
-        <ul class="divide-y divide-line">
+        <ul class="grid grid-cols-1 gap-3 p-3 lg:grid-cols-2 min-[1800px]:grid-cols-3">
           @for (c of items(); track c.id) {
-            <li class="flex items-center gap-3 px-4 py-3" [class.opacity-60]="!c.isActive">
+            <li class="min-w-0 rounded-lg border border-line flex items-center gap-3 px-4 py-3" [class.opacity-60]="!c.isActive">
               <span class="flex size-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><app-icon name="phone" class="size-5" /></span>
               <div class="min-w-0 flex-1"><p class="font-medium">{{ c.name }}</p><p class="text-sm text-slate-500">{{ c.phone }}{{ c.department ? ' · ' + c.department : '' }}</p></div>
               <button type="button" class="btn-ghost btn-sm" (click)="open(c)" [attr.aria-label]="'Edit ' + c.name"><app-icon name="edit" class="size-4" /></button>

@@ -36,8 +36,8 @@ type Filter = 'all' | 'active' | 'done';
         <app-empty-state icon="file" [title]="items().length ? 'Nothing here' : 'No reports yet'" [message]="items().length ? 'No reports match this view.' : 'When you report an emergency it will appear here with live status updates.'" />
       </div>
     } @else {
-      <ul class="space-y-3">
-        @for (e of visible(); track e.id) { <li><app-incident-card [emergency]="e" /></li> }
+      <ul class="grid grid-cols-1 gap-3 xl:grid-cols-2">
+        @for (e of visible(); track e.id) { <li class="min-w-0 *:block *:h-full [&>*>*]:h-full"><app-incident-card [emergency]="e" /></li> }
       </ul>
     }
   `,

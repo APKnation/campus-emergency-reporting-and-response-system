@@ -30,7 +30,7 @@ const SEVERITY_HELP: Record<Severity, string> = {
   imports: [ReactiveFormsModule, RouterLink, IconComponent, PageHeaderComponent, CampusMapComponent, FieldErrorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="mx-auto max-w-3xl">
+    <div>
       <app-page-header [title]="editId ? 'Edit report' : facilityOnly ? 'Hostel and facility problem' : 'Report an emergency'" [subtitle]="editId ? 'Changes are possible until the emergency desk acknowledges your report.' : (facilityOnly ? 'Water, toilets, electricity, beds and cleanliness. The facilities team will follow up.' : 'Tell us what is happening and where. Responders are alerted the moment you send this.')" />
 
       <div class="mb-6 flex items-start gap-3 rounded-lg border border-alert-200 bg-alert-50 p-4 text-sm text-alert-700">
@@ -41,7 +41,7 @@ const SEVERITY_HELP: Record<Severity, string> = {
       @if (loading()) {
         <div class="space-y-4"><div class="skeleton h-40"></div><div class="skeleton h-72"></div></div>
       } @else {
-        <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="space-y-5">
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="grid grid-cols-1 gap-5 xl:grid-cols-2">
           <!-- 1. Category -->
           <section class="card card-pad" aria-labelledby="s1">
             <h2 id="s1" class="mb-1 flex items-center gap-2 font-semibold"><span class="flex size-6 items-center justify-center rounded-full bg-brand-100 text-xs text-brand-800">1</span> What is the problem?</h2>
@@ -73,7 +73,7 @@ const SEVERITY_HELP: Record<Severity, string> = {
           <!-- 2. Severity -->
           <section class="card card-pad" aria-labelledby="s2">
             <h2 id="s2" class="mb-1 flex items-center gap-2 font-semibold"><span class="flex size-6 items-center justify-center rounded-full bg-brand-100 text-xs text-brand-800">2</span> How serious is it?</h2>
-            <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Severity">
+            <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-2 min-[1700px]:grid-cols-4" role="radiogroup" aria-label="Severity">
               @for (s of severities; track s) {
                 <button
                   type="button"
@@ -105,7 +105,7 @@ const SEVERITY_HELP: Record<Severity, string> = {
               <p class="mt-2 text-sm text-brand-800" role="status">{{ geoError() }}</p>
             }
 
-            <div class="mt-4 h-80 sm:h-96">
+            <div class="isolate mt-4 h-80 sm:h-96">
               <app-campus-map [config]="config()" [pickable]="true" [selected]="picked()" [fitMarkers]="false" ariaLabel="Map: tap to mark the emergency location" [markers]="placeMarkers()" (markerClick)="onPlaceMarker($event)" (picked)="onPicked($event)" (addressFound)="onAddress($event)" />
             </div>
             <p class="hint">Search for a place or address, tap a college or block on the map, drop a pin, or drag it to adjust.</p>
@@ -210,10 +210,10 @@ const SEVERITY_HELP: Record<Severity, string> = {
           </section>
 
           @if (error()) {
-            <div class="flex gap-2 rounded-md border border-alert-200 bg-alert-50 p-3 text-sm text-alert-700" role="alert"><app-icon name="alert" class="mt-0.5 size-4" /> {{ error() }}</div>
+            <div class="flex gap-2 rounded-md border border-alert-200 bg-alert-50 p-3 text-sm text-alert-700 xl:col-span-2" role="alert"><app-icon name="alert" class="mt-0.5 size-4" /> {{ error() }}</div>
           }
 
-          <div class="sticky bottom-3 z-10 flex items-center justify-end gap-3 rounded-lg border border-line bg-white/95 p-3 backdrop-blur">
+          <div class="sticky bottom-3 z-10 xl:col-span-2 flex items-center justify-end gap-3 rounded-lg border border-line bg-white/95 p-3 backdrop-blur">
             <a [routerLink]="editId ? '/incidents/' + editId : '/home'" class="btn-ghost max-sm:!px-3">Cancel</a>
             <button type="submit" class="btn-primary btn-lg min-w-0 flex-1 max-sm:!px-4 sm:min-w-48 sm:flex-none" [disabled]="sending()" [class.is-loading]="sending()">
               <app-icon name="send" class="size-5" /> {{ sending() ? progress() : editId ? 'Save changes' : 'Send report' }}

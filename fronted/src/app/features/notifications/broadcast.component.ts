@@ -16,15 +16,15 @@ import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header title="Broadcast announcement" subtitle="Send a message to every signed-in user instantly. Use for evacuations, closures and safety alerts." />
-    <form class="card card-pad max-w-2xl space-y-4" [formGroup]="form" (ngSubmit)="send()" novalidate>
+    <form class="card card-pad grid grid-cols-1 content-start gap-4 lg:grid-cols-2 lg:gap-x-8" [formGroup]="form" (ngSubmit)="send()" novalidate>
       <div>
         <label class="label" for="title">Title</label>
         <input id="title" class="input" formControlName="title" maxlength="120" />
         <app-field-error [control]="form.controls.title" />
       </div>
-      <div>
+      <div class="flex flex-col lg:col-start-2 lg:row-span-3 lg:row-start-1">
         <label class="label" for="body">Message</label>
-        <textarea id="body" class="input !min-h-32" formControlName="body" maxlength="1000"></textarea>
+        <textarea id="body" class="input !min-h-32 lg:flex-1" formControlName="body" maxlength="1000"></textarea>
         <app-field-error [control]="form.controls.body" />
       </div>
       <div>
@@ -42,7 +42,7 @@ import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
           }
         </div>
       </fieldset>
-      <div class="flex justify-end border-t border-line pt-4">
+      <div class="flex justify-end border-t border-line pt-4 lg:col-span-2">
         <button type="submit" class="btn-primary" [disabled]="sending()" [class.is-loading]="sending()"><app-icon name="megaphone" class="size-4" /> {{ sending() ? 'Sending…' : 'Send to everyone' }}</button>
       </div>
     </form>

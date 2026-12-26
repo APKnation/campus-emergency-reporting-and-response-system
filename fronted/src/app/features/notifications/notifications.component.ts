@@ -22,10 +22,10 @@ const ICON: Record<string, string | undefined> = { NEW_EMERGENCY: 'alert', ASSIG
       } @else if (!store.items().length) {
         <app-empty-state icon="bell" title="No notifications yet" message="Updates about your reports and assignments appear here." />
       } @else {
-        <ul class="divide-y divide-line">
+        <ul class="grid grid-cols-1 xl:grid-cols-2">
           @for (n of store.items(); track n.id) {
-            <li>
-              <button type="button" class="flex w-full gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-slate-50" [class.bg-brand-50/40]="!n.readAt" (click)="open(n)">
+            <li class="border-b border-line xl:odd:border-r">
+              <button type="button" class="flex h-full w-full gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-slate-50" [class.bg-brand-50/40]="!n.readAt" (click)="open(n)">
                 <span class="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full" [class]="n.readAt ? 'bg-slate-100 text-slate-500' : 'bg-brand-100 text-brand-700'"><app-icon [name]="icons[n.type] || 'bell'" class="size-4" /></span>
                 <span class="min-w-0 flex-1">
                   <span class="block text-sm" [class]="n.readAt ? 'text-slate-700' : 'font-semibold text-slate-900'">{{ n.title }}</span>

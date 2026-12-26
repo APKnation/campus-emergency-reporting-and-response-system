@@ -16,7 +16,7 @@ import { EmptyStateComponent, PageHeaderComponent } from '../../shared/ui.compon
     } @else if (!store.announcements().length) {
       <div class="card"><app-empty-state icon="megaphone" title="No announcements yet" message="Campus broadcasts appear here." /></div>
     } @else {
-      <ul class="max-w-3xl space-y-3">
+      <ul class="grid grid-cols-1 gap-3 xl:grid-cols-2">
         @for (a of store.announcements(); track a.id) {
           <li class="card card-pad flex gap-3.5">
             <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700"><app-icon name="megaphone" class="size-[18px]" /></span>

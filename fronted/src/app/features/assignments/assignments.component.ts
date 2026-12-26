@@ -43,7 +43,7 @@ type Tab = 'new' | 'active' | 'history';
         />
       </div>
     } @else {
-      <ul class="space-y-3">
+      <ul class="grid grid-cols-1 items-start gap-3 xl:grid-cols-2">
         @for (a of visible(); track a.id) {
           <li class="card card-pad" [class.border-brand-300]="a.status === 'PENDING'">
             <div class="flex flex-wrap items-start justify-between gap-3">

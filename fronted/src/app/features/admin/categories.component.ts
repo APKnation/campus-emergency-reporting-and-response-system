@@ -26,9 +26,9 @@ const ICONS = ['alert', 'fire', 'medical', 'theft', 'accident', 'shield', 'bolt'
       @else if (error()) { <app-empty-state icon="alert" title="Could not load categories" [message]="error()!" /> }
       @else if (!items().length) { <app-empty-state icon="sliders" title="No categories" /> }
       @else {
-        <ul class="divide-y divide-line">
+        <ul class="grid grid-cols-1 gap-3 p-3 lg:grid-cols-2 min-[1800px]:grid-cols-3">
           @for (c of items(); track c.id) {
-            <li class="flex items-center gap-3 px-4 py-3" [class.opacity-60]="!c.isActive">
+            <li class="min-w-0 rounded-lg border border-line flex items-center gap-3 px-4 py-3" [class.opacity-60]="!c.isActive">
               <span class="flex size-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><app-icon [name]="icon(c.icon)" class="size-5" /></span>
               <div class="min-w-0 flex-1"><p class="font-medium">{{ c.name }}{{ c.isActive ? '' : ' (hidden)' }} <span class="badge border border-line text-muted">{{ c.kind === 'FACILITY' ? 'Facility' : 'Emergency' }}</span></p>@if (c.description) { <p class="truncate text-sm text-slate-500">{{ c.description }}</p> }</div>
               <app-severity-badge [value]="c.defaultSeverity" />

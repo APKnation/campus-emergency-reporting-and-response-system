@@ -19,11 +19,11 @@ interface Tip {
 
     <div class="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm">
       <app-icon name="info" class="size-5 shrink-0 text-brand-700" />
-      <p class="min-w-0 flex-1">In immediate danger, press <strong>SOS</strong> on the Home page or call the emergency numbers below.</p>
+      <p class="min-w-0 flex-1 basis-56">In immediate danger, press <strong>SOS</strong> on the Home page or call the emergency numbers below.</p>
       <a routerLink="/contacts" class="btn-primary btn-sm">Emergency contacts</a>
     </div>
 
-    <div class="grid gap-5 md:grid-cols-2">
+    <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
       @for (t of tips; track t.title) {
         <section class="card card-pad">
           <h2 class="flex items-center gap-3 text-lg">

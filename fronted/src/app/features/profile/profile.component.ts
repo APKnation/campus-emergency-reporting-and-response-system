@@ -22,7 +22,7 @@ import { LocationPickerComponent, UserLocation } from '../../shared/location-pic
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header title="My profile" [subtitle]="roleLabel() + ' · ' + auth.user()?.email" />
-    <div class="grid max-w-4xl gap-5 lg:grid-cols-2">
+    <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-2 xl:grid-cols-3">
       <form class="card card-pad space-y-4" [formGroup]="profile" (ngSubmit)="saveProfile()" novalidate>
         <h2 class="font-semibold">Personal details</h2>
         <div class="flex items-center gap-4">

@@ -24,9 +24,9 @@ import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
       @else if (error()) { <app-empty-state icon="alert" title="Could not load locations" [message]="error()!" /> }
       @else if (!items().length) { <app-empty-state icon="pin" title="No locations yet" /> }
       @else {
-        <ul class="divide-y divide-line">
+        <ul class="grid grid-cols-1 gap-3 p-3 lg:grid-cols-2 min-[1800px]:grid-cols-3">
           @for (l of items(); track l.id) {
-            <li class="flex items-center gap-3 px-4 py-3" [class.opacity-60]="!l.isActive">
+            <li class="min-w-0 rounded-lg border border-line flex items-center gap-3 px-4 py-3" [class.opacity-60]="!l.isActive">
               <span class="flex size-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><app-icon name="pin" class="size-5" /></span>
               <div class="min-w-0 flex-1"><p class="font-medium">{{ l.name }}</p><p class="text-sm text-slate-500">{{ types[l.type] }} · {{ l.latitude.toFixed(4) }}, {{ l.longitude.toFixed(4) }}</p></div>
               <button type="button" class="btn-ghost btn-sm" (click)="open(l)" [attr.aria-label]="'Edit ' + l.name"><app-icon name="edit" class="size-4" /></button> <button type="button" class="btn-ghost btn-sm btn-ghost-danger" (click)="askDelete(l)" [attr.aria-label]="'Delete ' + l.name"><app-icon name="trash" class="size-4" /></button>
