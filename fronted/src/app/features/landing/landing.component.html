@@ -144,17 +144,31 @@
   </section>
 
   <section class="section">
-    <div class="wrap text-center">
-      <h2 class="title">Be ready before you need it</h2>
-      <p class="mx-auto mt-3 max-w-xl text-muted">Create your account today, so reporting is quick when something happens.</p>
-      <a routerLink="/register" class="btn-primary btn-lg mt-7">Create an account</a>
+    <div class="wrap grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-16">
+      <div>
+        <h2 class="title">Be ready before you need it</h2>
+        <p class="mt-4 text-muted">In an emergency there is little time to fill in forms or look for numbers. Create your account today and spend a few minutes getting ready, so that asking for help is quick when something happens.</p>
+        <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+          <a routerLink="/register" class="btn-primary btn-lg">Create an account</a>
+          <a routerLink="/emergency-contacts" class="btn-secondary btn-lg"><app-icon name="phone" class="size-4" /> Emergency contacts</a>
+        </div>
+      </div>
+      <ul class="grid gap-4 sm:grid-cols-2">
+        @for (item of readiness; track item.title) {
+          <li class="card card-pad reveal">
+            <span class="flex size-11 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><app-icon [name]="item.icon" class="size-5" /></span>
+            <h3 class="mt-4 font-semibold text-brand-900">{{ item.title }}</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-muted">{{ item.text }}</p>
+          </li>
+        }
+      </ul>
     </div>
   </section>
 </main>
 
 <footer class="bg-brand-950 py-8 text-sm text-brand-200">
   <div class="wrap flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <p>© {{ year }} APKnation Nation. All rights reserved.</p>
+    <p>© {{ year }} APKnation. All rights reserved</p>
     <nav class="flex flex-wrap gap-6" aria-label="Footer">
       <a routerLink="/emergency-contacts" class="hover:text-white">Emergency contacts</a>
       <a routerLink="/login" class="hover:text-white">Sign in</a>

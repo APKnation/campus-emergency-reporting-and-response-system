@@ -54,6 +54,13 @@ export class LandingComponent {
     { icon: 'shield', title: 'Security officers', points: ['See the incidents assigned to you', 'Update progress from where you are', 'Send alerts to warn people on campus'] },
   ];
 
+  protected readonly readiness = [
+    { icon: 'phone', title: 'Add your phone number', text: 'Responders can call you to confirm where you are and what is happening.' },
+    { icon: 'pin', title: 'Allow location access', text: 'SOS can then send your position at once, without you typing an address.' },
+    { icon: 'history', title: 'Save the emergency numbers', text: 'Keep them in your phone. They are also open here without signing in.' },
+    { icon: 'shield', title: 'Read the safety tips', text: 'Know the first steps for a fire, an injury or a threat before help arrives.' },
+  ];
+
   protected readonly info = [
     { icon: 'user', title: 'Accounts', text: 'You need one to send and follow reports. Emergency contact numbers are open to everyone without signing in.' },
     { icon: 'history', title: 'Forgotten password', text: 'Open the sign-in page, press "Forgot password" and follow the instructions sent to your email.' },
