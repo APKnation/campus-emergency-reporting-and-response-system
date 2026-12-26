@@ -34,3 +34,25 @@
     transform: translateY(1rem);
   }
 }
+
+/* Hero: a navy shade over the photo. On phones the text covers the whole picture, so shade evenly. */
+.hero-shade {
+  background: rgb(10 25 45 / 0.74);
+}
+@media (min-width: 64rem) {
+  .hero-shade {
+    background: linear-gradient(90deg, rgb(10 25 45 / 0.92) 0%, rgb(10 25 45 / 0.78) 50%, rgb(10 25 45 / 0.3) 100%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-panel {
+    animation: menu-in 0.18s ease-out;
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}

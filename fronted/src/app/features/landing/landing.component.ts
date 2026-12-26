@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/icon.component';
 
@@ -12,6 +12,8 @@ import { IconComponent } from '../../shared/icon.component';
 })
 export class LandingComponent {
   protected readonly year = new Date().getFullYear();
+  /** The toggle menu on phones and tablets. */
+  protected readonly menuOpen = signal(false);
 
   protected readonly sections = [
     { id: 'start', label: 'How to start' },
@@ -77,6 +79,7 @@ export class LandingComponent {
   protected go(id: string, event: MouseEvent): void {
     if (event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
+    this.menuOpen.set(false);
     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.getElementById(id)?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' });
   }

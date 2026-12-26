@@ -1,37 +1,55 @@
 <a href="#content" class="sr-only z-50 rounded bg-white px-3 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
 
-<header class="sticky top-0 z-40 border-b border-line bg-white/95">
+<header class="sticky top-0 z-40 border-b border-line bg-white/95" (keydown.escape)="menuOpen.set(false)">
   <div class="wrap flex h-16 items-center justify-between gap-3">
     <a routerLink="/" class="flex min-w-0 items-center gap-2.5">
       <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white"><app-icon name="alert" class="size-5" /></span>
-      <span class="hidden truncate text-lg font-extrabold tracking-tight text-brand-700 min-[420px]:block">Campus Emergency</span>
+      <span class="truncate text-lg font-extrabold tracking-tight text-brand-700">Campus Emergency</span>
     </a>
     <nav class="hidden gap-7 text-sm font-medium lg:flex" aria-label="Page sections">
       @for (s of sections; track s.id) { <a [href]="'/#' + s.id" (click)="go(s.id, $event)" class="nav-link">{{ s.label }}</a> }
     </nav>
     <div class="flex shrink-0 items-center gap-2">
-      <a routerLink="/login" class="btn-ghost btn-sm">Sign in</a>
-      <a routerLink="/register" class="btn-primary btn-sm">Create account</a>
+      <a routerLink="/login" class="btn-ghost btn-sm !hidden sm:!inline-flex">Sign in</a>
+      <a routerLink="/register" class="btn-primary btn-sm !hidden sm:!inline-flex">Create account</a>
+      <button type="button" class="btn-ghost !px-2 lg:!hidden" aria-controls="mobile-menu" [attr.aria-expanded]="menuOpen()" [attr.aria-label]="menuOpen() ? 'Close menu' : 'Open menu'" (click)="menuOpen.set(!menuOpen())">
+        <app-icon [name]="menuOpen() ? 'x' : 'menu'" class="size-6" />
+      </button>
     </div>
   </div>
+  @if (menuOpen()) {
+    <nav id="mobile-menu" class="menu-panel absolute inset-x-0 top-full border-b border-line bg-white shadow-lg lg:hidden" aria-label="Menu">
+      <div class="wrap py-3">
+        @for (s of sections; track s.id) {
+          <a [href]="'/#' + s.id" (click)="go(s.id, $event)" class="flex items-center justify-between border-b border-line py-3.5 font-medium text-brand-900">{{ s.label }} <app-icon name="arrow-right" class="size-4 text-brand-700" /></a>
+        }
+        <div class="grid grid-cols-2 gap-3 py-4 sm:hidden">
+          <a routerLink="/login" class="btn-secondary">Sign in</a>
+          <a routerLink="/register" class="btn-primary">Create account</a>
+        </div>
+      </div>
+    </nav>
+  }
 </header>
 
 <main id="content">
-  <section class="bg-brand-50">
-    <div class="wrap grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-16 lg:py-20">
-      <div class="animate-fade-up">
-        <h1 class="text-4xl leading-tight font-extrabold tracking-tight text-brand-900 sm:text-5xl">See a problem on campus? Report it and follow it up.</h1>
-        <p class="mt-5 max-w-xl text-lg text-muted">Send emergencies and hostel or facility problems to the people who can act on them, then watch the progress on your own phone.</p>
+  <section class="relative isolate flex min-h-[calc(100svh-4rem)] items-center overflow-hidden bg-brand-950 lg:min-h-[40rem]">
+    <img src="/number%201.jpeg" alt="" fetchpriority="high" class="absolute inset-0 -z-20 size-full object-cover object-[center_30%]" />
+    <!-- Darkens the photo so the white text stays readable: strongest behind the words. -->
+    <div class="hero-shade absolute inset-0 -z-10" aria-hidden="true"></div>
+    <div class="wrap py-14 sm:py-20">
+      <div class="max-w-2xl animate-fade-up text-white">
+        <h1 class="text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl lg:text-6xl">See a problem on campus? Report it and follow it up.</h1>
+        <p class="mt-5 max-w-xl text-lg text-white/90">Send emergencies and hostel or facility problems to the people who can act on them, then watch the progress on your own phone.</p>
         <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-          <a routerLink="/register" class="btn-primary btn-lg">Create an account</a>
-          <a routerLink="/login" class="btn-secondary btn-lg">I already have one</a>
+          <a routerLink="/register" class="btn-primary btn-lg !bg-white !text-brand-900 hover:!bg-brand-50">Create an account</a>
+          <a routerLink="/login" class="btn-secondary btn-lg !border-white !bg-transparent !text-white hover:!bg-white/15">I already have one</a>
         </div>
-        <a routerLink="/emergency-contacts" class="mt-6 flex items-center gap-3 rounded-xl border border-critical-200 bg-critical-50 p-4 hover:border-critical-500">
+        <a routerLink="/emergency-contacts" class="mt-6 flex max-w-md items-center gap-3 rounded-xl border-l-4 border-critical-600 bg-white p-4 hover:bg-critical-50">
           <app-icon name="phone" class="size-6 shrink-0 text-critical-600" />
           <span><span class="block font-semibold text-critical-700">In danger right now? Call first.</span><span class="block text-sm text-muted">Open emergency numbers. No account needed.</span></span>
         </a>
       </div>
-      <img src="/number%201.jpeg" width="735" height="919" alt="Students and staff standing together" class="mx-auto aspect-[4/5] w-full max-w-md animate-fade-in rounded-2xl object-cover shadow-card" />
     </div>
   </section>
 
