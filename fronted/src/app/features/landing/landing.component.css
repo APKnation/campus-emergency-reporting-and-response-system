@@ -59,3 +59,7 @@
     transform: translateY(-0.5rem);
   }
 }
+
+.footer-link {
+  @apply inline-block py-1 transition-colors hover:text-white hover:underline hover:underline-offset-4;
+}

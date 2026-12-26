@@ -187,13 +187,39 @@
   </section>
 </main>
 
-<footer class="bg-brand-950 py-8 text-sm text-brand-200">
-  <div class="wrap flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <p>© {{ year }} APKnation. All rights reserved</p>
-    <nav class="flex flex-wrap gap-6" aria-label="Footer">
-      <a routerLink="/emergency-contacts" class="hover:text-white">Emergency contacts</a>
-      <a routerLink="/login" class="hover:text-white">Sign in</a>
-      <a routerLink="/register" class="hover:text-white">Create account</a>
+<footer class="bg-brand-950 text-sm text-brand-200">
+  <div class="wrap grid grid-cols-2 gap-x-6 gap-y-10 py-12 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+    <div class="col-span-2 lg:col-span-1">
+      <p class="text-lg font-extrabold tracking-tight text-white">Campus Emergency</p>
+      <p class="mt-3 max-w-xs">Report emergencies and hostel problems on campus, and follow what happens until they are resolved.</p>
+    </div>
+    <nav aria-labelledby="footer-explore">
+      <h2 id="footer-explore" class="font-semibold text-white">Explore</h2>
+      <ul class="mt-3 space-y-1">
+        @for (s of sections; track s.id) { <li><a [href]="'/#' + s.id" (click)="go(s.id, $event)" class="footer-link">{{ s.label }}</a></li> }
+      </ul>
     </nav>
+    <nav aria-labelledby="footer-services">
+      <h2 id="footer-services" class="font-semibold text-white">Services</h2>
+      <ul class="mt-3 space-y-1">
+        <li><a routerLink="/report/new" class="footer-link">Report an emergency</a></li>
+        <li><a routerLink="/reports" class="footer-link">Track my reports</a></li>
+        <li><a routerLink="/map" class="footer-link">Campus map</a></li>
+        <li><a routerLink="/announcements" class="footer-link">Announcements</a></li>
+        <li><a routerLink="/safety" class="footer-link">Safety tips</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="footer-account">
+      <h2 id="footer-account" class="font-semibold text-white">Account and help</h2>
+      <ul class="mt-3 space-y-1">
+        <li><a routerLink="/login" class="footer-link">Sign in</a></li>
+        <li><a routerLink="/register" class="footer-link">Create account</a></li>
+        <li><a routerLink="/forgot-password" class="footer-link">Forgot password</a></li>
+        <li><a routerLink="/emergency-contacts" class="footer-link">Emergency contacts</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="border-t border-white/10">
+    <p class="wrap py-5">© {{ year }} APKnation. All rights reserved</p>
   </div>
 </footer>
