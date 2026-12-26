@@ -6,8 +6,8 @@ const DESK = ['EMERGENCY_COORDINATOR', 'ADMIN'] as const;
 const REPORTERS = ['STUDENT', 'LECTURER', 'STAFF', 'EMERGENCY_COORDINATOR', 'SECURITY_OFFICER'] as const;
 
 export const routes: Routes = [
-  // '/' → /home; authGuard sends signed-out users on to /login.
-  { path: '', pathMatch: 'full', redirectTo: 'home' },
+  // Signed-out visitors get the front page; guestGuard sends signed-in users to their own home.
+  { path: '', pathMatch: 'full', canActivate: [guestGuard], title: 'Report campus problems', loadComponent: () => import('./features/landing/landing.component').then((m) => m.LandingComponent) },
 
   // ---- Public ---------------------------------------------------------
   { path: 'emergency-contacts', title: 'Emergency contacts', loadComponent: () => import('./features/contacts/contacts.component').then((m) => m.PublicContactsPageComponent) },
@@ -37,8 +37,6 @@ export const routes: Routes = [
       { path: 'incidents', title: 'Incident board', canActivate: [roleGuard(...DESK)], loadComponent: () => import('./features/incidents/incident-board.component').then((m) => m.IncidentBoardComponent) },
       { path: 'incidents/:id', title: 'Incident', loadComponent: () => import('./features/incidents/incident-detail.component').then((m) => m.IncidentDetailComponent) },
       { path: 'assignments', title: 'My assignments', canActivate: [roleGuard('SECURITY_OFFICER')], loadComponent: () => import('./features/assignments/assignments.component').then((m) => m.AssignmentsComponent) },
-      { path: 'scan', title: 'Scan QR code', loadComponent: () => import('./features/scan/scan.component').then((m) => m.ScanComponent) },
-      { path: 'place/:id', title: 'Campus place', loadComponent: () => import('./features/place/place.component').then((m) => m.PlaceComponent) },
       { path: 'map', title: 'Campus map', loadComponent: () => import('./features/map/map-page.component').then((m) => m.MapPageComponent) },
       { path: 'notifications', title: 'Notifications', loadComponent: () => import('./features/notifications/notifications.component').then((m) => m.NotificationsComponent) },
       { path: 'announcements', title: 'Announcements', loadComponent: () => import('./features/announcements/announcements.component').then((m) => m.AnnouncementsComponent) },

@@ -29,23 +29,12 @@ import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
             <li class="flex items-center gap-3 px-4 py-3" [class.opacity-60]="!l.isActive">
               <span class="flex size-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><app-icon name="pin" class="size-5" /></span>
               <div class="min-w-0 flex-1"><p class="font-medium">{{ l.name }}</p><p class="text-sm text-slate-500">{{ types[l.type] }} · {{ l.latitude.toFixed(4) }}, {{ l.longitude.toFixed(4) }}</p></div>
-              <button type="button" class="btn-ghost btn-sm" (click)="qr.set(l)" [attr.aria-label]="'QR code for ' + l.name"><app-icon name="pin" class="size-4" /> QR</button>
               <button type="button" class="btn-ghost btn-sm" (click)="open(l)" [attr.aria-label]="'Edit ' + l.name"><app-icon name="edit" class="size-4" /></button> <button type="button" class="btn-ghost btn-sm btn-ghost-danger" (click)="askDelete(l)" [attr.aria-label]="'Delete ' + l.name"><app-icon name="trash" class="size-4" /></button>
             </li>
           }
         </ul>
       }
     </section>
-    <app-modal [open]="!!qr()" [title]="'QR code: ' + (qr()?.name ?? '')" (closed)="qr.set(null)">
-      @if (qr(); as l) {
-        <div class="text-center">
-          <img [src]="qrImage(l)" width="280" height="280" class="mx-auto rounded-md border border-line" [alt]="'QR code that opens the page for ' + l.name" />
-          <p class="mt-3 text-sm text-muted">Print and stick this at {{ l.name }}. Scanning it opens this place, with shortcuts that match the person's role.</p>
-          <p class="mt-1 text-xs break-all text-muted">{{ qrLink(l) }}</p>
-          <div class="mt-4 flex justify-center gap-2"><button type="button" class="btn-secondary" (click)="qr.set(null)">Close</button><button type="button" class="btn-primary" (click)="printQr(l)">Print</button></div>
-        </div>
-      }
-    </app-modal>
     <app-modal [open]="dialog()" [title]="editing() ? 'Edit location' : 'Add location'" [wide]="true" (closed)="dialog.set(false)">
       <form [formGroup]="form" (ngSubmit)="save()" class="space-y-3.5" novalidate>
         <div class="grid gap-3 sm:grid-cols-2">
@@ -77,23 +66,6 @@ export class LocationsAdminComponent {
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly dialog = signal(false);
-  protected readonly qr = signal<CampusLocation | null>(null);
-
-  protected qrLink(l: CampusLocation): string {
-    return `${location.origin}/place/${l.id}`;
-  }
-
-  protected qrImage(l: CampusLocation): string {
-    return `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=8&data=${encodeURIComponent(this.qrLink(l))}`;
-  }
-
-  protected printQr(l: CampusLocation): void {
-    const w = window.open('', '_blank', 'width=480,height=640');
-    if (!w) return;
-    const esc = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-    w.document.write(`<title>QR ${esc(l.name)}</title><body style="font-family:Poppins,Arial,sans-serif;text-align:center;padding:32px"><h1 style="margin:0 0 4px">Campus Emergency</h1><p style="margin:0 0 16px">${esc(l.name)}</p><img src="${this.qrImage(l)}" width="320" height="320" onload="print()"><p style="font-size:13px">Scan with your phone camera</p></body>`);
-    w.document.close();
-  }
   protected readonly saving = signal(false);
   protected readonly editing = signal<CampusLocation | null>(null);
   protected readonly form = inject(FormBuilder).group({
@@ -162,7 +134,7 @@ export class LocationsAdminComponent {
   protected async askDelete(l: CampusLocation): Promise<void> {
     const ok = await this.alerts.confirm({
       title: `Delete ${l.name}?`,
-      text: 'Reporters can no longer choose this place, and its QR code stops working. This cannot be undone.',
+      text: 'Reporters can no longer choose this place. This cannot be undone.',
       confirmText: 'Delete location',
       tone: 'danger',
     });

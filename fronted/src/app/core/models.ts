@@ -283,7 +283,7 @@ export interface Analytics {
   avgAcknowledgeSeconds: number | null;
   avgArrivalSeconds: number | null;
   avgResolutionSeconds: number | null;
-  hotspots: { locationId: string | null; name: string; count: number; latitude: number | null; longitude: number | null }[];
+  hotspots: { locationId: string | null; name: string; count: number; latitude: number | null; longitude: number | null; categories: CountItem[] }[];
   officers: {
     officerId: string;
     name: string;

@@ -55,6 +55,14 @@ export class UsersService {
     return this.repo.createQueryBuilder('u').addSelect('u.passwordHash').where('u.id = :id', { id }).getOne();
   }
 
+  findByGoogleSub(googleSub: string): Promise<User | null> {
+    return this.repo.findOne({ where: { googleSub } });
+  }
+
+  async setGoogleSub(userId: string, googleSub: string): Promise<void> {
+    await this.repo.update(userId, { googleSub });
+  }
+
   findByResetHash(hash: string): Promise<User | null> {
     return this.repo
       .createQueryBuilder('u')

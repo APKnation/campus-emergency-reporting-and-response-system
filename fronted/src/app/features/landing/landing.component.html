@@ -1,0 +1,149 @@
+<a href="#content" class="sr-only z-50 rounded bg-white px-3 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
+
+<header class="sticky top-0 z-40 border-b border-line bg-white/95">
+  <div class="wrap flex h-16 items-center justify-between gap-3">
+    <a routerLink="/" class="flex min-w-0 items-center gap-2.5">
+      <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white"><app-icon name="alert" class="size-5" /></span>
+      <span class="hidden truncate text-lg font-extrabold tracking-tight text-brand-700 min-[420px]:block">Campus Emergency</span>
+    </a>
+    <nav class="hidden gap-7 text-sm font-medium lg:flex" aria-label="Page sections">
+      @for (s of sections; track s.id) { <a [href]="'/#' + s.id" (click)="go(s.id, $event)" class="nav-link">{{ s.label }}</a> }
+    </nav>
+    <div class="flex shrink-0 items-center gap-2">
+      <a routerLink="/login" class="btn-ghost btn-sm">Sign in</a>
+      <a routerLink="/register" class="btn-primary btn-sm">Create account</a>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+  <section class="bg-brand-50">
+    <div class="wrap grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-16 lg:py-20">
+      <div class="animate-fade-up">
+        <h1 class="text-4xl leading-tight font-extrabold tracking-tight text-brand-900 sm:text-5xl">See a problem on campus? Report it and follow it up.</h1>
+        <p class="mt-5 max-w-xl text-lg text-muted">Send emergencies and hostel or facility problems to the people who can act on them, then watch the progress on your own phone.</p>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a routerLink="/register" class="btn-primary btn-lg">Create an account</a>
+          <a routerLink="/login" class="btn-secondary btn-lg">I already have one</a>
+        </div>
+        <a routerLink="/emergency-contacts" class="mt-6 flex items-center gap-3 rounded-xl border border-critical-200 bg-critical-50 p-4 hover:border-critical-500">
+          <app-icon name="phone" class="size-6 shrink-0 text-critical-600" />
+          <span><span class="block font-semibold text-critical-700">In danger right now? Call first.</span><span class="block text-sm text-muted">Open emergency numbers. No account needed.</span></span>
+        </a>
+      </div>
+      <img src="/number%201.jpeg" width="735" height="919" alt="Students and staff standing together" class="mx-auto aspect-[4/5] w-full max-w-md animate-fade-in rounded-2xl object-cover shadow-card" />
+    </div>
+  </section>
+
+  <section id="start" class="section">
+    <div class="wrap">
+      <h2 class="title">How to start: four steps</h2>
+      <ol class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        @for (step of steps; track step.title) {
+          <li class="reveal border-t-2 border-brand-700 pt-5">
+            <span class="text-3xl font-extrabold text-accent-700" aria-hidden="true">{{ $index + 1 }}</span>
+            <h3 class="mt-2 text-lg font-semibold">{{ step.title }}</h3>
+            <p class="mt-2 text-[15px] text-muted">{{ step.text }}</p>
+          </li>
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section id="report" class="section bg-canvas">
+    <div class="wrap">
+      <h2 class="title">What you can report</h2>
+      <div class="mt-10 grid gap-5 md:grid-cols-2">
+        @for (kind of kinds; track kind.title) {
+          <article class="card reveal p-6 sm:p-8">
+            <span class="flex size-12 items-center justify-center rounded-lg bg-brand-700 text-white"><app-icon [name]="kind.icon" class="size-6" /></span>
+            <h3 class="mt-5 text-xl font-bold">{{ kind.title }}</h3>
+            <p class="mt-2 text-muted">{{ kind.text }}</p>
+            <ul class="mt-5 space-y-2.5">
+              @for (example of kind.examples; track example) {
+                <li class="flex gap-3"><span class="mt-2 size-2 shrink-0 rounded-full bg-accent-500" aria-hidden="true"></span>{{ example }}</li>
+              }
+            </ul>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-brand-900 text-white">
+    <div class="wrap">
+      <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">What happens after you send it</h2>
+      <p class="mt-3 max-w-2xl text-brand-200">Your report moves through these stages, so you always know where it has reached.</p>
+      <ol class="mt-10 grid gap-6 md:grid-cols-5 md:gap-4">
+        @for (status of statuses; track status.name) {
+          <li class="reveal border-l-2 border-accent-500 pl-4 md:border-t-2 md:border-l-0 md:pt-4 md:pl-0">
+            <h3 class="font-semibold">{{ status.name }}</h3>
+            <p class="mt-1 text-sm text-brand-200">{{ status.text }}</p>
+          </li>
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section id="features" class="section">
+    <div class="wrap">
+      <h2 class="title">Features that help you report</h2>
+      <ul class="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+        @for (feature of features; track feature.title) {
+          <li class="reveal flex gap-4">
+            <span class="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><app-icon [name]="feature.icon" class="size-5" /></span>
+            <span><h3 class="font-semibold">{{ feature.title }}</h3><p class="mt-1 text-[15px] text-muted">{{ feature.text }}</p></span>
+          </li>
+        }
+      </ul>
+      <div class="mt-14 grid gap-5 md:grid-cols-2">
+        @for (group of audiences; track group.title) {
+          <article class="card reveal p-6 sm:p-8">
+            <h3 class="flex items-center gap-3 text-lg font-bold"><app-icon [name]="group.icon" class="size-6 text-brand-700" /> {{ group.title }}</h3>
+            <ul class="mt-4 space-y-2.5 text-[15px]">
+              @for (point of group.points; track point) {
+                <li class="flex gap-3"><span class="font-bold text-accent-700" aria-hidden="true">✓</span>{{ point }}</li>
+              }
+            </ul>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="info" class="section bg-canvas">
+    <div class="wrap">
+      <h2 class="title">Good to know</h2>
+      <dl class="mt-10 grid gap-x-12 gap-y-8 md:grid-cols-2">
+        @for (item of info; track item.title) {
+          <div class="reveal flex gap-4 border-t border-line pt-6">
+            <app-icon [name]="item.icon" class="size-6 shrink-0 text-brand-700" />
+            <div>
+              <dt class="font-semibold">{{ item.title }}</dt>
+              <dd class="mt-1 text-[15px] text-muted">{{ item.text }}</dd>
+            </div>
+          </div>
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap text-center">
+      <h2 class="title">Be ready before you need it</h2>
+      <p class="mx-auto mt-3 max-w-xl text-muted">Create your account today, so reporting is quick when something happens.</p>
+      <a routerLink="/register" class="btn-primary btn-lg mt-7">Create an account</a>
+    </div>
+  </section>
+</main>
+
+<footer class="bg-brand-950 py-8 text-sm text-brand-200">
+  <div class="wrap flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <p>© {{ year }} Campus Emergency</p>
+    <nav class="flex flex-wrap gap-6" aria-label="Footer">
+      <a routerLink="/emergency-contacts" class="hover:text-white">Emergency contacts</a>
+      <a routerLink="/login" class="hover:text-white">Sign in</a>
+      <a routerLink="/register" class="hover:text-white">Create account</a>
+    </nav>
+  </div>
+</footer>

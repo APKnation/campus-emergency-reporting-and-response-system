@@ -40,6 +40,7 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "geoip-lite": "^1.4.10",
+    "google-auth-library": "^11.4.1",
     "graphql": "^16.11.0",
     "helmet": "^9.0.0",
     "ioredis": "^6.2.0",

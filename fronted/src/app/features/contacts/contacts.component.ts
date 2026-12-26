@@ -1,3 +1,4 @@
+import { BackButtonComponent } from '../../shared/back-button.component';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
@@ -62,13 +63,14 @@ export class ContactsComponent {
 /** Frame for the public (signed-out) contacts page: a wide, simple layout. */
 @Component({
   selector: 'app-public-contacts-page',
-  imports: [ContactsComponent, IconComponent],
+  imports: [ContactsComponent, IconComponent, BackButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="border-b border-line bg-white">
       <div class="mx-auto flex max-w-6xl items-center gap-3 px-5 py-4">
         <span class="flex size-9 items-center justify-center rounded-md bg-brand-900 text-white"><app-icon name="alert" class="size-5" /></span>
         <span class="font-semibold">Campus Emergency</span>
+        <app-back-button class="ml-auto" />
       </div>
     </header>
     <main class="mx-auto max-w-6xl px-5 py-8"><app-contacts /></main>

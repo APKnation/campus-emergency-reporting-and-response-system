@@ -7,11 +7,12 @@ import { errorMessage } from '../../core/graphql.service';
 import { homeFor } from '../../core/guards';
 import { FieldErrorComponent } from '../../shared/field-error.component';
 import { IconComponent } from '../../shared/icon.component';
+import { GoogleButtonComponent } from '../../shared/google-button.component';
 import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, FormFeedbackDirective, RouterLink, FieldErrorComponent, IconComponent],
+  imports: [GoogleButtonComponent, ReactiveFormsModule, FormFeedbackDirective, RouterLink, FieldErrorComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="text-3xl font-bold text-ink">Sign in</h1>
@@ -49,6 +50,8 @@ import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
         @if (!loading()) { <app-icon name="arrow-right" class="size-5 transition-transform group-hover:translate-x-1" /> }
       </button>
     </form>
+
+    <app-google-button [returnUrl]="returnUrl()" />
 
     <p class="mt-6 text-center text-[15px] text-slate-600">
       New to the system? <a routerLink="/register" class="font-bold text-brand-900 underline underline-offset-4 hover:text-brand-700">Create an account</a>

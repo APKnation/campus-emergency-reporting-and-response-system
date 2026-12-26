@@ -80,9 +80,9 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 
       <div class="mt-5 grid gap-5 lg:grid-cols-2">
         <section class="card">
-          <h2 class="border-b border-line px-5 py-3.5 font-semibold">Hotspots</h2>
-          <div class="table-wrap"><table class="table"><thead><tr><th scope="col">Location</th><th scope="col" class="text-right">Incidents</th></tr></thead><tbody>
-            @for (h of d.hotspots; track h.name) { <tr><td>{{ h.name }}</td><td class="text-right font-medium">{{ h.count }}</td></tr> } @empty { <tr><td colspan="2" class="text-slate-500">No data</td></tr> }
+          <h2 class="border-b border-line px-5 py-3.5 font-semibold">Hotspots: what is reported where</h2>
+          <div class="table-wrap"><table class="table"><thead><tr><th scope="col">Location</th><th scope="col">Most reported</th><th scope="col" class="text-right">Incidents</th></tr></thead><tbody>
+            @for (h of d.hotspots; track h.name) { <tr><td>{{ h.name }}</td><td>@for (c of h.categories.slice(0, 3); track c.label) { <div class="text-sm">{{ c.label }} <span class="text-slate-500">({{ c.count }})</span></div> }</td><td class="text-right font-medium">{{ h.count }}</td></tr> } @empty { <tr><td colspan="3" class="text-slate-500">No data</td></tr> }
           </tbody></table></div>
         </section>
         <section class="card">

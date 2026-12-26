@@ -1,0 +1,36 @@
+@reference '../../../styles.css';
+
+:host {
+  display: block;
+  background: white;
+}
+.wrap {
+  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+}
+.section {
+  @apply py-14 sm:py-20;
+  scroll-margin-top: 4rem;
+}
+.title {
+  @apply text-2xl font-bold tracking-tight text-brand-900 sm:text-3xl;
+}
+.nav-link {
+  @apply border-b-2 border-transparent py-1 transition-colors hover:border-accent-500 hover:text-brand-700;
+}
+
+/* Entrance on scroll, only where the browser supports it and motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}

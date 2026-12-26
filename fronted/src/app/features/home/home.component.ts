@@ -92,7 +92,7 @@ import { SeverityBadgeComponent } from '../../shared/badges.component';
         <section class="card card-pad" aria-label="Stay safe">
           <h2 class="flex items-center gap-2 text-base font-semibold"><app-icon name="shield" class="size-5 text-brand-700" /> Stay safe</h2>
           <ul class="mt-3 space-y-2.5 text-sm text-slate-700">
-            <li class="flex gap-2.5"><span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent-600"></span>Share your exact place: use SOS, the map or the QR code on your block.</li>
+            <li class="flex gap-2.5"><span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent-600"></span>Share your exact place: use SOS or pick the spot on the map.</li>
             <li class="flex gap-2.5"><span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent-600"></span>No internet? Your report is saved and sent when you reconnect.</li>
             <li class="flex gap-2.5"><span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent-600"></span>Add a photo so responders know what to bring.</li>
           </ul>

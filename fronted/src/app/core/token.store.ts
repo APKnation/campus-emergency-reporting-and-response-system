@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 
 const KEY = 'campus-emergency.token';
 const REFRESH_KEY = 'campus-emergency.refresh';
+const ACTIVE_KEY = 'campus-emergency.last-active';
 
 /**
  * Persists the short-lived access token and the long-lived refresh token.
@@ -26,6 +27,15 @@ export class TokenStore {
 
   setRefresh(token: string | null): void {
     this.write(REFRESH_KEY, token);
+  }
+
+  /** When the user last did something, shared by every tab. 0 if unknown. */
+  getLastActive(): number {
+    return Number(this.read(ACTIVE_KEY)) || 0;
+  }
+
+  setLastActive(at: number | null): void {
+    this.write(ACTIVE_KEY, at ? String(at) : null);
   }
 
   private read(key: string): string | null {

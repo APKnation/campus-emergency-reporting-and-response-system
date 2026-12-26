@@ -56,6 +56,7 @@ export default () => {
         from: process.env.DEFAULT_FROM_EMAIL ?? '',
       },
     },
+    google: { clientId: (process.env.GOOGLE_CLIENT_ID ?? '').trim() },
     seedAdmin: {
       email: process.env.ADMIN_EMAIL ?? (production ? '' : 'admin@campus.local'),
       password: process.env.ADMIN_PASSWORD ?? (production ? '' : 'ChangeMe123'),

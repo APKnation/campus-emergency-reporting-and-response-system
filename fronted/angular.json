@@ -25,7 +25,7 @@
               }
             ],
             "preserveSymlinks": true,
-            "allowedCommonJsDependencies": ["leaflet", "jsqr"],
+            "allowedCommonJsDependencies": ["leaflet"],
             "styles": [
               "node_modules/leaflet/dist/leaflet.css",
               "src/styles.css"

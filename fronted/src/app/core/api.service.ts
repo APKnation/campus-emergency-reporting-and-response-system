@@ -97,6 +97,22 @@ export class ApiService {
     );
   }
 
+  googleClientId() {
+    return this.call<string | null, 'googleClientId'>('{googleClientId}', 'googleClientId');
+  }
+
+  googleSignIn(idToken: string) {
+    return this.call<{ accessToken: string; refreshToken: string; user: User }, 'googleSignIn'>(
+      `mutation($i:GoogleSignInInput!){googleSignIn(input:$i){accessToken refreshToken user{${USER_FIELDS}}}}`,
+      'googleSignIn',
+      { i: { idToken } },
+    );
+  }
+
+  touchSession() {
+    return this.call<boolean, 'touchSession'>('mutation{touchSession}', 'touchSession');
+  }
+
   logout(refreshToken: string | null) {
     return this.call<boolean, 'logout'>(`mutation($r:String){logout(refreshToken:$r)}`, 'logout', { r: refreshToken });
   }
@@ -348,7 +364,7 @@ export class ApiService {
       `query($r:DateRangeInput){analyticsSummary(range:$r){from to total pending active resolved
         byCategory{label count} byPriority{label count} byStatus{label count}
         avgAcknowledgeSeconds avgArrivalSeconds avgResolutionSeconds
-        hotspots{locationId name count latitude longitude}
+        hotspots{locationId name count latitude longitude categories{label count}}
         officers{officerId name assigned completed rejected avgResolutionSeconds}
         trend{date count}}}`,
       'analyticsSummary',

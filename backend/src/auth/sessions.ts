@@ -3,9 +3,11 @@ import { Field, ID, ObjectType } from '@nestjs/graphql';
 import { InjectRepository, TypeOrmModule } from '@nestjs/typeorm';
 import { timingSafeEqual } from 'node:crypto';
 import { Column, CreateDateColumn, Entity, Index, IsNull, MoreThan, PrimaryGeneratedColumn, Repository } from 'typeorm';
+import { Role } from '../common/enums.js';
 import { randomToken, sha256 } from '../common/password.js';
 import type { ClientContext } from '../geo/geo.js';
 import { CacheService } from '../redis/redis.module.js';
+import { User } from '../users/user.entity.js';
 
 const num = (name: string, fallback: number) => {
   const n = Number.parseInt(process.env[name] ?? '', 10);
@@ -15,10 +17,19 @@ export const SESSION_LIMITS = {
   refreshDays: num('REFRESH_TTL_DAYS', 7),
   absoluteDays: num('SESSION_MAX_DAYS', 30),
   maxPerUser: num('MAX_SESSIONS', 5),
+  /** Signed out after this long without user activity. */
+  idleMinutes: num('SESSION_IDLE_MINUTES', 10),
+  /** Longer limit for people on duty, who must keep receiving live alerts. */
+  responderIdleMinutes: num('SESSION_IDLE_MINUTES_RESPONDER', 60),
   /** A refresh token reused inside this window is a double-submit (two tabs), not theft. */
   graceSeconds: 10,
 };
 const DAY = 86_400_000;
+// The browser enforces the exact limit and reports activity at most every 30s; the server allows 1 minute of slack.
+const ON_DUTY_ROLES: Role[] = [Role.SECURITY_OFFICER, Role.EMERGENCY_COORDINATOR];
+const idleMs = (role?: Role) =>
+  ((role && ON_DUTY_ROLES.includes(role) ? SESSION_LIMITS.responderIdleMinutes : SESSION_LIMITS.idleMinutes) + 1) * 60_000;
+const idleCutoff = (role?: Role) => new Date(Date.now() - idleMs(role));
 
 /** One signed-in device. The refresh token itself is never stored, only its hash. */
 @ObjectType()
@@ -117,6 +128,11 @@ export class SessionsService {
       await this.revoke(session.id);
       return null;
     }
+    // An idle session cannot be brought back with its refresh token.
+    if (session.lastUsedAt.getTime() < idleCutoff(await this.roleOf(session.userId)).getTime()) {
+      await this.revoke(session.id);
+      return null;
+    }
     const hash = sha256(secret);
     if (!safeEqual(hash, session.tokenHash)) {
       if (session.previousHash && safeEqual(hash, session.previousHash)) {
@@ -133,7 +149,6 @@ export class SessionsService {
       tokenHash: sha256(next),
       previousHash: session.tokenHash,
       rotatedAt: new Date(),
-      lastUsedAt: new Date(),
       expiresAt: new Date(Date.now() + SESSION_LIMITS.refreshDays * DAY),
       ip: client?.ip ?? session.ip,
       userAgent: client?.userAgent?.slice(0, 300) ?? session.userAgent,
@@ -145,9 +160,28 @@ export class SessionsService {
   async isActive(sessionId: string): Promise<boolean> {
     const key = `sess:${sessionId}`;
     if (await this.cache.get<number>(key)) return true;
-    const ok = await this.repo.exists({ where: { id: sessionId, revokedAt: IsNull(), expiresAt: MoreThan(new Date()) } });
-    if (ok) await this.cache.set(key, 1, 60);
-    return ok;
+    const session = await this.repo.findOne({
+      where: { id: sessionId, revokedAt: IsNull(), expiresAt: MoreThan(new Date()) },
+      select: { id: true, userId: true, lastUsedAt: true },
+    });
+    if (!session) return false;
+    const idleInSeconds = Math.ceil((session.lastUsedAt.getTime() + idleMs(await this.roleOf(session.userId)) - Date.now()) / 1000);
+    if (idleInSeconds <= 0) {
+      await this.revoke(sessionId);
+      return false;
+    }
+    // Never cache past the moment the session would go idle.
+    await this.cache.set(key, 1, Math.min(60, idleInSeconds));
+    return true;
+  }
+
+  /** Records real user activity. Cannot revive a session that is already idle or revoked. */
+  async touch(sessionId: string, role: Role): Promise<boolean> {
+    const res = await this.repo.update(
+      { id: sessionId, revokedAt: IsNull(), lastUsedAt: MoreThan(idleCutoff(role)) },
+      { lastUsedAt: new Date() },
+    );
+    return (res.affected ?? 0) > 0;
   }
 
   async revoke(sessionId: string, userId?: string): Promise<boolean> {
@@ -175,9 +209,15 @@ export class SessionsService {
     return n;
   }
 
-  list(userId: string): Promise<UserSession[]> {
+  private async roleOf(userId: string): Promise<Role | undefined> {
+    const user = await this.repo.manager.findOne(User, { where: { id: userId }, select: { id: true, role: true } });
+    return user?.role;
+  }
+
+  async list(userId: string): Promise<UserSession[]> {
+    const cutoff = idleCutoff(await this.roleOf(userId));
     return this.repo.find({
-      where: { userId, revokedAt: IsNull(), expiresAt: MoreThan(new Date()) },
+      where: { userId, revokedAt: IsNull(), expiresAt: MoreThan(new Date()), lastUsedAt: MoreThan(cutoff) },
       order: { lastUsedAt: 'DESC' },
     });
   }

@@ -8,6 +8,7 @@ import { ROLE_LABEL, SELF_REGISTRATION_ROLES } from '../../core/models';
 import { AlertService } from '../../core/alert.service';
 import { FieldErrorComponent } from '../../shared/field-error.component';
 import { IconComponent } from '../../shared/icon.component';
+import { GoogleButtonComponent } from '../../shared/google-button.component';
 import { LocationPickerComponent, UserLocation } from '../../shared/location-picker.component';
 
 export function matchValidator(other: string) {
@@ -23,9 +24,11 @@ import { normalizePhone, PHONE_PLACEHOLDER, PhoneInputDirective, phoneValidator 
 import { normalizeStudentNumber, STUDENT_NUMBER_PLACEHOLDER, StudentNumberInputDirective, studentNumberValidator } from '../../shared/student-number';
 import { ToastService } from '../../core/toast.service';
 
+import { PasswordToggleComponent } from '../../shared/password-toggle.component';
+
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, FormFeedbackDirective, RouterLink, FieldErrorComponent, IconComponent, LocationPickerComponent, PhoneInputDirective, StudentNumberInputDirective, PasswordChecklistComponent],
+  imports: [PasswordToggleComponent, GoogleButtonComponent, ReactiveFormsModule, FormFeedbackDirective, RouterLink, FieldErrorComponent, IconComponent, LocationPickerComponent, PhoneInputDirective, StudentNumberInputDirective, PasswordChecklistComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="text-3xl font-bold text-ink">Create your account</h1>
@@ -77,12 +80,12 @@ import { ToastService } from '../../core/toast.service';
       <div class="grid gap-5 sm:grid-cols-2">
         <div>
           <label class="label" for="password">Password</label>
-          <input id="password" class="input" type="password" formControlName="password" autocomplete="new-password" [placeholder]="passwordPlaceholder" />
+          <div class="relative"><input #pw1 id="password" class="input pr-11" type="password" formControlName="password" autocomplete="new-password" [placeholder]="passwordPlaceholder" /><app-password-toggle [field]="pw1" /></div>
           <app-field-error [control]="form.controls.password" />
         </div>
         <div>
           <label class="label" for="confirm">Confirm password</label>
-          <input id="confirm" class="input" type="password" formControlName="confirm" autocomplete="new-password" placeholder="Repeat password" />
+          <div class="relative"><input #pw2 id="confirm" class="input pr-11" type="password" formControlName="confirm" autocomplete="new-password" placeholder="Repeat password" /><app-password-toggle [field]="pw2" /></div>
           <app-field-error [control]="form.controls.confirm" [messages]="{ mismatch: 'Passwords do not match' }" />
         </div>
       </div>
@@ -90,6 +93,8 @@ import { ToastService } from '../../core/toast.service';
 
       <button type="submit" class="btn-primary btn-lg w-full" [disabled]="loading()" [class.is-loading]="loading()">{{ loading() ? 'Creating account…' : 'Create account' }}</button>
     </form>
+
+    <app-google-button />
 
     <p class="mt-6 text-center text-[15px] text-slate-600">Already registered? <a routerLink="/login" class="font-bold text-brand-900 underline underline-offset-4 hover:text-brand-700">Sign in</a></p>
   `,

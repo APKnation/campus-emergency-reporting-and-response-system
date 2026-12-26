@@ -4,11 +4,12 @@ import { LIMITS } from '../common/limits.js';
 import { IsEmail } from 'class-validator';
 import { Field, InputType } from '@nestjs/graphql';
 import { CurrentUser, Public, type AuthUser } from '../common/auth.decorators.js';
-import { AuthPayload, LoginInput, RefreshInput, RegisterInput, ResetPasswordInput } from './auth.dto.js';
+import { AuthPayload, GoogleSignInInput, LoginInput, RefreshInput, RegisterInput, ResetPasswordInput } from './auth.dto.js';
 import { SessionsService, UserSession } from './sessions.js';
 import { Query } from '@nestjs/graphql';
 import { GeoService } from '../geo/geo.js';
 import { AuthService } from './auth.service.js';
+import { GoogleVerifier } from './google.js';
 
 @InputType()
 export class ForgotPasswordInput {
@@ -35,6 +36,7 @@ export class AuthResolver {
     private readonly auth: AuthService,
     private readonly geo: GeoService,
     private readonly sessions: SessionsService,
+    private readonly google: GoogleVerifier,
   ) {}
 
   @Public()
@@ -49,6 +51,20 @@ export class AuthResolver {
   @Mutation(() => AuthPayload)
   login(@Args('input') input: LoginInput, @Context('req') req: unknown) {
     return this.auth.login(input, deviceOf(req), this.geo.fromRequest(req));
+  }
+
+  /** The web app asks for this to draw the Google button; null hides it. */
+  @Public()
+  @Query(() => String, { nullable: true })
+  googleClientId() {
+    return this.google.clientId;
+  }
+
+  @Public()
+  @Throttle(LOGIN_LIMIT)
+  @Mutation(() => AuthPayload)
+  googleSignIn(@Args('input') input: GoogleSignInInput, @Context('req') req: unknown) {
+    return this.auth.googleSignIn(input.idToken, deviceOf(req), this.geo.fromRequest(req));
   }
 
   @Public()
@@ -84,6 +100,12 @@ export class AuthResolver {
   ) {
     await this.auth.logout(req?.user ?? null, refreshToken || undefined);
     return true;
+  }
+
+  /** Sent by the browser while the user is active, to keep the session from going idle. */
+  @Mutation(() => Boolean)
+  touchSession(@CurrentUser() user: AuthUser) {
+    return this.sessions.touch(user.sessionId!, user.role);
   }
 
   @Mutation(() => Boolean)

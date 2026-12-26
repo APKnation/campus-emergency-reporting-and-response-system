@@ -27,6 +27,11 @@ export class User {
   @Column({ type: 'varchar', length: 255, select: false })
   passwordHash: string;
 
+  /** Google account id, set once the user has continued with Google. */
+  @Index({ unique: true })
+  @Column({ type: 'varchar', length: 64, nullable: true, select: false })
+  googleSub: string | null;
+
   @Field()
   @Column({ length: 120 })
   fullName: string;

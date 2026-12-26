@@ -10,6 +10,7 @@ import { PreloadAllModules, provideRouter, withComponentInputBinding, withInMemo
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth.interceptor';
 import { AuthService } from './core/auth.service';
+import { IdleService } from './core/idle.service';
 import { NotificationStore } from './core/notification.store';
 
 /**
@@ -37,6 +38,7 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(async () => {
       const auth = inject(AuthService);
       inject(NotificationStore); // instantiate early so live notifications start
+      inject(IdleService); // watches for inactivity once signed in
       await auth.restore();
     }),
   ],

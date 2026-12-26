@@ -290,15 +290,6 @@ export class ReportFormComponent {
       this.categories.set(categories);
       this.locations.set(locations);
       this.config.set(config);
-      const qrLocation = this.route.snapshot.queryParamMap.get('loc');
-      if (!this.editId && qrLocation) {
-        const place = locations.find((l) => l.id === qrLocation);
-        if (place) {
-          this.form.patchValue({ locationId: place.id });
-          this.picked.set({ lat: place.latitude, lng: place.longitude });
-          this.nearHint.set(`Location set from the QR code: ${place.name}`);
-        }
-      }
       if (this.editId) {
         const r = await this.api.emergency(this.editId);
         if (r.status !== 'REPORTED') {

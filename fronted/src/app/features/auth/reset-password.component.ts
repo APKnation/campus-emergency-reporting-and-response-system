@@ -10,9 +10,11 @@ import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
 import { PASSWORD_PLACEHOLDER, passwordValidator } from '../../shared/password';
 import { PasswordChecklistComponent } from '../../shared/password-checklist.component';
 
+import { PasswordToggleComponent } from '../../shared/password-toggle.component';
+
 @Component({
   selector: 'app-reset-password',
-  imports: [ReactiveFormsModule, FormFeedbackDirective, RouterLink, FieldErrorComponent, PasswordChecklistComponent],
+  imports: [PasswordToggleComponent, ReactiveFormsModule, FormFeedbackDirective, RouterLink, FieldErrorComponent, PasswordChecklistComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="text-2xl font-semibold text-slate-900">Choose a new password</h1>
@@ -27,13 +29,13 @@ import { PasswordChecklistComponent } from '../../shared/password-checklist.comp
         }
         <div>
           <label class="label" for="password">New password</label>
-          <input id="password" class="input" type="password" formControlName="password" autocomplete="new-password" [placeholder]="passwordPlaceholder" />
+          <div class="relative"><input #pw1 id="password" class="input pr-11" type="password" formControlName="password" autocomplete="new-password" [placeholder]="passwordPlaceholder" /><app-password-toggle [field]="pw1" /></div>
           <app-password-checklist class="mt-1.5 block" [control]="form.controls.password" />
           <app-field-error [control]="form.controls.password" />
         </div>
         <div>
           <label class="label" for="confirm">Confirm new password</label>
-          <input id="confirm" class="input" type="password" formControlName="confirm" autocomplete="new-password" placeholder="Repeat password" />
+          <div class="relative"><input #pw2 id="confirm" class="input pr-11" type="password" formControlName="confirm" autocomplete="new-password" placeholder="Repeat password" /><app-password-toggle [field]="pw2" /></div>
           <app-field-error [control]="form.controls.confirm" [messages]="{ mismatch: 'Passwords do not match' }" />
         </div>
         <button type="submit" class="btn-primary btn-lg w-full" [disabled]="loading()" [class.is-loading]="loading()">{{ loading() ? 'Saving…' : 'Update password' }}</button>

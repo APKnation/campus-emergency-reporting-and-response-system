@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApiService } from './api.service';
+import { idleLimitMs } from './env';
 import { GraphqlService } from './graphql.service';
 import { Role, User } from './models';
 import { ToastService } from './toast.service';
@@ -32,7 +33,11 @@ export class AuthService {
       this.user.set(await this.api.me());
     } catch {
       this.clear();
+      return;
     }
+    // The browser was closed or asleep for too long: end the session. The limit depends on the role.
+    const last = this.tokens.getLastActive();
+    if (last && Date.now() - last >= idleLimitMs(this.role())) this.signOutIdle();
   }
 
   async login(email: string, password: string): Promise<User> {
@@ -43,10 +48,28 @@ export class AuthService {
     return this.start(await this.api.register(input));
   }
 
+  async loginWithGoogle(idToken: string): Promise<User> {
+    return this.start(await this.api.googleSignIn(idToken));
+  }
+
   /** Ends the session on the server first (best effort), then clears this device. */
   logout(): void {
     const refresh = this.tokens.getRefresh();
     if (this.token()) void this.api.logout(refresh).catch(() => undefined);
+    this.clear();
+    void this.router.navigate(['/login']);
+  }
+
+  /** Ends a session that has had no activity for too long. */
+  signOutIdle(): void {
+    if (!this.token()) return;
+    const minutes = idleLimitMs(this.role()) / 60_000; // read before logout clears the user
+    this.logout();
+    this.toast.show('info', 'Signed out', `You were signed out after ${minutes} minutes of inactivity.`, { duration: 15_000 });
+  }
+
+  /** Another tab already ended the session: follow it. */
+  signOutLocally(): void {
     this.clear();
     void this.router.navigate(['/login']);
   }
@@ -70,6 +93,7 @@ export class AuthService {
   private start(payload: { accessToken: string; refreshToken: string; user: User }): User {
     this.tokens.set(payload.accessToken);
     this.tokens.setRefresh(payload.refreshToken);
+    this.tokens.setLastActive(Date.now());
     this.token.set(payload.accessToken);
     this.user.set(payload.user);
     return payload.user;
@@ -85,6 +109,7 @@ export class AuthService {
   private clear(): void {
     this.tokens.set(null);
     this.tokens.setRefresh(null);
+    this.tokens.setLastActive(null);
     this.token.set(null);
     this.user.set(null);
   }

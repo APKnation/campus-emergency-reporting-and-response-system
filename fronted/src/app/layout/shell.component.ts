@@ -4,6 +4,8 @@ import { OfflineQueueService } from '../core/offline-queue.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { AuthService } from '../core/auth.service';
+import { homeFor } from '../core/guards';
+import { BackButtonComponent } from '../shared/back-button.component';
 import { Role, ROLE_LABEL, AppNotification } from '../core/models';
 import { NotificationStore } from '../core/notification.store';
 import { RealtimeService } from '../core/realtime.service';
@@ -33,7 +35,6 @@ const NAV: { heading: string | null; items: NavItem[] }[] = [
       { label: 'Overview', icon: 'home', link: '/overview', roles: DESK },
       { label: 'Incident board', icon: 'activity', link: '/incidents', roles: DESK },
       { label: 'My assignments', icon: 'clipboard', link: '/assignments', roles: ['SECURITY_OFFICER'] },
-      { label: 'Scan QR code', icon: 'qr', link: '/scan' },
       { label: 'Campus map', icon: 'map', link: '/map' },
       { label: 'Notifications', icon: 'bell', link: '/notifications' },
       { label: 'Announcements', icon: 'megaphone', link: '/announcements' },
@@ -78,7 +79,7 @@ const NAV: { heading: string | null; items: NavItem[] }[] = [
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, TimeAgoPipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, TimeAgoPipe, BackButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:click)': 'onDocumentClick($event)', '(document:keydown.escape)': 'closeMenus()' },
   template: `
@@ -161,11 +162,10 @@ const NAV: { heading: string | null; items: NavItem[] }[] = [
         <button type="button" class="btn-ghost -ml-2 !px-2 lg:hidden" aria-label="Open menu" (click)="menuOpen.set(true)">
           <app-icon name="menu" class="size-6" />
         </button>
+        @if (url().split('?')[0] !== home()) {
+          <app-back-button [fallback]="home()" />
+        }
         <span class="flex-1"></span>
-
-        <a routerLink="/scan" class="btn-ghost !px-3 text-sm" aria-label="Scan QR code">
-          <app-icon name="qr" class="size-5" /> <span class="hidden sm:inline">Scan QR</span>
-        </a>
 
         <a routerLink="/safety" class="btn-ghost !px-3 text-sm" aria-label="Safety tips">
           <app-icon name="shield" class="size-5" /> <span class="hidden sm:inline">Safety tips</span>
@@ -256,13 +256,14 @@ export class ShellComponent {
   protected readonly menuOpen = signal(false);
   protected readonly bellOpen = signal(false);
 
-  private readonly url = toSignal(
+  protected readonly url = toSignal(
     this.router.events.pipe(
       filter((e): e is NavigationEnd => e instanceof NavigationEnd),
       map((e) => e.urlAfterRedirects),
     ),
     { initialValue: this.router.url },
   );
+  protected readonly home = computed(() => homeFor(this.auth.role()));
   /** True from the click until the next page is ready, so a click is never silent. */
   protected readonly navigating = toSignal(
     this.router.events.pipe(

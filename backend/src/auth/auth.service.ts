@@ -4,12 +4,13 @@ import { JwtService } from '@nestjs/jwt';
 import { AuditService } from '../audit/audit.js';
 import { LIMITS } from '../common/limits.js';
 import { RateLimitService, TooManyRequests } from '../common/rate-limit.js';
-import { SELF_REGISTRATION_ROLES } from '../common/enums.js';
+import { Role, SELF_REGISTRATION_ROLES } from '../common/enums.js';
 import { hashPassword, randomToken, sha256, verifyPassword } from '../common/password.js';
 import type { ClientContext } from '../geo/geo.js';
 import { DevicesService, type DeviceInfo } from '../devices/devices.js';
 import { MailService } from '../mail/mail.js';
 import { SessionsService } from './sessions.js';
+import { GoogleVerifier, type GoogleIdentity } from './google.js';
 import { UsersService } from '../users/users.service.js';
 import { INCORRECT_CREDENTIALS, type AuthPayload, type LoginInput, type RegisterInput } from './auth.dto.js';
 
@@ -31,6 +32,7 @@ export class AuthService {
     private readonly mail: MailService,
     private readonly limiter: RateLimitService,
     private readonly sessions: SessionsService,
+    private readonly google: GoogleVerifier,
   ) {}
 
   async register(input: RegisterInput, device: DeviceInfo = {}, client: ClientContext | null = null): Promise<AuthPayload> {
@@ -85,6 +87,45 @@ export class AuthService {
     await this.audit.log({ actor: user, action: 'auth.login', entity: 'User', entityId: user.id, client });
     await this.devices.record(user.id, device);
     return this.issue(user, client);
+  }
+
+  /** Signs in with a Google account, creating a student account the first time. */
+  async googleSignIn(idToken: string, device: DeviceInfo = {}, client: ClientContext | null = null): Promise<AuthPayload> {
+    const identity = await this.google.verify(idToken);
+    const record = (await this.users.findByGoogleSub(identity.sub)) ?? (await this.linkOrCreate(identity, client));
+    if (!record.isActive) throw new ForbiddenException('This account has been deactivated');
+
+    await this.users.touchLogin(record.id);
+    const user = await this.users.getById(record.id);
+    await this.audit.log({ actor: user, action: 'auth.google_login', entity: 'User', entityId: user.id, client });
+    await this.devices.record(user.id, device);
+    return this.issue(user, client);
+  }
+
+  private async linkOrCreate(identity: GoogleIdentity, client: ClientContext | null) {
+    const existing = await this.users.findByEmailWithSecret(identity.email);
+    if (!existing) {
+      const created = await this.users.create({
+        email: identity.email,
+        fullName: identity.fullName,
+        password: randomToken(), // unknown to everyone; "Forgot password" sets a real one
+        role: Role.STUDENT,
+      });
+      await this.users.setGoogleSub(created.id, identity.sub);
+      await this.audit.log({ actor: created, action: 'auth.registered', entity: 'User', entityId: created.id, details: { provider: 'google' }, client });
+      return created;
+    }
+    if (!identity.authoritative) {
+      throw new ForbiddenException('An account with this email already exists. Sign in with your password.');
+    }
+    if (!existing.isActive) return existing;
+    // Registration does not verify email, so someone else may have created this account first.
+    // Google proves who owns the address: drop the old password and sessions before linking.
+    await this.users.setPasswordHash(existing.id, await hashPassword(randomToken()));
+    await this.sessions.revokeAll(existing.id);
+    await this.users.setGoogleSub(existing.id, identity.sub);
+    await this.audit.log({ actor: existing, action: 'auth.google_linked', entity: 'User', entityId: existing.id, client });
+    return existing;
   }
 
   /** Always resolves, so the response never reveals whether an email is registered. */

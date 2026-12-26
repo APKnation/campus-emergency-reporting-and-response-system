@@ -17,9 +17,11 @@ import { PASSWORD_HINT, PASSWORD_PLACEHOLDER, passwordValidator } from '../../sh
 
 const LIMIT = 20;
 
+import { PasswordToggleComponent } from '../../shared/password-toggle.component';
+
 @Component({
   selector: 'app-users-admin',
-  imports: [CardTableDirective, DatePipe, FormsModule, ReactiveFormsModule, FormFeedbackDirective, IconComponent, PageHeaderComponent, EmptyStateComponent, SkeletonRowsComponent, PagerComponent, ModalComponent, FieldErrorComponent],
+  imports: [PasswordToggleComponent, CardTableDirective, DatePipe, FormsModule, ReactiveFormsModule, FormFeedbackDirective, IconComponent, PageHeaderComponent, EmptyStateComponent, SkeletonRowsComponent, PagerComponent, ModalComponent, FieldErrorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-header title="Users" subtitle="Manage accounts, roles and team membership.">
@@ -63,7 +65,7 @@ const LIMIT = 20;
       <form [formGroup]="createForm" (ngSubmit)="create()" class="space-y-3.5" novalidate>
         <div><label class="label" for="cn">Full name</label><input id="cn" class="input" formControlName="fullName" /><app-field-error [control]="createForm.controls.fullName" /></div>
         <div><label class="label" for="ce">Email</label><input id="ce" class="input" type="email" formControlName="email" /><app-field-error [control]="createForm.controls.email" /></div>
-        <div><label class="label" for="cpw">Temporary password</label><input id="cpw" class="input" type="password" formControlName="password" autocomplete="new-password" [placeholder]="passwordPlaceholder" /><p class="hint">{{ passwordHint }}</p><app-field-error [control]="createForm.controls.password" /></div>
+        <div><label class="label" for="cpw">Temporary password</label><div class="relative"><input #pw1 id="cpw" class="input pr-11" type="password" formControlName="password" autocomplete="new-password" [placeholder]="passwordPlaceholder" /><app-password-toggle [field]="pw1" /></div><p class="hint">{{ passwordHint }}</p><app-field-error [control]="createForm.controls.password" /></div>
         <div class="grid gap-3 sm:grid-cols-2">
           <div><label class="label" for="cr">Role</label><select id="cr" class="input" formControlName="role">@for (r of roles; track r) { <option [value]="r">{{ labels[r] }}</option> }</select></div>
           <div><label class="label" for="ct">Team</label><select id="ct" class="input" formControlName="teamId"><option value="">No team</option>@for (t of teams(); track t.id) { <option [value]="t.id">{{ t.name }}</option> }</select></div>

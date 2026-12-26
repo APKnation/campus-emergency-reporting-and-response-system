@@ -94,7 +94,7 @@ export class SafetyComponent {
       title: 'Using this app',
       points: [
         'Press SOS for danger right now. It sends your GPS position at once.',
-        'Scan the QR code on a hostel or building to report from that exact place.',
+        'When reporting, pick the hostel or building so responders go to the right place.',
         'Without internet, your report is saved on your phone and sent when you reconnect.',
         'Follow every update under My reports.',
       ],

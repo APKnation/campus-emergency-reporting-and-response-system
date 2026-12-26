@@ -56,6 +56,10 @@ export class HotspotItem {
 
   @Field(() => Float, { nullable: true })
   longitude: number | null;
+
+  /** What is reported here, most frequent first. */
+  @Field(() => [CountItem])
+  categories: CountItem[];
 }
 
 @ObjectType()
@@ -168,7 +172,7 @@ export class AnalyticsService {
     const groupCount = (raw: { key: string; count: string }[]): CountItem[] =>
       raw.map((r) => ({ label: r.key, count: Number(r.count) }));
 
-    const [byStatusRaw, byCategoryRaw, byPriorityRaw, timings, hotspotRaw, officerRaw, trendRaw] = await Promise.all([
+    const [byStatusRaw, byCategoryRaw, byPriorityRaw, timings, hotspotRaw, officerRaw, trendRaw, placeRaw] = await Promise.all([
       base().select('e.status', 'key').addSelect('COUNT(*)', 'count').groupBy('e.status').getRawMany(),
       base()
         .innerJoin('e.category', 'c')
@@ -222,6 +226,17 @@ export class AnalyticsService {
         .groupBy('day')
         .orderBy('day', 'ASC')
         .getRawMany(),
+      base()
+        .innerJoin('e.category', 'c')
+        .andWhere('e.locationId IS NOT NULL')
+        .select('e.locationId', 'id')
+        .addSelect('c.name', 'key')
+        .addSelect('COUNT(*)', 'count')
+        .groupBy('e.locationId')
+        .addGroupBy('c.name')
+        .orderBy('COUNT(*)', 'DESC')
+        .addOrderBy('c.name', 'ASC')
+        .getRawMany(),
     ]);
 
     const byStatus = groupCount(byStatusRaw);
@@ -254,6 +269,7 @@ export class AnalyticsService {
         count: Number(r.count),
         latitude: num(r.lat),
         longitude: num(r.lng),
+        categories: groupCount(placeRaw.filter((p: { id: string }) => p.id === r.id)),
       })),
       officers: officerRaw.map((r: any) => ({
         officerId: r.id,

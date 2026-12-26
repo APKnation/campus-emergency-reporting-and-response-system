@@ -109,3 +109,11 @@ export class RefreshInput {
   @MaxLength(200)
   refreshToken: string;
 }
+
+@InputType()
+export class GoogleSignInInput {
+  @Field()
+  @IsString()
+  @MaxLength(4096)
+  idToken: string;
+}
