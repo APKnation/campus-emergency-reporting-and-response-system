@@ -35,12 +35,12 @@
   }
 }
 
-/* Hero: a navy shade keeps the words readable. On small screens it fades the top of the photo into the background. */
+/* Hero: a navy shade keeps the words readable. On small screens the top stays clear so faces show. */
 .hero {
   background: rgb(10 25 45);
 }
 .hero-shade {
-  background: linear-gradient(180deg, rgb(10 25 45) 0%, rgb(10 25 45 / 0.45) 18%, rgb(10 25 45 / 0.05) 45%, rgb(10 25 45 / 0.35) 100%);
+  background: linear-gradient(180deg, rgb(10 25 45 / 0) 0%, rgb(10 25 45 / 0.15) 24%, rgb(10 25 45 / 0.72) 40%, rgb(10 25 45 / 0.84) 100%);
 }
 @media (min-width: 64rem) {
   .hero-shade {
