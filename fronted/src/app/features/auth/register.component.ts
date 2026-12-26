@@ -19,7 +19,6 @@ export function matchValidator(other: string) {
 }
 import { FormFeedbackDirective } from '../../shared/form-feedback.directive';
 import { PASSWORD_PLACEHOLDER, passwordValidator } from '../../shared/password';
-import { PasswordChecklistComponent } from '../../shared/password-checklist.component';
 import { normalizePhone, PHONE_PLACEHOLDER, PhoneInputDirective, phoneValidator } from '../../shared/phone';
 import { normalizeStudentNumber, STUDENT_NUMBER_PLACEHOLDER, StudentNumberInputDirective, studentNumberValidator } from '../../shared/student-number';
 import { ToastService } from '../../core/toast.service';
@@ -28,11 +27,10 @@ import { PasswordToggleComponent } from '../../shared/password-toggle.component'
 
 @Component({
   selector: 'app-register',
-  imports: [PasswordToggleComponent, GoogleButtonComponent, ReactiveFormsModule, FormFeedbackDirective, RouterLink, FieldErrorComponent, IconComponent, LocationPickerComponent, PhoneInputDirective, StudentNumberInputDirective, PasswordChecklistComponent],
+  imports: [PasswordToggleComponent, GoogleButtonComponent, ReactiveFormsModule, FormFeedbackDirective, RouterLink, FieldErrorComponent, IconComponent, LocationPickerComponent, PhoneInputDirective, StudentNumberInputDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="text-3xl font-bold text-ink">Create your account</h1>
-    <p class="mt-2 text-base text-muted">Fill in your details to create your account.</p>
 
     <form class="mt-8 space-y-5" [formGroup]="form" (ngSubmit)="submit()" novalidate>
       @if (error()) {
@@ -57,15 +55,13 @@ import { PasswordToggleComponent } from '../../shared/password-toggle.component'
         <div>
           <label class="label" for="identifier">Student number <span class="font-normal text-slate-400">(optional)</span></label>
           <input id="identifier" appStudentNumber class="input" formControlName="identifier" [placeholder]="studentNumberPlaceholder" />
-          <p class="hint">Format: TXX-XX-XXXXX</p>
           <app-field-error [control]="form.controls.identifier" />
         </div>
       </div>
 
       <div>
-        <label class="label" for="phone">Phone <span class="font-normal text-slate-400">(optional, helps responders reach you)</span></label>
+        <label class="label" for="phone">Phone <span class="font-normal text-slate-400">(optional)</span></label>
         <input id="phone" appPhone class="input" type="tel" formControlName="phone" [placeholder]="phonePlaceholder" />
-        <p class="hint">Format: 0712345678 or +255712345678</p>
         <app-field-error [control]="form.controls.phone" />
       </div>
 
@@ -89,7 +85,6 @@ import { PasswordToggleComponent } from '../../shared/password-toggle.component'
           <app-field-error [control]="form.controls.confirm" [messages]="{ mismatch: 'Passwords do not match' }" />
         </div>
       </div>
-      <app-password-checklist class="block -mt-2" [control]="form.controls.password" />
 
       <button type="submit" class="btn-primary btn-lg w-full" [disabled]="loading()" [class.is-loading]="loading()">{{ loading() ? 'Creating account…' : 'Create account' }}</button>
     </form>

@@ -38,12 +38,17 @@
   <section id="start" class="section">
     <div class="wrap">
       <h2 class="title">How to start: four steps</h2>
-      <ol class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        @for (step of steps; track step.title) {
-          <li class="reveal border-t-2 border-brand-700 pt-5">
-            <span class="text-3xl font-extrabold text-accent-700" aria-hidden="true">{{ $index + 1 }}</span>
-            <h3 class="mt-2 text-lg font-semibold">{{ step.title }}</h3>
+      <ol class="mt-10 grid gap-10 lg:grid-cols-4">
+        @for (step of steps; track step.title; let last = $last) {
+          <li class="card card-pad reveal relative">
+            <h3 class="text-lg font-semibold text-brand-900">{{ step.title }}</h3>
             <p class="mt-2 text-[15px] text-muted">{{ step.text }}</p>
+            @if (!last) {
+              <!-- Points to the next step: down when stacked, right when side by side. -->
+              <span class="absolute -bottom-9 left-1/2 flex size-8 -translate-x-1/2 items-center justify-center rounded-full bg-brand-700 text-white lg:top-1/2 lg:-right-9 lg:bottom-auto lg:left-auto lg:translate-x-0 lg:-translate-y-1/2" aria-hidden="true">
+                <app-icon name="arrow-right" class="size-4 rotate-90 lg:rotate-0" />
+              </span>
+            }
           </li>
         }
       </ol>
@@ -139,7 +144,7 @@
 
 <footer class="bg-brand-950 py-8 text-sm text-brand-200">
   <div class="wrap flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <p>© {{ year }} Campus Emergency</p>
+    <p>© {{ year }} APKnation Nation. All rights reserved.</p>
     <nav class="flex flex-wrap gap-6" aria-label="Footer">
       <a routerLink="/emergency-contacts" class="hover:text-white">Emergency contacts</a>
       <a routerLink="/login" class="hover:text-white">Sign in</a>
