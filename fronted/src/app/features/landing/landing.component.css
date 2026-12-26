@@ -35,13 +35,16 @@
   }
 }
 
-/* Hero: a navy shade over the photo. On phones the text covers the whole picture, so shade evenly. */
+/* Hero: a navy shade keeps the words readable. On small screens it fades the top of the photo into the background. */
+.hero {
+  background: rgb(10 25 45);
+}
 .hero-shade {
-  background: rgb(10 25 45 / 0.74);
+  background: linear-gradient(180deg, rgb(10 25 45) 0%, rgb(10 25 45 / 0.45) 18%, rgb(10 25 45 / 0.05) 45%, rgb(10 25 45 / 0.35) 100%);
 }
 @media (min-width: 64rem) {
   .hero-shade {
-    background: linear-gradient(90deg, rgb(10 25 45 / 0.92) 0%, rgb(10 25 45 / 0.78) 50%, rgb(10 25 45 / 0.3) 100%);
+    background: linear-gradient(90deg, rgb(10 25 45) 0%, rgb(10 25 45 / 0.72) 24%, rgb(10 25 45 / 0.12) 58%, rgb(10 25 45 / 0) 100%);
   }
 }
 

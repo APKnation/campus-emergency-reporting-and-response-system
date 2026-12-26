@@ -33,11 +33,14 @@
 </header>
 
 <main id="content">
-  <section class="relative isolate flex min-h-[calc(100svh-4rem)] items-center overflow-hidden bg-brand-950 lg:min-h-[40rem]">
-    <img src="/number%201.jpeg" alt="" fetchpriority="high" class="absolute inset-0 -z-20 size-full object-cover object-[center_30%]" />
-    <!-- Darkens the photo so the white text stays readable: strongest behind the words. -->
-    <div class="hero-shade absolute inset-0 -z-10" aria-hidden="true"></div>
-    <div class="wrap py-14 sm:py-20">
+  <!-- Phones and tablets: the whole group sits under the words. Large screens: the photo fills the hero. -->
+  <section class="hero relative isolate overflow-hidden lg:flex lg:min-h-[40rem] lg:items-center">
+    <div class="absolute inset-x-0 bottom-0 -z-10 aspect-[741/647] max-h-full overflow-hidden lg:top-0 lg:left-auto lg:aspect-auto lg:w-[62%]">
+      <img src="/image%2002.png" width="741" height="647" alt="" fetchpriority="high" class="size-full origin-top scale-[1.03] object-cover object-top" />
+      <!-- Keeps the white text readable over the photo. -->
+      <div class="hero-shade absolute inset-0" aria-hidden="true"></div>
+    </div>
+    <div class="wrap pt-10 pb-[86vw] sm:pt-16 lg:py-20">
       <div class="max-w-2xl animate-fade-up text-white">
         <h1 class="text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl lg:text-6xl">See a problem on campus? Report it and follow it up.</h1>
         <p class="mt-5 max-w-xl text-lg text-white/90">Send emergencies and hostel or facility problems to the people who can act on them, then watch the progress on your own phone.</p>
